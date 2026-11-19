@@ -35,8 +35,8 @@ pseudonymisieren und prüfen → in Teilen senden → in der Zielablage erneut p
 
 ## So funktioniert es (ohne Technik)
 
-**Kurz:** Das Original bleibt unverändert. Das System schreibt einen Plan, prüft zweimal und sendet in Teilen, die
-der Empfänger einzeln bestätigt.
+**Kurz:** Das Original bleibt unverändert. Das System schreibt einen Plan, prüft zweimal und sendet in Teilen; jeden Teil
+bestätigt die Empfängerin einzeln.
 
 - **Kohorte:** Eine Forscherin wählt nach Diagnose, Färbung und Zeitraum. Das Ergebnis wird eingefroren: Kommen später
   neue Fälle dazu, bleibt die Auswertung wiederholbar.
@@ -44,7 +44,7 @@ der Empfänger einzeln bestätigt.
   einen Plan: „an dieser Stelle diese neuen Bytes“. Beim Senden entsteht jeder Teil aus dem Original und dem Plan; das
   Original bleibt unverändert, und am sendenden Standort entsteht nie eine bereinigte Vollkopie.
 - **Zwei Gegenproben:** Vor dem Versand prüft ein zweites Verfahren mit eigenen Listen und Regeln Kopf- und Metadaten
-  genau der Bytes, die gesendet würden (die Bildkacheln ändert der Plan nicht; bei MIRAX prüft es die Textdateien).
+  genau der Bytes, die gesendet würden (die Bildkacheln ändert der Plan nicht).
   Am Ziel prüft die Empfängerin noch einmal, ohne die Klardaten zu kennen. Findet eine Probe etwas, bleibt das Präparat
   gesperrt.
 - **Teile, Quittung, Wiederaufnahme:** Die Daten gehen verschlüsselt in Teilen (höchstens 200 MiB). Jeder Teil wird
@@ -90,10 +90,10 @@ Ergebnisdatei liegt im Container und verschwindet mit ihm. Die ganze Vorführung
 
 **Kurz:** Tests, Messprotokoll und die Korrekturen an WSI-Anon liegen offen im Repository.
 
-- **Die Tests** laufen ohne Daten und ohne Netz, bei jedem Push auch auf GitHub: `docker run --rm schnittweise python -m pytest -q`.
+- **Die Tests** laufen ohne Daten und ohne Netz, bei jeder Änderung auch auf GitHub: `docker run --rm schnittweise python -m pytest -q`.
 - **Das Messprotokoll** in `nachweis/` mit allen Ergebnisdateien.
 - **Die Korrekturen an WSI-Anon** in `fremd/wsi-anon/korrekturen/`: fünf Korrekturen (vier Fehler und eine
-  Katalog-Ergänzung), gefunden mit der Gegenprobe und mit AddressSanitizer an offenen Testdateien, jeweils mit Begründung
+  Katalog-Ergänzung), gefunden mit der Gegenprobe und mit einer Speicherprüfung (AddressSanitizer) an offenen Testdateien, jeweils mit Begründung
   (`fremd/wsi-anon/HERKUNFT.md`).
 
 ## Was der Prototyp noch nicht ist
@@ -108,11 +108,11 @@ Ergebnisdatei liegt im Container und verschwindet mit ihm. Die ganze Vorführung
 - Keycloak, FHIR-Server (Blaze) und DICOM-Archive (Orthanc) laufen als **lokale Testinstanzen**; die Fälle sind
   **synthetisch** und an den Aufbau des Kerndatensatz-Moduls Pathologie der Medizininformatik-Initiative angelehnt, aber
   nicht gegen dessen Profile validiert.
-- Beide Standorte laufen auf **einem Rechner**; Durchsätze ohne Netzstrecke. Abbrüche und große Dateien von 2, 10 und
-  43 GB sind **simuliert**; echt ist dabei Hamamatsu-1.ndpi mit 6,9 GB (CC0).
+- Beide Standorte laufen auf **einem Rechner**; Durchsätze ohne Netzstrecke. Abbrüche und große Dateien von 2,1, 10,7 und
+  42,7 GB sind **simuliert**; echt ist dabei Hamamatsu-1.ndpi mit 6,9 GB (CC0).
 - DICOM WSI sendet der Prototyp aus einem Spiegel der Instanzen im Dateisystem, nicht direkt aus dem DICOMweb-Archiv
   des Standorts; gelesen und angezeigt wird über DICOMweb.
-- Gegenprobe 1 prüft bei MIRAX bisher die Textdateien (Slidedat.ini, Index.dat); dass Label und Übersicht ausgehängt
+- Gegenprobe 1 prüft bei MIRAX bisher die Textdateien (Slidedat.ini, Index.dat); dass Label und Übersicht entfernt
   sind, sichern dort der Planer und Gegenprobe 2 am Ziel.
 - Formate: geprüft sind Aperio SVS, Hamamatsu NDPI, MIRAX und DICOM WSI mit den genannten offenen Testdateien.
 
@@ -143,6 +143,8 @@ Ergebnisdatei liegt im Container und verschwindet mit ihm. Die ganze Vorführung
 Panagiotis Herbe · [panoherbe.com](https://www.panoherbe.com) · kontakt@panoherbe.com
 
 ## Für Ihre IT: Technik im Detail
+
+**Kurz:** Bausteine, Start mit Docker, Messwege und Lizenzen, damit Ihre IT alles nachbauen kann.
 
 ### Aufbau
 
