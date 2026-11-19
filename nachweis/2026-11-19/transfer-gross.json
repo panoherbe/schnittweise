@@ -1,0 +1,281 @@
+{
+ "bezeichnung": "große Dateien: 2,1, 10,7 und 42,7 GB simuliert, Hamamatsu-1.ndpi 6,9 GB (CC0), vier Abbrüche (simuliert)",
+ "datum": "2026-11-19T00:47:22+0000",
+ "rechner": {
+  "system": "Linux-7.0.0-31-generic-x86_64-with-glibc2.41",
+  "prozessoren": 16,
+  "python": "3.13.18"
+ },
+ "version": "0.1.0",
+ "commit": "29efbc18c6e8f6cbc3407aa981d54f2a5d46aebe",
+ "teilgroesse_mib": 200,
+ "fenster": 2,
+ "praeparate": [
+  {
+   "eingang": "Hamamatsu-1.ndpi",
+   "pseudonym": "PSN-S-S3MMX40C7J",
+   "format": "Hamamatsu NDPI",
+   "dateien": 1,
+   "groesse_bytes": 6901027524,
+   "planen": {
+    "sekunden": 0.191,
+    "gelesen_bytes": 14710582,
+    "ersetzte_bytes": 248418,
+    "ersetzungen": 3,
+    "entfernt": [
+     "Label und Übersicht laut WSI-Anon"
+    ],
+    "planer": "WSI-Anon"
+   },
+   "gegenprobe1": {
+    "bestanden": true,
+    "befunde": [],
+    "gelesen_bytes": 7633380,
+    "sekunden": 0.361,
+    "spuren_gesucht": 2
+   }
+  },
+  {
+   "eingang": "sim-10gb.svs",
+   "pseudonym": "PSN-S-WRN1DZMQHA",
+   "format": "Aperio SVS",
+   "dateien": 1,
+   "groesse_bytes": 10662782176,
+   "planen": {
+    "sekunden": 0.023,
+    "gelesen_bytes": 8990967,
+    "ersetzte_bytes": 3420407,
+    "ersetzungen": 9,
+    "entfernt": [
+     "Labelbild entfernt (600×300)",
+     "Übersichtsbild entfernt (1600×600)"
+    ],
+    "planer": "eigener TIFF-Planer"
+   },
+   "gegenprobe1": {
+    "bestanden": true,
+    "befunde": [],
+    "gelesen_bytes": 4072672,
+    "sekunden": 0.021,
+    "spuren_gesucht": 7
+   }
+  },
+  {
+   "eingang": "sim-2gb.svs",
+   "pseudonym": "PSN-S-RDNDEN8QJT",
+   "format": "Aperio SVS",
+   "dateien": 1,
+   "groesse_bytes": 2132226848,
+   "planen": {
+    "sekunden": 0.014,
+    "gelesen_bytes": 8466679,
+    "ersetzte_bytes": 3420407,
+    "ersetzungen": 9,
+    "entfernt": [
+     "Labelbild entfernt (600×300)",
+     "Übersichtsbild entfernt (1600×600)"
+    ],
+    "planer": "eigener TIFF-Planer"
+   },
+   "gegenprobe1": {
+    "bestanden": true,
+    "befunde": [],
+    "gelesen_bytes": 3552032,
+    "sekunden": 0.009,
+    "spuren_gesucht": 7
+   }
+  },
+  {
+   "eingang": "sim-40gb.svs",
+   "pseudonym": "PSN-S-ZFAJ7C2H12",
+   "format": "Aperio SVS",
+   "dateien": 1,
+   "groesse_bytes": 42684512016,
+   "planen": {
+    "sekunden": 0.025,
+    "gelesen_bytes": 10957051,
+    "ersetzte_bytes": 3420411,
+    "ersetzungen": 9,
+    "entfernt": [
+     "Labelbild entfernt (600×300)",
+     "Übersichtsbild entfernt (1600×600)"
+    ],
+    "planer": "eigener TIFF-Planer"
+   },
+   "gegenprobe1": {
+    "bestanden": true,
+    "befunde": [],
+    "gelesen_bytes": 6027024,
+    "sekunden": 0.069,
+    "spuren_gesucht": 7
+   }
+  }
+ ],
+ "transfer": {
+  "dateien": 4,
+  "teile": 299,
+  "nutzdaten_bytes": 62380548564,
+  "sekunden": 290.82,
+  "durchsatz_mb_s": 214.5,
+  "sender_spitzenspeicher_mib": 107.8,
+  "empfaenger_spitzenspeicher_mib": 119.1,
+  "teile_max_gleichzeitig_auf_server": 2,
+  "teile_am_ende_auf_server": 0,
+  "zaehler_sender": {
+   "hochgeladen": 299,
+   "erneut_hochgeladen": 0,
+   "quittiert": 299,
+   "max_auf_server": 2
+  },
+  "zaehler_empfaenger": {
+   "teile": 299,
+   "doppelt": 0,
+   "bytes_geladen": 62380596753
+  },
+  "abbrueche_simuliert": [
+   {
+    "art": "sender",
+    "bei_quittiert": 59,
+    "zeit_s": 42.85
+   },
+   {
+    "art": "empfaenger",
+    "bei_quittiert": 119,
+    "zeit_s": 86.64
+   },
+   {
+    "art": "server_a",
+    "bei_quittiert": 149,
+    "zeit_s": 114.49
+   },
+   {
+    "art": "sender",
+    "bei_quittiert": 224,
+    "zeit_s": 171.42
+   }
+  ],
+  "status_sender": "fertig"
+ },
+ "ziel": {
+  "praeparate": {
+   "PSN-S-RDNDEN8QJT": {
+    "status": "freigegeben",
+    "gegenprobe": {
+     "teile": [
+      {
+       "format": "TIFF/SVS",
+       "lesbar": true,
+       "befunde": [],
+       "bestanden": true,
+       "datei": "PSN-S-RDNDEN8QJT.svs"
+      }
+     ],
+     "bestanden": true
+    },
+    "ablage": {
+     "art": "objektablage",
+     "ort": "/arbeit/lauf-gross-19b/ziel-b/PSN-S-RDNDEN8QJT"
+    }
+   },
+   "PSN-S-S3MMX40C7J": {
+    "status": "freigegeben",
+    "gegenprobe": {
+     "teile": [
+      {
+       "format": "TIFF/SVS",
+       "lesbar": true,
+       "befunde": [],
+       "bestanden": true,
+       "datei": "PSN-S-S3MMX40C7J.ndpi"
+      }
+     ],
+     "bestanden": true
+    },
+    "ablage": {
+     "art": "objektablage",
+     "ort": "/arbeit/lauf-gross-19b/ziel-b/PSN-S-S3MMX40C7J"
+    }
+   },
+   "PSN-S-WRN1DZMQHA": {
+    "status": "freigegeben",
+    "gegenprobe": {
+     "teile": [
+      {
+       "format": "TIFF/SVS",
+       "lesbar": true,
+       "befunde": [],
+       "bestanden": true,
+       "datei": "PSN-S-WRN1DZMQHA.svs"
+      }
+     ],
+     "bestanden": true
+    },
+    "ablage": {
+     "art": "objektablage",
+     "ort": "/arbeit/lauf-gross-19b/ziel-b/PSN-S-WRN1DZMQHA"
+    }
+   },
+   "PSN-S-ZFAJ7C2H12": {
+    "status": "freigegeben",
+    "gegenprobe": {
+     "teile": [
+      {
+       "format": "TIFF/SVS",
+       "lesbar": true,
+       "befunde": [],
+       "bestanden": true,
+       "datei": "PSN-S-ZFAJ7C2H12.svs"
+      }
+     ],
+     "bestanden": true
+    },
+    "ablage": {
+     "art": "objektablage",
+     "ort": "/arbeit/lauf-gross-19b/ziel-b/PSN-S-ZFAJ7C2H12"
+    }
+   }
+  },
+  "abgleich": [
+   {
+    "datei": "PSN-S-S3MMX40C7J.ndpi",
+    "praeparat": "PSN-S-S3MMX40C7J",
+    "sha256_gleich": true,
+    "status_ziel": "freigegeben",
+    "stichproben": {
+     "geprueft": 12,
+     "bitgleich": 12
+    }
+   },
+   {
+    "datei": "PSN-S-WRN1DZMQHA.svs",
+    "praeparat": "PSN-S-WRN1DZMQHA",
+    "sha256_gleich": true,
+    "status_ziel": "freigegeben",
+    "stichproben": {
+     "geprueft": 12,
+     "bitgleich": 12
+    }
+   },
+   {
+    "datei": "PSN-S-RDNDEN8QJT.svs",
+    "praeparat": "PSN-S-RDNDEN8QJT",
+    "sha256_gleich": true,
+    "status_ziel": "freigegeben",
+    "stichproben": {
+     "geprueft": 12,
+     "bitgleich": 12
+    }
+   },
+   {
+    "datei": "PSN-S-ZFAJ7C2H12.svs",
+    "praeparat": "PSN-S-ZFAJ7C2H12",
+    "sha256_gleich": true,
+    "status_ziel": "freigegeben",
+    "stichproben": {
+     "geprueft": 12,
+     "bitgleich": 12
+    }
+   }
+  ]
+ }
+}

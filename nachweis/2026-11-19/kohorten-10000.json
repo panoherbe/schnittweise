@@ -1,0 +1,633 @@
+{
+ "datum": "2026-11-19T00:55:20+0000",
+ "commit": "29efbc18c6e8f6cbc3407aa981d54f2a5d46aebe",
+ "rechner": {
+  "system": "Linux-7.0.0-31-generic-x86_64-with-glibc2.41",
+  "prozessoren": 16
+ },
+ "daten": {
+  "patienten": 10000,
+  "demo": 6,
+  "buendel": 401,
+  "objekttraeger": 47908,
+  "startwert": 2026
+ },
+ "anmeldung": {
+  "kohortendienst_ohne_token": 401,
+  "kohortendienst_falsches_token": 401,
+  "fhir_ohne_token": 401,
+  "fhir_mit_nutzertoken_andere_zielgruppe": 401,
+  "fhir_mit_diensttoken": 200,
+  "freigabe_ohne_rolle_transfer_freigabe": 403
+ },
+ "kohorten": {
+  "brustkrebs_he_2024_2026": {
+   "kriterien": {
+    "diagnosen": [
+     "C50"
+    ],
+    "faerbungen": [
+     "HE"
+    ],
+    "von": "2024-01-01",
+    "bis": "2026-10-31"
+   },
+   "patienten": 1449,
+   "objekttraeger": 4346,
+   "faelle_v3": 1480,
+   "zeit_anlegen_s": 0.016,
+   "zeit_vorschau": {
+    "n": 5,
+    "median_s": 0.358,
+    "max_s": 0.476,
+    "p95_s": 0.476
+   },
+   "zeit_einfrieren_s": 0.468,
+   "zeit_fallliste": {
+    "n": 3,
+    "median_s": 0.386,
+    "max_s": 0.404,
+    "p95_s": 0.404
+   },
+   "wahrheit_objekttraeger": 4346,
+   "fehlend": 0,
+   "zuviel": 0,
+   "pruefsumme_mitglieder": "9ee867897df8721ea7bd1579c2efca4cf01d2a57e026ce844a503116eec16ca1",
+   "verteilung_faerbung": {
+    "HE": 4346
+   }
+  },
+  "prostata_alle_2025": {
+   "kriterien": {
+    "diagnosen": [
+     "C61"
+    ],
+    "faerbungen": [],
+    "von": "2025-01-01",
+    "bis": "2025-12-31"
+   },
+   "patienten": 397,
+   "objekttraeger": 1588,
+   "faelle_v3": 401,
+   "zeit_anlegen_s": 0.024,
+   "zeit_vorschau": {
+    "n": 5,
+    "median_s": 0.098,
+    "max_s": 0.103,
+    "p95_s": 0.103
+   },
+   "zeit_einfrieren_s": 0.136,
+   "zeit_fallliste": {
+    "n": 3,
+    "median_s": 0.109,
+    "max_s": 0.123,
+    "p95_s": 0.123
+   },
+   "wahrheit_objekttraeger": 1588,
+   "fehlend": 0,
+   "zuviel": 0,
+   "pruefsumme_mitglieder": "9d0ae90b1d595faa1487a17d85412933945eceac57cb52f8627b8b194894261b",
+   "verteilung_faerbung": {
+    "HE": 1129,
+    "Ki-67": 127,
+    "HER2": 114,
+    "ER": 113,
+    "PD-L1": 105
+   }
+  },
+  "lunge_pdl1": {
+   "kriterien": {
+    "diagnosen": [
+     "C34"
+    ],
+    "faerbungen": [
+     "PD-L1"
+    ],
+    "von": null,
+    "bis": null
+   },
+   "patienten": 315,
+   "objekttraeger": 354,
+   "faelle_v3": 316,
+   "zeit_anlegen_s": 0.022,
+   "zeit_vorschau": {
+    "n": 5,
+    "median_s": 0.286,
+    "max_s": 0.312,
+    "p95_s": 0.312
+   },
+   "zeit_einfrieren_s": 0.276,
+   "zeit_fallliste": {
+    "n": 3,
+    "median_s": 0.264,
+    "max_s": 0.273,
+    "p95_s": 0.273
+   },
+   "wahrheit_objekttraeger": 354,
+   "fehlend": 0,
+   "zuviel": 0,
+   "pruefsumme_mitglieder": "0bcde4e05f24f6b5e10d36b32ee4fbfec04866dc0fdfa76e9525680d5e8e474c",
+   "verteilung_faerbung": {
+    "PD-L1": 354
+   }
+  },
+  "demo": {
+   "kriterien": {
+    "diagnosen": [
+     "C50"
+    ],
+    "faerbungen": [
+     "HE"
+    ],
+    "von": "2026-11-01",
+    "bis": null
+   },
+   "patienten": 6,
+   "objekttraeger": 6,
+   "faelle_v3": 6,
+   "zeit_anlegen_s": 0.024,
+   "zeit_vorschau": {
+    "n": 5,
+    "median_s": 0.027,
+    "max_s": 0.03,
+    "p95_s": 0.03
+   },
+   "zeit_einfrieren_s": 0.043,
+   "zeit_fallliste": {
+    "n": 3,
+    "median_s": 0.036,
+    "max_s": 0.05,
+    "p95_s": 0.05
+   },
+   "wahrheit_objekttraeger": 6,
+   "fehlend": 0,
+   "zuviel": 0,
+   "pruefsumme_mitglieder": "caa09b15db0d1628762efa38de8b08a2a584dc372454835329af5dfc9bb78d37",
+   "verteilung_faerbung": {
+    "HE": 6
+   }
+  }
+ },
+ "einfrieren": {
+  "neue_passende_patienten": 50,
+  "live_objekttraeger_vorher": 4346,
+  "live_objekttraeger_nachher": 4396,
+  "eingefroren_vorher": 4346,
+  "eingefroren_nachher": 4346,
+  "pruefsumme_gleich": true
+ },
+ "bild": [
+  {
+   "objekttraeger": "DIPRJUDS5ESECYDQ",
+   "art": "datei",
+   "pfad": "aperio/CMU-1-Small-Region.svs",
+   "ebenen": 1,
+   "breite": 2220,
+   "sekunden_oeffnen": 0.017,
+   "sekunden_erste_kachel": 0.021,
+   "kachel_bytes": 21842,
+   "status": 200
+  },
+  {
+   "objekttraeger": "DIPRJUDS5ESECYDX",
+   "art": "datei",
+   "pfad": "aperio/CMU-1.svs",
+   "ebenen": 3,
+   "breite": 46000,
+   "sekunden_oeffnen": 0.011,
+   "sekunden_erste_kachel": 0.012,
+   "kachel_bytes": 2050,
+   "status": 200
+  },
+  {
+   "objekttraeger": "DIPRJUDS5ESECYD6",
+   "art": "datei",
+   "pfad": "hamamatsu/Hamamatsu-2.ndpi",
+   "ebenen": 9,
+   "breite": 30720,
+   "sekunden_oeffnen": 0.002,
+   "sekunden_erste_kachel": 0.019,
+   "kachel_bytes": 12440,
+   "status": 200
+  },
+  {
+   "objekttraeger": "DIPRJUDS5ESECYEF",
+   "art": "datei",
+   "pfad": "mirax/CMU-1-Saved-1_16.mrxs",
+   "ebenen": 6,
+   "breite": 7436,
+   "sekunden_oeffnen": 0.003,
+   "sekunden_erste_kachel": 0.008,
+   "kachel_bytes": 1651,
+   "status": 200
+  },
+  {
+   "objekttraeger": "DIPRJUDS5ESECYEM",
+   "art": "dicomweb",
+   "pfad": null,
+   "ebenen": 3,
+   "breite": 23374,
+   "sekunden_oeffnen": 3.161,
+   "sekunden_erste_kachel": 0.502,
+   "kachel_bytes": 1723,
+   "status": 200
+  },
+  {
+   "objekttraeger": "DIPRJUDS5ESECYEU",
+   "art": "dicomweb",
+   "pfad": null,
+   "ebenen": 8,
+   "breite": 30720,
+   "sekunden_oeffnen": 0.343,
+   "sekunden_erste_kachel": 0.027,
+   "kachel_bytes": 12440,
+   "status": 200
+  }
+ ],
+ "ende_zu_ende": {
+  "freigabe_status": 200,
+  "sekunden": 27.3,
+  "stand": {
+   "kohorte": "DIPRJUWHTM2YSPYU",
+   "phase": "fertig",
+   "praeparate": [
+    {
+     "objekttraeger": "DIPRJUDS5ESECYDQ",
+     "pseudonym": "PSN-S-A3Y9WQTG2C",
+     "format": "Aperio SVS",
+     "dateien": 1,
+     "gegenprobe1": true,
+     "befunde": [],
+     "sekunden_planen_und_pruefen": 0.01
+    },
+    {
+     "objekttraeger": "DIPRJUDS5ESECYDX",
+     "pseudonym": "PSN-S-MG471TGR8E",
+     "format": "Aperio SVS",
+     "dateien": 1,
+     "gegenprobe1": true,
+     "befunde": [],
+     "sekunden_planen_und_pruefen": 0.03
+    },
+    {
+     "objekttraeger": "DIPRJUDS5ESECYD6",
+     "pseudonym": "PSN-S-SNMN0B4TQ6",
+     "format": "Hamamatsu NDPI",
+     "dateien": 1,
+     "gegenprobe1": true,
+     "befunde": [],
+     "sekunden_planen_und_pruefen": 0.036
+    },
+    {
+     "objekttraeger": "DIPRJUDS5ESECYEF",
+     "pseudonym": "PSN-S-3K04JMS5HZ",
+     "format": "MIRAX",
+     "dateien": 22,
+     "gegenprobe1": true,
+     "befunde": [],
+     "sekunden_planen_und_pruefen": 0.072
+    },
+    {
+     "objekttraeger": "DIPRJUDS5ESECYEM",
+     "pseudonym": "PSN-S-2D1WNW9WH4",
+     "format": "DICOM WSI",
+     "dateien": 4,
+     "gegenprobe1": true,
+     "befunde": [],
+     "sekunden_planen_und_pruefen": 14.971
+    },
+    {
+     "objekttraeger": "DIPRJUDS5ESECYEU",
+     "pseudonym": "PSN-S-7RM0QV7NEZ",
+     "format": "DICOM WSI",
+     "dateien": 8,
+     "gegenprobe1": true,
+     "befunde": [],
+     "sekunden_planen_und_pruefen": 0.099
+    }
+   ],
+   "gesperrt": [],
+   "transfer": "e3769258f9b64ce49e85443893f1d5ac",
+   "fehler": null,
+   "start": 1795049734.1282334,
+   "fortschritt": {
+    "teile": 37,
+    "quittiert": 37
+   },
+   "ergebnis": {
+    "dateien": {
+     "PSN-S-A3Y9WQTG2C/PSN-S-A3Y9WQTG2C.svs": {
+      "liste_stimmt": true,
+      "sha256": "cb4011dc94d20ced0923bf1ca7c0f554ef59a31e99ebee6abc1717aa1103a51e",
+      "groesse": 1938955
+     },
+     "PSN-S-MG471TGR8E/PSN-S-MG471TGR8E.svs": {
+      "liste_stimmt": true,
+      "sha256": "87a4c51ebe655f7624c5542e1e2385a294f47c6ef00172bd88bfc3ff8057bcb8",
+      "groesse": 177552579
+     },
+     "PSN-S-SNMN0B4TQ6/PSN-S-SNMN0B4TQ6.ndpi": {
+      "liste_stimmt": true,
+      "sha256": "6d9283e9cabab67360cac44e8bd5d6f353d1e9abdbf44755db9c7518762092df",
+      "groesse": 203131700
+     },
+     "PSN-S-3K04JMS5HZ/PSN-S-3K04JMS5HZ.mrxs": {
+      "liste_stimmt": true,
+      "sha256": "f5c96ff978fef7273f2f1971f265457aa1a4f277008a81d64a9769bc7a0b1f26",
+      "groesse": 42241
+     },
+     "PSN-S-3K04JMS5HZ/PSN-S-3K04JMS5HZ/Data0000.dat": {
+      "liste_stimmt": true,
+      "sha256": "509f1acc1d69bdcbf5e7bd7f70661a31f8b261b39b25b66a8ec04cb4b9ce9d2f",
+      "groesse": 3222476
+     },
+     "PSN-S-3K04JMS5HZ/PSN-S-3K04JMS5HZ/Data0001.dat": {
+      "liste_stimmt": true,
+      "sha256": "240c7a869a7d32e8feef3ac71e3e543f41a235b628fca12fa773210c963ef01a",
+      "groesse": 861685
+     },
+     "PSN-S-3K04JMS5HZ/PSN-S-3K04JMS5HZ/Data0002.dat": {
+      "liste_stimmt": true,
+      "sha256": "ce2bc9ede960aea19cb49f040ff492659deae0d297ae393374d5db6efb5e749f",
+      "groesse": 256092
+     },
+     "PSN-S-3K04JMS5HZ/PSN-S-3K04JMS5HZ/Data0003.dat": {
+      "liste_stimmt": true,
+      "sha256": "3bf2b6b27d6a565a1d0a5f094615d3518da212deb7ff9e0f25f1889a8a6308c1",
+      "groesse": 94214
+     },
+     "PSN-S-3K04JMS5HZ/PSN-S-3K04JMS5HZ/Data0004.dat": {
+      "liste_stimmt": true,
+      "sha256": "54392031316c883c5a54938c3cbe46eaa29360fce19139a2702b49a25336a43e",
+      "groesse": 29978
+     },
+     "PSN-S-3K04JMS5HZ/PSN-S-3K04JMS5HZ/Data0005.dat": {
+      "liste_stimmt": true,
+      "sha256": "609ee9caab3dfe1192e7a60089b19bf99a0e60120d907f4d45bdcf6ccd1bcd6d",
+      "groesse": 8580
+     },
+     "PSN-S-3K04JMS5HZ/PSN-S-3K04JMS5HZ/Data0006.dat": {
+      "liste_stimmt": true,
+      "sha256": "2d84316a60c5cf507e628d3828fee1c0ae1e5b800752d73b71a177dcf6769a77",
+      "groesse": 725
+     },
+     "PSN-S-3K04JMS5HZ/PSN-S-3K04JMS5HZ/Data0007.dat": {
+      "liste_stimmt": true,
+      "sha256": "4dbc691949d611888f5d9e3b7278b8d31665cd12a26ae55993d23e3a8751809f",
+      "groesse": 1766
+     },
+     "PSN-S-3K04JMS5HZ/PSN-S-3K04JMS5HZ/Data0008.dat": {
+      "liste_stimmt": true,
+      "sha256": "d98067f79288b78c252f305626646fb79a16fbdb8dff224e48251e82fb9d9b3f",
+      "groesse": 77021
+     },
+     "PSN-S-3K04JMS5HZ/PSN-S-3K04JMS5HZ/Data0009.dat": {
+      "liste_stimmt": true,
+      "sha256": "fda56d98f4b103fd583193ce95261bc6ac7e77eb16149d3baa5ac4f715ae2a45",
+      "groesse": 56786
+     },
+     "PSN-S-3K04JMS5HZ/PSN-S-3K04JMS5HZ/Data0010.dat": {
+      "liste_stimmt": true,
+      "sha256": "85a1b997c4a786fd23c62f4c543ba1f5b2ab31d630bd825eaa7a3b6cad6bdabf",
+      "groesse": 58420
+     },
+     "PSN-S-3K04JMS5HZ/PSN-S-3K04JMS5HZ/Data0011.dat": {
+      "liste_stimmt": true,
+      "sha256": "acac2d98c8c060cbf1259e8b01cfc165c7101a65544168953035c778bb51c657",
+      "groesse": 725
+     },
+     "PSN-S-3K04JMS5HZ/PSN-S-3K04JMS5HZ/Data0012.dat": {
+      "liste_stimmt": true,
+      "sha256": "1872548a024375865355269a2f278ff203b952bb7f71bb61935a3ce29cee95b8",
+      "groesse": 4233
+     },
+     "PSN-S-3K04JMS5HZ/PSN-S-3K04JMS5HZ/Data0013.dat": {
+      "liste_stimmt": true,
+      "sha256": "9f8c3d799fd8ff04d3a97c2de9ec27ff264954ea377aec3f503b95d7fe230296",
+      "groesse": 1060
+     },
+     "PSN-S-3K04JMS5HZ/PSN-S-3K04JMS5HZ/Data0014.dat": {
+      "liste_stimmt": true,
+      "sha256": "1300187fa344969fa726df5f8ce1fbb859dc0e95f9c51065817576d48630afbb",
+      "groesse": 588
+     },
+     "PSN-S-3K04JMS5HZ/PSN-S-3K04JMS5HZ/Data0015.dat": {
+      "liste_stimmt": true,
+      "sha256": "2996842bad20d04acaf97dafca91a57c79ef0f5d83bb57aedc3b26ffaf336667",
+      "groesse": 6440
+     },
+     "PSN-S-3K04JMS5HZ/PSN-S-3K04JMS5HZ/Data0016.dat": {
+      "liste_stimmt": true,
+      "sha256": "4eed59a6422d1ba007a613c04473aa5a505cb645eb2f1b92e8b3284ab3e3d5ae",
+      "groesse": 62772
+     },
+     "PSN-S-3K04JMS5HZ/PSN-S-3K04JMS5HZ/Data0017.dat": {
+      "liste_stimmt": true,
+      "sha256": "3cc8ecabdde60615d50f2cbbb84355fde650c3c610d3dc20ba9a600a748fb934",
+      "groesse": 193544
+     },
+     "PSN-S-3K04JMS5HZ/PSN-S-3K04JMS5HZ/Data0018.dat": {
+      "liste_stimmt": true,
+      "sha256": "b27b4c317e74fb23737afcd0827bf6af12b8ef4bc1d01138fd51c6176086c64e",
+      "groesse": 687400
+     },
+     "PSN-S-3K04JMS5HZ/PSN-S-3K04JMS5HZ/Index.dat": {
+      "liste_stimmt": true,
+      "sha256": "3aad0e707945ea2d2e19f51309d667e2440cab6d76b4f4903b37b1c2c398c3bc",
+      "groesse": 9825
+     },
+     "PSN-S-3K04JMS5HZ/PSN-S-3K04JMS5HZ/Slidedat.ini": {
+      "liste_stimmt": true,
+      "sha256": "610fc17df41255ffe10f91ca3033dd46486d6c4764f11d2279dcd497db5296a6",
+      "groesse": 9119
+     },
+     "PSN-S-2D1WNW9WH4/volume-00.dcm": {
+      "liste_stimmt": true,
+      "sha256": "3c8dd420fed8e342fbc2097432adf86da95bed6fba4026531deffc6b2a45a31c",
+      "groesse": 67947806
+     },
+     "PSN-S-2D1WNW9WH4/volume-01.dcm": {
+      "liste_stimmt": true,
+      "sha256": "055ddeb436343c9f45ec52bbebb17a62a4b0e4a983a92d1dbe42f24529fde141",
+      "groesse": 16715684
+     },
+     "PSN-S-2D1WNW9WH4/volume-02.dcm": {
+      "liste_stimmt": true,
+      "sha256": "2088a10b3b6ae0b7d1bcc3910ee9d9aca16eadba168d30711a07065d5fefbd62",
+      "groesse": 13337170
+     },
+     "PSN-S-2D1WNW9WH4/thumbnail-03.dcm": {
+      "liste_stimmt": true,
+      "sha256": "dd5e1ad6333685701cd901f4487cbf1be9967302f82fbb66c6ede24a0fcc48e1",
+      "groesse": 13367416
+     },
+     "PSN-S-7RM0QV7NEZ/volume-00.dcm": {
+      "liste_stimmt": true,
+      "sha256": "3038aae295db2adfb93ff37af37ef353888e262f529f85daa2647a6d0b395b70",
+      "groesse": 159957700
+     },
+     "PSN-S-7RM0QV7NEZ/volume-01.dcm": {
+      "liste_stimmt": true,
+      "sha256": "94b243a392cf93e2631e407dc468396c0ce8bdd865a409cb668b03b24e70faf8",
+      "groesse": 35573232
+     },
+     "PSN-S-7RM0QV7NEZ/volume-02.dcm": {
+      "liste_stimmt": true,
+      "sha256": "dd688312bdffbfb3bd77b90a9351adab4aa8e02035ca1beb6771c1387f8180c4",
+      "groesse": 8536146
+     },
+     "PSN-S-7RM0QV7NEZ/volume-03.dcm": {
+      "liste_stimmt": true,
+      "sha256": "5296618c70954dfa294b70c8d9410d6bd7a045f902d765e20a29592aef183caf",
+      "groesse": 2279702
+     },
+     "PSN-S-7RM0QV7NEZ/volume-04.dcm": {
+      "liste_stimmt": true,
+      "sha256": "778c8a8afd18345938f2ee38e300dd5a51277c604538148a11d4e2fe18c30e0d",
+      "groesse": 606698
+     },
+     "PSN-S-7RM0QV7NEZ/volume-05.dcm": {
+      "liste_stimmt": true,
+      "sha256": "e3e2be7376385cb64a2dc16907b65d02453a44a8378ec08340665bac8e8fd480",
+      "groesse": 163204
+     },
+     "PSN-S-7RM0QV7NEZ/volume-06.dcm": {
+      "liste_stimmt": true,
+      "sha256": "4e279b4ae721f800fed79c5cd23ecde9aa32d6b09a2ff2e81f8e9018f99f9e4b",
+      "groesse": 47550
+     },
+     "PSN-S-7RM0QV7NEZ/volume-07.dcm": {
+      "liste_stimmt": true,
+      "sha256": "1b11d7b8333864a68cee4b480296960d00871997c390fbdc93128fb7a15b73c2",
+      "groesse": 18620
+     }
+    },
+    "praeparate": {
+     "PSN-S-2D1WNW9WH4": {
+      "status": "freigegeben",
+      "gegenprobe": {
+       "teile": [
+        {
+         "format": "DICOM WSI",
+         "dateien": 4,
+         "lesbar": true,
+         "befunde": [],
+         "bestanden": true
+        }
+       ],
+       "bestanden": true
+      },
+      "ablage": {
+       "dicomweb": {
+        "archiv": "http://dicomweb-b:8042/dicom-web",
+        "instanzen": 4
+       },
+       "art": "objektablage",
+       "ort": "/standort-b/ziel/PSN-S-2D1WNW9WH4"
+      }
+     },
+     "PSN-S-3K04JMS5HZ": {
+      "status": "freigegeben",
+      "gegenprobe": {
+       "teile": [
+        {
+         "format": "TIFF/SVS",
+         "lesbar": true,
+         "befunde": [],
+         "bestanden": true,
+         "datei": "PSN-S-3K04JMS5HZ.mrxs"
+        }
+       ],
+       "bestanden": true
+      },
+      "ablage": {
+       "art": "objektablage",
+       "ort": "/standort-b/ziel/PSN-S-3K04JMS5HZ"
+      }
+     },
+     "PSN-S-7RM0QV7NEZ": {
+      "status": "freigegeben",
+      "gegenprobe": {
+       "teile": [
+        {
+         "format": "DICOM WSI",
+         "dateien": 8,
+         "lesbar": true,
+         "befunde": [],
+         "bestanden": true
+        }
+       ],
+       "bestanden": true
+      },
+      "ablage": {
+       "dicomweb": {
+        "archiv": "http://dicomweb-b:8042/dicom-web",
+        "instanzen": 8
+       },
+       "art": "objektablage",
+       "ort": "/standort-b/ziel/PSN-S-7RM0QV7NEZ"
+      }
+     },
+     "PSN-S-A3Y9WQTG2C": {
+      "status": "freigegeben",
+      "gegenprobe": {
+       "teile": [
+        {
+         "format": "TIFF/SVS",
+         "lesbar": true,
+         "befunde": [],
+         "bestanden": true,
+         "datei": "PSN-S-A3Y9WQTG2C.svs"
+        }
+       ],
+       "bestanden": true
+      },
+      "ablage": {
+       "art": "objektablage",
+       "ort": "/standort-b/ziel/PSN-S-A3Y9WQTG2C"
+      }
+     },
+     "PSN-S-MG471TGR8E": {
+      "status": "freigegeben",
+      "gegenprobe": {
+       "teile": [
+        {
+         "format": "TIFF/SVS",
+         "lesbar": true,
+         "befunde": [],
+         "bestanden": true,
+         "datei": "PSN-S-MG471TGR8E.svs"
+        }
+       ],
+       "bestanden": true
+      },
+      "ablage": {
+       "art": "objektablage",
+       "ort": "/standort-b/ziel/PSN-S-MG471TGR8E"
+      }
+     },
+     "PSN-S-SNMN0B4TQ6": {
+      "status": "freigegeben",
+      "gegenprobe": {
+       "teile": [
+        {
+         "format": "TIFF/SVS",
+         "lesbar": true,
+         "befunde": [],
+         "bestanden": true,
+         "datei": "PSN-S-SNMN0B4TQ6.ndpi"
+        }
+       ],
+       "bestanden": true
+      },
+      "ablage": {
+       "art": "objektablage",
+       "ort": "/standort-b/ziel/PSN-S-SNMN0B4TQ6"
+      }
+     }
+    }
+   },
+   "sekunden": 26.5
+  }
+ }
+}

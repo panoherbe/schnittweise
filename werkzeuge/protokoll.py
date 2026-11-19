@@ -1,0 +1,342 @@
+"""Messprotokoll aus den Ergebnisdateien eines Messtags: nachweis/<Datum>/PROTOKOLL.md.
+
+    python werkzeuge/protokoll.py nachweis/2026-11-18
+
+Jede Zahl im Protokoll stammt aus einer Ergebnisdatei desselben Ordners (`transfer-*.json`, `kohorten-*.json`,
+`einrichten-*.json`, `vorlaeufe/*.json`). Simulierte Bestandteile (große Testdateien, Abbrüche, zweiter Standort auf
+demselben Rechner, Pseudonymdienst) sind als simuliert benannt. Zeiten in deutscher Zeit.
+"""
+
+from __future__ import annotations
+
+import json
+import re
+import sys
+from datetime import datetime, timedelta, timezone
+from pathlib import Path
+
+
+# --- Formate --------------------------------------------------------------------------------------------------------
+
+def de(x: float, stellen: int = 0) -> str:
+    """Zahl in deutscher Schreibweise (Tausenderpunkt, Dezimalkomma)."""
+    s = f"{x:,.{stellen}f}"
+    return s.replace(",", " ").replace(".", ",").replace(" ", ".")
+
+
+def mb(n: int) -> str:
+    return de(n / 1e6, 1 if n < 100e6 else 0)
+
+
+def gb(n: int) -> str:
+    return de(n / 1e9, 1)
+
+
+def _letzter_sonntag(jahr: int, monat: int) -> datetime:
+    tag = datetime(jahr, monat + 1, 1, tzinfo=timezone.utc) - timedelta(days=1) if monat < 12 else \
+        datetime(jahr, 12, 31, tzinfo=timezone.utc)
+    return tag - timedelta(days=(tag.weekday() + 1) % 7)
+
+
+def deutsche_zeit(iso: str) -> datetime:
+    """Zeitpunkt in deutscher Zeit (MEZ/MESZ), ohne Abhängigkeit von einer Zeitzonen-Datenbank."""
+    t = datetime.strptime(iso.replace("Z", "+0000").replace("+00:00", "+0000").replace("+01:00", "+0100")
+                          .replace("+02:00", "+0200"), "%Y-%m-%dT%H:%M:%S%z").astimezone(timezone.utc)
+    beginn = _letzter_sonntag(t.year, 3).replace(hour=1)
+    ende = _letzter_sonntag(t.year, 10).replace(hour=1)
+    return t + timedelta(hours=2 if beginn <= t < ende else 1)
+
+
+def zeit(iso: str) -> str:
+    t = deutsche_zeit(iso)
+    return f"{t:%d.%m.%Y}, {t:%H:%M} Uhr"
+
+
+def s(x: float) -> str:
+    return de(x, 3 if x < 1 else 1 if x < 100 else 0)
+
+
+def commit(e: dict) -> str:
+    """Kurzform des Commits, mit dem der Lauf gemessen wurde (ältere Ergebnisdateien nennen keinen)."""
+    c = e.get("commit") or "unbekannt"
+    return c[:7] if c != "unbekannt" else c
+
+
+def lesen(datei: Path) -> dict:
+    return json.loads(datei.read_text(encoding="utf-8"))
+
+
+# --- Transfer -------------------------------------------------------------------------------------------------------
+
+def planer(p: dict) -> str:
+    """Welcher Planer lief. Ältere Ergebnisdateien nennen ihn nicht; dann folgt er eindeutig aus Format und Hinweis
+    (werkzeuge/messen_transfer.py: DICOM → eigener DICOM-Planer, Herstellerformat → WSI-Anon, simulierte Datei →
+    eigener TIFF-Planer)."""
+    if p["planen"].get("planer"):
+        return p["planen"]["planer"]
+    if p["format"] == "DICOM WSI":
+        return "eigener DICOM-Planer"
+    return "WSI-Anon" if p["planen"].get("entfernt") == ["Label und Übersicht laut WSI-Anon"] else "eigener TIFF-Planer"
+
+
+def transfer_abschnitt(name: str, e: dict) -> list[str]:
+    t = e["transfer"]
+    titel = e.get("bezeichnung") or name
+    z = [f"### {titel[0].upper() + titel[1:]}", ""]
+    z.append(f"Lauf {zeit(e['datum'])} · Commit `{commit(e)}` · Ergebnisdatei `{name}` · Teile zu {e['teilgroesse_mib']} MiB, "
+             f"höchstens {e['fenster']} gleichzeitig auf dem Server des Senders")
+    z.append("")
+    z.append("| Präparat | Format | Planer | Dateien | Größe (MB) | beim Planen gelesen (MB) | Anteil | Planen (s) | Gegenprobe 1 |")
+    z.append("|---|---|---|---:|---:|---:|---:|---:|---|")
+    for p in e["praeparate"]:
+        g = p["gegenprobe1"]
+        anteil = p["planen"]["gelesen_bytes"] / p["groesse_bytes"] * 100
+        z.append(f"| {p['eingang']} | {p['format']} | {planer(p)} | {p['dateien']} | {mb(p['groesse_bytes'])} | "
+                 f"{mb(p['planen']['gelesen_bytes'])} | {de(anteil, 2 if anteil < 1 else 0)} % | {s(p['planen']['sekunden'])} | "
+                 f"{'ohne Rest' if g['bestanden'] else 'gesperrt: ' + '; '.join(g['befunde'][:2])} |")
+    z.append("")
+    ueber = [p for p in e["praeparate"] if p["planen"]["gelesen_bytes"] > p["groesse_bytes"]]
+    if ueber:
+        gross = max(ueber, key=lambda p: p["planen"]["ersetzte_bytes"])
+        z.append("Gelesen heißt nicht kopiert: Der Planer liest Köpfe und Kennungsfelder, der Fingerabdruck die ersten 4 MiB "
+                 "jeder Datei und die ersetzten Bereiche ein zweites Mal. Über 100 % kommen so bei kleinen Dateien und großen "
+                 f"Köpfen zustande ({gross['eingang']}: {mb(gross['planen']['ersetzte_bytes'])} MB neu geschriebener Kopf bei "
+                 f"{mb(gross['groesse_bytes'])} MB). Gesendet wird nur, was der Plan beim Senden aus dem Original erzeugt.")
+        z.append("")
+    ab = e["ziel"]["abgleich"]
+    stich = [a["stichproben"] for a in ab if a.get("stichproben")]
+    status = [v["status"] for v in e["ziel"]["praeparate"].values()]
+    zs = t["zaehler_sender"]
+    abbr = ", ".join(f"{ {'sender': 'Sender', 'empfaenger': 'Empfängerin', 'server_a': 'Server des Senders'}.get(a['art'], a['art']) } "
+                     f"nach {a['bei_quittiert']} quittierten Teilen" for a in t["abbrueche_simuliert"]) or "keine"
+    z.append("| Messgröße | Wert |")
+    z.append("|---|---|")
+    z.append(f"| Dateien, Teile | {t['dateien']}, {t['teile']} |")
+    z.append(f"| Nutzdaten | {mb(t['nutzdaten_bytes'])} MB |")
+    z.append(f"| Dauer, Durchsatz | {s(t['sekunden'])} s, {de(t['durchsatz_mb_s'], 1)} MB/s (beide Standorte auf einem Rechner, "
+             f"ohne Netzstrecke; Abbrüche und Wiederanlauf eingerechnet) |")
+    z.append(f"| Spitzen-Speicher Sender / Empfängerin | {de(t['sender_spitzenspeicher_mib'], 0)} / "
+             f"{de(t['empfaenger_spitzenspeicher_mib'], 0)} MiB |")
+    z.append(f"| Teile gleichzeitig auf dem Server (höchstens; am Ende) | {t['teile_max_gleichzeitig_auf_server']}; "
+             f"{t['teile_am_ende_auf_server']} |")
+    z.append(f"| Hochgeladen, davon erneut | {zs['hochgeladen']}, {zs['erneut_hochgeladen']} (verwaiste Teile beim Neustart "
+             f"gelöscht: {zs.get('verwaist_geloescht', 0)}) |")
+    z.append(f"| Eingespielte Abbrüche (simuliert) | {abbr} |")
+    z.append(f"| Zielablage | {status.count('freigegeben')} von {len(status)} Präparaten freigegeben (Gegenprobe 2) |")
+    z.append(f"| SHA-256 empfangen = aus Original und Plan berechnet | {sum(a['sha256_gleich'] for a in ab)} von {len(ab)} Dateien |")
+    if stich:
+        z.append(f"| Bildbereiche bitgleich zum Original (OpenSlide, Ebene 0, je 256 × 256 Pixel) | "
+                 f"{sum(x['bitgleich'] for x in stich)} von {sum(x['geprueft'] for x in stich)} |")
+    z.append("")
+    return z
+
+
+# --- Kohorten -------------------------------------------------------------------------------------------------------
+
+ANMELDUNG = {
+    "kohortendienst_ohne_token": "Kohortendienst ohne Token",
+    "kohortendienst_falsches_token": "Kohortendienst mit gefälschtem Token",
+    "fhir_ohne_token": "FHIR-Server ohne Token",
+    "fhir_mit_nutzertoken_andere_zielgruppe": "FHIR-Server mit Nutzertoken (andere Zielgruppe)",
+    "fhir_mit_diensttoken": "FHIR-Server mit Token des Kohortendienstes",
+    "freigabe_ohne_rolle_transfer_freigabe": "Freigabe ohne Rolle „transfer-freigabe“",
+}
+ERWARTET = {"fhir_mit_diensttoken": 200, "freigabe_ohne_rolle_transfer_freigabe": 403}
+
+
+def kohorten_abschnitt(laeufe: list[tuple[str, dict]], einrichten: dict[int, tuple[str, dict]]) -> list[str]:
+    name, e = laeufe[-1]  # größter Lauf im Detail
+    d = e["daten"]
+    z = ["## Kohorten, Anmeldung, Bildzugriff, Ende zu Ende", ""]
+    z.append(f"Lauf {zeit(e['datum'])} · Commit `{commit(e)}` · Ergebnisdatei `{name}` · synthetisch: {de(d['patienten'])} "
+             f"Patientinnen und Patienten, {de(d['objekttraeger'])} Objektträger (Startwert {d['startwert']}), dazu {d['demo']} "
+             f"Demo-Fälle mit offenen Testbildern (CC0)")
+    if d["patienten"] in einrichten:
+        en, ei = einrichten[d["patienten"]]
+        z.append("")
+        z.append(f"Geladen in den FHIR-Server: {de(ei['geladen']['ressourcen'])} Ressourcen in {s(ei['geladen']['sekunden'])} s "
+                 f"({ei['fhir']['buendel']} Transaktionsbündel); {ei['dicom_instanzen_im_archiv']} DICOM-Instanzen im Archiv "
+                 f"von Standort A (`{en}`).")
+    z.append("")
+    z.append("| Prüfung der Anmeldung | HTTP-Status | erwartet |")
+    z.append("|---|---:|---:|")
+    for k, v in e["anmeldung"].items():
+        z.append(f"| {ANMELDUNG.get(k, k)} | {v} | {ERWARTET.get(k, 401)} |")
+    z.append("")
+    z.append("| Kohorte | Patienten | Objektträger | Fälle (v3) | Vorschau Median (s) | Einfrieren (s) | Fallliste Median (s) | "
+             "Abweichung zur Wahrheit |")
+    z.append("|---|---:|---:|---:|---:|---:|---:|---|")
+    for n, k in e["kohorten"].items():
+        z.append(f"| {n} | {de(k['patienten'])} | {de(k['objekttraeger'])} | {de(k['faelle_v3'])} | "
+                 f"{s(k['zeit_vorschau']['median_s'])} | {s(k['zeit_einfrieren_s'])} | {s(k['zeit_fallliste']['median_s'])} | "
+                 f"{k['fehlend']} fehlend, {k['zuviel']} zu viel |")
+    f = e["einfrieren"]
+    z.append("")
+    z.append(f"**Eingefroren bleibt gleich:** Nach {f['neue_passende_patienten']} neuen passenden Fällen zeigt die Live-Suche "
+             f"{de(f['live_objekttraeger_vorher'])} → {de(f['live_objekttraeger_nachher'])} Objektträger, die eingefrorene "
+             f"Kohorte {de(f['eingefroren_vorher'])} → {de(f['eingefroren_nachher'])} (Prüfsumme der Mitglieder "
+             f"{'gleich' if f['pruefsumme_gleich'] else 'VERSCHIEDEN'}).")
+    if len(laeufe) > 1:
+        z.append("")
+        z.append("**Mit mehr Daten** (gleiche Kohorten, gleicher Startwert):")
+        z.append("")
+        z.append("| Lauf | Patienten | Objektträger | größte Kohorte (Objektträger) | Vorschau Median (s) | Einfrieren (s) | "
+                 "Abweichung zur Wahrheit, alle Kohorten |")
+        z.append("|---|---:|---:|---:|---:|---:|---|")
+        for ln, le in laeufe:
+            gross = max(le["kohorten"].values(), key=lambda k: k["objekttraeger"])
+            abw = sum(k["fehlend"] + k["zuviel"] for k in le["kohorten"].values())
+            z.append(f"| `{ln}` | {de(le['daten']['patienten'])} | {de(le['daten']['objekttraeger'])} | "
+                     f"{de(gross['objekttraeger'])} | {s(gross['zeit_vorschau']['median_s'])} | {s(gross['zeit_einfrieren_s'])} | "
+                     f"{abw} |")
+    z.append("")
+    z.append("| Bild | Zugriff | Breite Ebene 0 (Pixel) | Öffnen (s) | erste Kachel (s) |")
+    z.append("|---|---|---:|---:|---:|")
+    for b in e["bild"]:
+        z.append(f"| {b.get('pfad') or 'DICOM-Serie'} | {'Datei (OpenSlide)' if b.get('art') == 'datei' else 'DICOMweb (wsidicom)'} | "
+                 f"{de(b.get('breite') or 0)} | {s(b.get('sekunden_oeffnen') or 0)} | {s(b.get('sekunden_erste_kachel') or 0)} |")
+    st = e["ende_zu_ende"]["stand"]
+    erg = (st.get("ergebnis") or {}).get("praeparate", {})
+    fort = st.get("fortschritt", {})
+    z.append("")
+    z.append(f"**Ende zu Ende** (Freigabe → Pseudonymisieren und Gegenprobe 1 → Transfer → Gegenprobe 2 → Zielablage): "
+             f"{s(e['ende_zu_ende']['sekunden'])} s für {len(st.get('praeparate', []))} Präparate; {fort.get('quittiert', 0)} von "
+             f"{fort.get('teile', 0)} Teilen quittiert; {sum(1 for v in erg.values() if v['status'] == 'freigegeben')} von "
+             f"{len(erg)} freigegeben; DICOM per STOW-RS im Zielarchiv: "
+             f"{sum(v.get('ablage', {}).get('dicomweb', {}).get('instanzen', 0) for v in erg.values())} Instanzen.")
+    z.append("")
+    z.append("| Präparat (Pseudonym) | Format | Dateien | Planen und Gegenprobe 1 (s) |")
+    z.append("|---|---|---:|---:|")
+    for p in st.get("praeparate", []):
+        z.append(f"| {p['pseudonym']} | {p['format']} | {p['dateien']} | {s(p['sekunden_planen_und_pruefen'])} |")
+    z.append("")
+    return z
+
+
+# --- Vorläufe -------------------------------------------------------------------------------------------------------
+
+def vorlaeufe_abschnitt(ordner: Path) -> list[str]:
+    dateien = sorted((ordner / "vorlaeufe").glob("*.json")) if (ordner / "vorlaeufe").is_dir() else []
+    if not dateien:
+        return []
+    z = ["## Vorläufe und was sie fanden", ""]
+    for datei in dateien:
+        e = lesen(datei)
+        t = e["transfer"]
+        z.append(f"- `vorlaeufe/{datei.name}` ({zeit(e['datum'])}): höchstens {t['teile_max_gleichzeitig_auf_server']} Teile "
+                 f"gleichzeitig auf dem Server, {t['zaehler_sender']['erneut_hochgeladen']} Teil erneut hochgeladen, "
+                 f"Spitzen-Speicher des Senders {de(t['sender_spitzenspeicher_mib'], 0)} MiB.")
+        befund = datei.with_suffix(".befund.md")
+        if befund.exists():
+            z.append("  " + befund.read_text(encoding="utf-8").strip().replace("\n", "\n  "))
+    z.append("")
+    return z
+
+
+# --- Auf einen Blick ------------------------------------------------------------------------------------------------
+
+def tests_zeile(ordner: Path) -> str | None:
+    """Ergebnis der Tests aus tests.txt (pytest -q, im selben Lauf wie die Messungen; erste Zeile nennt den Commit)."""
+    datei = ordner / "tests.txt"
+    if not datei.exists():
+        return None
+    zeilen = [z.strip() for z in datei.read_text(encoding="utf-8").splitlines() if z.strip()]
+    ergebnis = next((z for z in reversed(zeilen) if " passed" in z or " failed" in z), None)
+    if not ergebnis:
+        return None
+    ok = int((re.search(r"(\d+) passed", ergebnis) or [0, 0])[1])
+    fehl = int((re.search(r"(\d+) failed", ergebnis) or [0, 0])[1])
+    dauer = re.search(r"in ([\d.]+)s", ergebnis)
+    zeit_s = f", {de(float(dauer[1]), 1)} s" if dauer else ""
+    return f"- **Tests** (`tests.txt`): {ok} von {ok + fehl} bestanden{zeit_s}."
+
+
+def auf_einen_blick(transfers: list[tuple[str, dict]], kohorten: list[tuple[str, dict]]) -> list[str]:
+    z = ["## Auf einen Blick", ""]
+    if transfers:
+        n, g = max(transfers, key=lambda x: x[1]["transfer"]["nutzdaten_bytes"])
+        t = g["transfer"]
+        groesste = max(g["praeparate"], key=lambda p: p["groesse_bytes"])
+        ab = g["ziel"]["abgleich"]
+        stich = [a["stichproben"] for a in ab if a.get("stichproben")]
+        z.append(f"- **Große Dateien** (`{n}`): {gb(t['nutzdaten_bytes'])} GB in {t['teile']} Teilen, {de(t['durchsatz_mb_s'], 0)} MB/s "
+                 f"trotz {len(t['abbrueche_simuliert'])} eingespielter Abbrüche (simuliert); Speicher höchstens "
+                 f"{de(max(t['sender_spitzenspeicher_mib'], t['empfaenger_spitzenspeicher_mib']), 0)} MiB; höchstens "
+                 f"{t['teile_max_gleichzeitig_auf_server']} Teile gleichzeitig auf dem Server; {t['zaehler_sender']['erneut_hochgeladen']} "
+                 f"quittierte Teile erneut gesendet; Prüfsummen {sum(a['sha256_gleich'] for a in ab)} von {len(ab)} gleich, "
+                 f"Bildbereiche {sum(x['bitgleich'] for x in stich)} von {sum(x['geprueft'] for x in stich)} bitgleich.")
+        z.append(f"- **Keine Kopie vorab:** Für die größte Datei ({groesste['eingang']}, {gb(groesste['groesse_bytes'])} GB, "
+                 f"{planer(groesste)}) las der Planer {mb(groesste['planen']['gelesen_bytes'])} MB in "
+                 f"{s(groesste['planen']['sekunden'])} s.")
+        mit_wsianon = [p for p in g["praeparate"] if planer(p) == "WSI-Anon"]
+        if mit_wsianon:
+            w = max(mit_wsianon, key=lambda p: p["groesse_bytes"])
+            z[-1] += (f" Mit WSI-Anon bei {w['eingang']} ({gb(w['groesse_bytes'])} GB): {mb(w['planen']['gelesen_bytes'])} MB in "
+                      f"{s(w['planen']['sekunden'])} s.")
+        alle = [p for _, e in transfers for p in e["praeparate"]]
+        formate = sorted({p["format"] for p in alle})
+        z.append(f"- **Gegenprobe 1** ohne Rest bei {sum(p['gegenprobe1']['bestanden'] for p in alle)} von {len(alle)} Präparaten "
+                 f"({', '.join(formate)}).")
+    if kohorten:
+        n, k = kohorten[-1]
+        abw = sum(x["fehlend"] + x["zuviel"] for x in k["kohorten"].values())
+        med = max(x["zeit_vorschau"]["median_s"] for x in k["kohorten"].values())
+        z.append(f"- **Kohorten** (`{n}`, {de(k['daten']['patienten'])} synthetische Patientinnen und Patienten): "
+                 f"{len(k['kohorten'])} Kohorten, Abweichung zur bekannten Wahrheit {abw}; Vorschau im Median höchstens {s(med)} s; "
+                 f"eingefrorene Kohorte bleibt gleich, wenn neue Fälle dazukommen.")
+        a = k["anmeldung"]
+        ok = all(v == ERWARTET.get(x, 401) for x, v in a.items())
+        z.append(f"- **Anmeldung:** {len(a)} von {len(a)} Prüfungen wie erwartet" if ok else
+                 f"- **Anmeldung:** ABWEICHUNG, siehe Tabelle")
+        z[-1] += " (ohne Token 401, fremde Zielgruppe 401, fehlende Rolle 403, Dienst-Token 200)." if ok else ""
+    z.append("")
+    return z
+
+
+# --- Gesamt ---------------------------------------------------------------------------------------------------------
+
+def main(ordner: Path) -> Path:
+    transfers = [(d.name, lesen(d)) for d in sorted(ordner.glob("transfer-*.json"))]
+    kohorten = sorted(((d.name, lesen(d)) for d in ordner.glob("kohorten-*.json")),
+                      key=lambda x: x[1]["daten"]["patienten"])
+    einrichten = {}
+    for d in ordner.glob("einrichten-*.json"):
+        e = lesen(d)
+        einrichten[e["fhir"]["patienten"]] = (d.name, e)
+    haupt = [e for _, e in transfers + kohorten]  # Vorläufe zählen nicht zum Messtag
+    zeiten = sorted(deutsche_zeit(e["datum"]) for e in haupt)
+    rechner = (transfers or kohorten)[0][1]["rechner"]
+    commits = sorted({commit(e) for e in haupt})
+    if zeiten[0].date() == zeiten[-1].date():
+        spanne = f"am {zeiten[0]:%d.%m.%Y} zwischen {zeiten[0]:%H:%M} und {zeiten[-1]:%H:%M} Uhr"
+    else:
+        spanne = f"vom {zeiten[0]:%d.%m.%Y}, {zeiten[0]:%H:%M} Uhr, bis {zeiten[-1]:%d.%m.%Y}, {zeiten[-1]:%H:%M} Uhr"
+    # HERKUNFT.md im Ordner: belegt mit Git-Hashes, dass der gemessene Code unverändert im Repository liegt
+    herkunft = (" Der gemessene Code liegt unverändert in diesem Repository; was seitdem geändert wurde, zeigt "
+                "[`HERKUNFT.md`](HERKUNFT.md).") if (ordner / "HERKUNFT.md").exists() else ""
+    z = [f"# Messprotokoll {zeiten[0]:%d.%m.%Y}", ""]
+    z.append(f"Läufe gestartet {spanne} (deutsche Zeit), nacheinander auf einem Rechner ({rechner['prozessoren']} Kerne, Linux, "
+             f"Docker), mit dem Code von Commit {', '.join(f'`{c}`' for c in commits)}.{herkunft} Beide Standorte laufen dort, ohne "
+             "Netzstrecke dazwischen. **Testdaten:** offene OpenSlide-Testdateien (CC0) und synthetische Fälle und Dateien; "
+             "nichts davon betrifft echte Personen. **Simuliert:** die großen Testdateien, die Abbrüche, der zweite Standort "
+             "auf demselben Rechner und der Pseudonymdienst. Jede Zahl stammt aus der genannten Ergebnisdatei in diesem Ordner; "
+             "erzeugt mit `werkzeuge/protokoll.py`.")
+    z.append("")
+    z += auf_einen_blick(transfers, kohorten)
+    t = tests_zeile(ordner)
+    if t:
+        z.insert(len(z) - 1, t)
+    if transfers:
+        z += ["## Transfer", ""]
+        for name, e in transfers:
+            z += transfer_abschnitt(name, e)
+    if kohorten:
+        z += kohorten_abschnitt(kohorten, einrichten)
+    z += vorlaeufe_abschnitt(ordner)
+    ziel = ordner / "PROTOKOLL.md"
+    ziel.write_text("\n".join(z).rstrip() + "\n", encoding="utf-8")
+    return ziel
+
+
+if __name__ == "__main__":
+    print(main(Path(sys.argv[1])))

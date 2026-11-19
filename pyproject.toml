@@ -1,0 +1,30 @@
+[project]
+name = "schnittweise"
+version = "0.1.0"
+description = "Kohorten aus FHIR mit Anmeldung, WSI pseudonymisiert und in verschlüsselten Teilen übertragen, ohne Kopie (Prototyp)"
+readme = "README.md"
+license = "MIT"
+license-files = ["LICENSE"]
+requires-python = ">=3.12"
+dependencies = [
+    "numpy>=2.2",
+    "pydicom>=3.0",
+    "tifffile>=2025.1",
+    "cryptography>=44",
+    "httpx>=0.28",
+]
+
+[project.optional-dependencies]
+dienst = ["fastapi>=0.115", "uvicorn>=0.32", "PyJWT>=2.10"]
+pruefen = ["openslide-python>=1.4", "openslide-bin>=4.0", "wsidicom>=0.22", "imagecodecs>=2024.12"]
+test = ["pytest>=8"]
+
+[build-system]
+requires = ["setuptools>=77"]
+build-backend = "setuptools.build_meta"
+
+[tool.setuptools]
+packages = ["schnittweise", "schnittweise.formate"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]

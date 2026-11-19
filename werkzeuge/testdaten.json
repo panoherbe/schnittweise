@@ -1,0 +1,62 @@
+{
+ "quelle": "https://openslide.cs.cmu.edu/download/openslide-testdata/",
+ "index": "index.json, Stand 2026-09-07",
+ "dateien": [
+  {
+   "pfad": "Aperio/CMU-1-Small-Region.svs",
+   "groesse": 1938955,
+   "sha256": "ed92d5a9f2e86df67640d6f92ce3e231419ce127131697fbbce42ad5e002c8a7",
+   "lizenz": "CC0-1.0",
+   "credit": null,
+   "zweck": "SVS klein: Demo und schnelle Prüfung"
+  },
+  {
+   "pfad": "Mirax/CMU-1-Saved-1_16.zip",
+   "groesse": 3754715,
+   "sha256": "5bf66d612475e30bdc46e0f16e8e88558e02fb1fd3cb83bfd804366462b842bc",
+   "lizenz": "CC0-1.0",
+   "credit": null,
+   "zweck": "MIRAX: Multi-File-Struktur (23 Dateien)"
+  },
+  {
+   "pfad": "DICOM/Leica-4.zip",
+   "groesse": 85348848,
+   "sha256": "71bd6db778d8565b28aa358d1abce0c55985c149183630c2ed31d1f8757185bb",
+   "lizenz": "CC0-1.0",
+   "credit": "Leica",
+   "zweck": "DICOM WSI mit Label, Übersicht und personenähnlichen Testangaben"
+  },
+  {
+   "pfad": "Aperio/CMU-1.svs",
+   "groesse": 177552579,
+   "sha256": "00a3d54482cd707abf254fe69dccc8d06b8ff757a1663f1290c23418c480eb30",
+   "lizenz": "CC0-1.0",
+   "credit": null,
+   "zweck": "SVS in üblicher Größe"
+  },
+  {
+   "pfad": "Hamamatsu/Hamamatsu-2.ndpi",
+   "groesse": 203131700,
+   "sha256": "76ae0bc685c177bf008ad9d8a5aa7af85df4f257bb328c654825b5d9a7868396",
+   "lizenz": "CC0-1.0",
+   "credit": "Hamamatsu",
+   "zweck": "NDPI mit Seriennummern und Datumsangaben"
+  },
+  {
+   "pfad": "DICOM/Hamamatsu-2.zip",
+   "groesse": 200221637,
+   "sha256": "4e5eb397622044167b83b33bd047ded1ea7e35f08146893948d4b1a79dced470",
+   "lizenz": "CC0-1.0",
+   "credit": "Hamamatsu",
+   "zweck": "derselbe Objektträger als DICOM WSI"
+  },
+  {
+   "pfad": "Hamamatsu/Hamamatsu-1.ndpi",
+   "groesse": 6901027524,
+   "sha256": "6a2afb9332fbf88415a24e9dd898150acfedf87ca0991920183e6cbc8f19b2fa",
+   "lizenz": "CC0-1.0",
+   "credit": "Maki Sakuma, National Center For Global Health and Medicine, DOI: 10.5061/dryad.6m905qfzx",
+   "zweck": "große echte Datei: 6,9 GB, Ebene 0 über 4 GiB"
+  }
+ ]
+}

@@ -1,0 +1,15 @@
+--- a/wsi-anon/src/tiff-based-io.c
++++ b/wsi-anon/src/tiff-based-io.c
+@@ -566,7 +566,11 @@
+     }
+ 
+     struct tiff_directory dir = file->directories[current_dir];
+-    struct tiff_directory successor = file->directories[current_dir + 1];
++    // the last directory has no successor; do not read past the used entries
++    struct tiff_directory successor = {0};
++    if ((uint32_t)(current_dir + 1) < file->used) {
++        successor = file->directories[current_dir + 1];
++    }
+ 
+     if (!is_ndpi && successor.count == 0 && successor.in_pointer_offset == 0) {
+         // current directory is the last in file

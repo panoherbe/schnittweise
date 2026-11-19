@@ -1,0 +1,35 @@
+--- a/wsi-anon/src/tiff-based-io.c
++++ b/wsi-anon/src/tiff-based-io.c
+@@ -573,15 +573,27 @@
+     }
+ 
+     if (!is_ndpi && successor.count == 0 && successor.in_pointer_offset == 0) {
+-        // current directory is the last in file
+-        // search to out pointer of current dir
+-        if (file_seek(fp, dir.out_pointer_offset, SEEK_SET)) {
++        // current directory is the last in file: set the pointer of its predecessor to 0.
++        // in_pointer_offset marks the 8-byte block that holds this pointer (classic TIFF: upper 4 bytes,
++        // BigTIFF: all 8 bytes); the width comes from the file header (42 classic TIFF, 43 BigTIFF).
++        unsigned char header[4];
++        if (file_seek(fp, 0, SEEK_SET) || file_read(header, 1, 4, fp) != 4) {
++            fprintf(stderr, "Error: Failed to read file header.\n");
++            return -1;
++        }
++        bool wide_pointer = (header[0] == 'I') ? (header[2] == 43) : (header[3] == 43);
++        unsigned char block[8];
++        if (file_seek(fp, dir.in_pointer_offset, SEEK_SET) || file_read(block, 1, 8, fp) != 8) {
++            fprintf(stderr, "Error: Failed to read pointer.\n");
++            return -1;
++        }
++        memset(wide_pointer ? block : block + 4, 0, wide_pointer ? 8 : 4);
++        if (file_seek(fp, dir.in_pointer_offset, SEEK_SET)) {
+             fprintf(stderr, "Error: Failed to seek to offset.\n");
+             return -1;
+         }
+-        // overwrite out pointer with 0 to end file
+         uint64_t new_pointer_address[1];
+-        new_pointer_address[0] = 0x0;
++        memcpy(new_pointer_address, block, sizeof(block));
+         if (file_write(new_pointer_address, sizeof(uint64_t), 1, fp) != 1) {
+             fprintf(stderr, "Error: Failed to write directory out pointer \
+                         to null at pointer position.\n");

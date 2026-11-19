@@ -1,0 +1,13 @@
+__pycache__/
+*.pyc
+.pytest_cache/
+/daten/
+/arbeit/
+/ablage/
+*.egg-info/
+.venv/
+
+# lokal gebaut bzw. lokale Räder, nie im Repo
+wsianon_plan/*.so
+wheelhouse/*.whl
+.env

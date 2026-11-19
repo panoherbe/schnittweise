@@ -1,0 +1,29 @@
+# Bei jedem Push: WSI-Anon mit den dokumentierten Korrekturen bauen, die Tests ausführen (ohne Daten, ohne Netz) und
+# die Schnellprobe laufen lassen (zwei synthetische Präparate, Transfer mit vier eingespielten Abbrüchen).
+name: Tests
+on: [push, pull_request]
+permissions:
+  contents: read
+jobs:
+  tests:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    env:
+      SCHNITTWEISE_WSIANON: ${{ github.workspace }}/wsianon_plan/libwsianon-plan.so
+      PYTHONPATH: ${{ github.workspace }}
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.13"
+      - name: WSI-Anon mit aufzeichnender Dateischicht bauen
+        run: sh wsianon_plan/bauen.sh
+      - name: Abhängigkeiten (Versionen wie im Messlauf)
+        run: >-
+          pip install "numpy==2.5.5" "pydicom==3.0.2" "tifffile==2026.11.16" "cryptography==50.0.2" "httpx==0.28.1"
+          "fastapi==0.165.0" "starlette==1.10.0" "uvicorn==0.54.0" "openslide-python==1.4.7" "openslide-bin==4.0.1.2"
+          "wsidicom==0.36.1" "imagecodecs==2026.11.11" "PyJWT==2.15.1" "pytest==9.2.0"
+      - name: Tests
+        run: python -m pytest -q
+      - name: Schnellprobe
+        run: python werkzeuge/schnellprobe.py

@@ -1,0 +1,15 @@
+--- a/wsi-anon/src/aperio-flavor-io.c
++++ b/wsi-anon/src/aperio-flavor-io.c
+@@ -362,8 +362,10 @@
+ 
+     // unlink directories
+     if (!disable_unlinking) {
+-        unlink_directory(fp, file, label_dir, false);
+-        unlink_directory(fp, file, macro_dir, false);
++        // unlink the later directory first: each step must see the current chain (in_pointer_offset is
++        // taken when the file is read; after unlinking the label, the macro has a new predecessor)
++        unlink_directory(fp, file, label_dir > macro_dir ? label_dir : macro_dir, false);
++        unlink_directory(fp, file, label_dir > macro_dir ? macro_dir : label_dir, false);
+     }
+ 
+     // clean up

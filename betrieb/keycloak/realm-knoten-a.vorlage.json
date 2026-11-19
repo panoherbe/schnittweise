@@ -1,0 +1,60 @@
+{
+  "realm": "knoten-a",
+  "displayName": "Standort A (Testknoten, simuliert)",
+  "enabled": true,
+  "internationalizationEnabled": true,
+  "supportedLocales": ["de"],
+  "defaultLocale": "de",
+  "accessTokenLifespan": 300,
+  "roles": {
+    "realm": [
+      {"name": "forschung", "description": "Kohorten anlegen, Vorschau, einfrieren, Fallliste"},
+      {"name": "transfer-freigabe", "description": "eingefrorene Kohorten für den Transfer freigeben"}
+    ]
+  },
+  "scopeMappings": [
+    {"client": "workbench", "roles": ["forschung", "transfer-freigabe"]}
+  ],
+  "clients": [
+    {
+      "clientId": "kohortendienst",
+      "name": "Kohortendienst (Dienstkonto für den FHIR-Server)",
+      "enabled": true,
+      "publicClient": false,
+      "secret": "${KOHORTENDIENST_GEHEIMNIS}",
+      "serviceAccountsEnabled": true,
+      "standardFlowEnabled": false,
+      "directAccessGrantsEnabled": false,
+      "fullScopeAllowed": false,
+      "protocolMappers": [
+        {"name": "zielgruppe-fhir", "protocol": "openid-connect", "protocolMapper": "oidc-audience-mapper",
+         "config": {"included.custom.audience": "fhir", "access.token.claim": "true", "id.token.claim": "false"}}
+      ]
+    },
+    {
+      "clientId": "workbench",
+      "name": "Workbench (Anmeldung der Forschenden)",
+      "enabled": true,
+      "publicClient": true,
+      "standardFlowEnabled": true,
+      "directAccessGrantsEnabled": true,
+      "redirectUris": ["${OBERFLAECHE_URL}/*"],
+      "webOrigins": ["${OBERFLAECHE_URL}"],
+      "fullScopeAllowed": false,
+      "attributes": {"pkce.code.challenge.method": "S256", "post.logout.redirect.uris": "${OBERFLAECHE_URL}/*"},
+      "protocolMappers": [
+        {"name": "zielgruppe-kohortendienst", "protocol": "openid-connect", "protocolMapper": "oidc-audience-mapper",
+         "config": {"included.client.audience": "kohortendienst", "access.token.claim": "true", "id.token.claim": "false"}}
+      ]
+    }
+  ],
+  "users": [
+    {"username": "forschung.test", "enabled": true, "firstName": "Forschung", "lastName": "Test",
+     "email": "forschung@beispiel.invalid", "emailVerified": true, "realmRoles": ["forschung"],
+     "credentials": [{"type": "password", "value": "${PASSWORT_FORSCHUNG}", "temporary": false}]},
+    {"username": "freigabe.test", "enabled": true, "firstName": "Freigabe", "lastName": "Test",
+     "email": "freigabe@beispiel.invalid", "emailVerified": true, "realmRoles": ["forschung", "transfer-freigabe"],
+     "credentials": [{"type": "password", "value": "${PASSWORT_FREIGABE}", "temporary": false}]},
+    {"username": "service-account-kohortendienst", "enabled": true, "serviceAccountClientId": "kohortendienst", "realmRoles": []}
+  ]
+}

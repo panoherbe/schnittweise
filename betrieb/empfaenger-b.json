@@ -1,0 +1,18 @@
+{
+  "ich": {
+    "organisation": "standort-b.test",
+    "basis": "http://dsf-b:8080/fhir",
+    "schluessel_umgebung": "SW_SCHLUESSEL_B"
+  },
+  "absender": [
+    {
+      "organisation": "standort-a.test",
+      "basis": "http://dsf-a:8080/fhir"
+    }
+  ],
+  "zustand": "/standort-b/zustand",
+  "eingang": "/standort-b/eingang",
+  "ziel": "/standort-b/ziel",
+  "privat": "/schluessel/b-privat.pem",
+  "dicomweb_ziel": "http://dicomweb-b:8042/dicom-web"
+}

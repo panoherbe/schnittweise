@@ -1,0 +1,557 @@
+{
+ "bezeichnung": "offene Testdaten (CC0), Probelauf",
+ "datum": "2026-11-18T22:17:45+0000",
+ "rechner": {
+  "system": "Linux-7.0.0-31-generic-x86_64-with-glibc2.41",
+  "prozessoren": 16,
+  "python": "3.13.18"
+ },
+ "version": "0.1.0",
+ "teilgroesse_mib": 200,
+ "fenster": 2,
+ "praeparate": [
+  {
+   "eingang": "CMU-1-Saved-1_16.mrxs",
+   "pseudonym": "PSN-S-SN786Z0TYY",
+   "format": "MIRAX",
+   "dateien": 22,
+   "groesse_bytes": 5686605,
+   "planen": {
+    "sekunden": 0.077,
+    "gelesen_bytes": 5830527,
+    "ersetzte_bytes": 143922,
+    "ersetzungen": 5,
+    "entfernt": [
+     "Label und Übersicht laut WSI-Anon"
+    ]
+   },
+   "gegenprobe1": {
+    "bestanden": true,
+    "befunde": [],
+    "gelesen_bytes": 18944,
+    "sekunden": 0.0,
+    "spuren_gesucht": 4
+   }
+  },
+  {
+   "eingang": "CMU-1-Small-Region.svs",
+   "pseudonym": "PSN-S-QQ5AAN5S98",
+   "format": "Aperio SVS",
+   "dateien": 1,
+   "groesse_bytes": 1938955,
+   "planen": {
+    "sekunden": 0.006,
+    "gelesen_bytes": 2401816,
+    "ersetzte_bytes": 462861,
+    "ersetzungen": 6,
+    "entfernt": [
+     "Label und Übersicht laut WSI-Anon"
+    ]
+   },
+   "gegenprobe1": {
+    "bestanden": true,
+    "befunde": [],
+    "gelesen_bytes": 466764,
+    "sekunden": 0.003,
+    "spuren_gesucht": 6
+   }
+  },
+  {
+   "eingang": "CMU-1.svs",
+   "pseudonym": "PSN-S-MCJ0KE1T1A",
+   "format": "Aperio SVS",
+   "dateien": 1,
+   "groesse_bytes": 177552579,
+   "planen": {
+    "sekunden": 0.009,
+    "gelesen_bytes": 4657042,
+    "ersetzte_bytes": 462738,
+    "ersetzungen": 6,
+    "entfernt": [
+     "Label und Übersicht laut WSI-Anon"
+    ]
+   },
+   "gegenprobe1": {
+    "bestanden": true,
+    "befunde": [],
+    "gelesen_bytes": 807284,
+    "sekunden": 0.015,
+    "spuren_gesucht": 6
+   }
+  },
+  {
+   "eingang": "Hamamatsu-2-7767.323",
+   "pseudonym": "PSN-S-6RQHWZR3W8",
+   "format": "DICOM WSI",
+   "dateien": 8,
+   "groesse_bytes": 207356206,
+   "planen": {
+    "sekunden": 0.06,
+    "gelesen_bytes": 16346846,
+    "ersetzte_bytes": 124022,
+    "ersetzungen": 8,
+    "entfernt": [
+     "Labelbild (Beschriftung, Barcode)",
+     "Übersichtsbild (zeigt das Label)"
+    ]
+   },
+   "gegenprobe1": {
+    "bestanden": true,
+    "befunde": [],
+    "gelesen_bytes": 124918,
+    "sekunden": 0.041,
+    "spuren_gesucht": 17
+   }
+  },
+  {
+   "eingang": "Hamamatsu-2.ndpi",
+   "pseudonym": "PSN-S-R62M7MJMK2",
+   "format": "Hamamatsu NDPI",
+   "dateien": 1,
+   "groesse_bytes": 203131700,
+   "planen": {
+    "sekunden": 0.017,
+    "gelesen_bytes": 4313366,
+    "ersetzte_bytes": 119062,
+    "ersetzungen": 4,
+    "entfernt": [
+     "Label und Übersicht laut WSI-Anon"
+    ]
+   },
+   "gegenprobe1": {
+    "bestanden": true,
+    "befunde": [],
+    "gelesen_bytes": 448175,
+    "sekunden": 0.022,
+    "spuren_gesucht": 6
+   }
+  },
+  {
+   "eingang": "Leica-4-84157105",
+   "pseudonym": "PSN-S-W86M6VB6HX",
+   "format": "DICOM WSI",
+   "dateien": 4,
+   "groesse_bytes": 112737688,
+   "planen": {
+    "sekunden": 4.512,
+    "gelesen_bytes": 126704302,
+    "ersetzte_bytes": 54811310,
+    "ersetzungen": 4,
+    "entfernt": [
+     "Übersichtsbild (zeigt das Label)",
+     "Labelbild (Beschriftung, Barcode)"
+    ]
+   },
+   "gegenprobe1": {
+    "bestanden": true,
+    "befunde": [],
+    "gelesen_bytes": 54571434,
+    "sekunden": 9.513,
+    "spuren_gesucht": 26
+   }
+  }
+ ],
+ "transfer": {
+  "dateien": 37,
+  "teile": 37,
+  "nutzdaten_bytes": 706859848,
+  "sekunden": 58.22,
+  "durchsatz_mb_s": 12.1,
+  "sender_spitzenspeicher_mib": 393.4,
+  "empfaenger_spitzenspeicher_mib": 204.4,
+  "teile_max_gleichzeitig_auf_server": 3,
+  "teile_am_ende_auf_server": 1,
+  "zaehler_sender": {
+   "hochgeladen": 38,
+   "erneut_hochgeladen": 1,
+   "quittiert": 37,
+   "max_auf_server": 2
+  },
+  "zaehler_empfaenger": {
+   "teile": 37,
+   "doppelt": 1,
+   "bytes_geladen": 706865348
+  },
+  "abbrueche_simuliert": [
+   {
+    "art": "sender",
+    "bei_quittiert": 7,
+    "zeit_s": 12.55
+   },
+   {
+    "art": "empfaenger",
+    "bei_quittiert": 14,
+    "zeit_s": 22.81
+   },
+   {
+    "art": "server_a",
+    "bei_quittiert": 18,
+    "zeit_s": 32.34
+   },
+   {
+    "art": "sender",
+    "bei_quittiert": 27,
+    "zeit_s": 43.58
+   }
+  ],
+  "status_sender": "fertig"
+ },
+ "ziel": {
+  "praeparate": {
+   "PSN-S-6RQHWZR3W8": {
+    "status": "freigegeben",
+    "gegenprobe": {
+     "teile": [
+      {
+       "format": "DICOM WSI",
+       "dateien": 8,
+       "lesbar": true,
+       "befunde": [],
+       "bestanden": true
+      }
+     ],
+     "bestanden": true
+    },
+    "ablage": {
+     "art": "objektablage",
+     "ort": "/arbeit/lauf-echt/ziel-b/PSN-S-6RQHWZR3W8"
+    }
+   },
+   "PSN-S-MCJ0KE1T1A": {
+    "status": "freigegeben",
+    "gegenprobe": {
+     "teile": [
+      {
+       "format": "TIFF/SVS",
+       "lesbar": true,
+       "befunde": [],
+       "bestanden": true,
+       "datei": "PSN-S-MCJ0KE1T1A.svs"
+      }
+     ],
+     "bestanden": true
+    },
+    "ablage": {
+     "art": "objektablage",
+     "ort": "/arbeit/lauf-echt/ziel-b/PSN-S-MCJ0KE1T1A"
+    }
+   },
+   "PSN-S-QQ5AAN5S98": {
+    "status": "freigegeben",
+    "gegenprobe": {
+     "teile": [
+      {
+       "format": "TIFF/SVS",
+       "lesbar": true,
+       "befunde": [],
+       "bestanden": true,
+       "datei": "PSN-S-QQ5AAN5S98.svs"
+      }
+     ],
+     "bestanden": true
+    },
+    "ablage": {
+     "art": "objektablage",
+     "ort": "/arbeit/lauf-echt/ziel-b/PSN-S-QQ5AAN5S98"
+    }
+   },
+   "PSN-S-R62M7MJMK2": {
+    "status": "freigegeben",
+    "gegenprobe": {
+     "teile": [
+      {
+       "format": "TIFF/SVS",
+       "lesbar": true,
+       "befunde": [],
+       "bestanden": true,
+       "datei": "PSN-S-R62M7MJMK2.ndpi"
+      }
+     ],
+     "bestanden": true
+    },
+    "ablage": {
+     "art": "objektablage",
+     "ort": "/arbeit/lauf-echt/ziel-b/PSN-S-R62M7MJMK2"
+    }
+   },
+   "PSN-S-SN786Z0TYY": {
+    "status": "freigegeben",
+    "gegenprobe": {
+     "teile": [
+      {
+       "format": "TIFF/SVS",
+       "lesbar": true,
+       "befunde": [],
+       "bestanden": true,
+       "datei": "PSN-S-SN786Z0TYY.mrxs"
+      }
+     ],
+     "bestanden": true
+    },
+    "ablage": {
+     "art": "objektablage",
+     "ort": "/arbeit/lauf-echt/ziel-b/PSN-S-SN786Z0TYY"
+    }
+   },
+   "PSN-S-W86M6VB6HX": {
+    "status": "freigegeben",
+    "gegenprobe": {
+     "teile": [
+      {
+       "format": "DICOM WSI",
+       "dateien": 4,
+       "lesbar": true,
+       "befunde": [],
+       "bestanden": true
+      }
+     ],
+     "bestanden": true
+    },
+    "ablage": {
+     "art": "objektablage",
+     "ort": "/arbeit/lauf-echt/ziel-b/PSN-S-W86M6VB6HX"
+    }
+   }
+  },
+  "abgleich": [
+   {
+    "datei": "PSN-S-SN786Z0TYY.mrxs",
+    "praeparat": "PSN-S-SN786Z0TYY",
+    "sha256_gleich": true,
+    "status_ziel": "freigegeben",
+    "stichproben": {
+     "geprueft": 12,
+     "bitgleich": 12
+    }
+   },
+   {
+    "datei": "PSN-S-SN786Z0TYY/Data0000.dat",
+    "praeparat": "PSN-S-SN786Z0TYY",
+    "sha256_gleich": true,
+    "status_ziel": "freigegeben"
+   },
+   {
+    "datei": "PSN-S-SN786Z0TYY/Data0001.dat",
+    "praeparat": "PSN-S-SN786Z0TYY",
+    "sha256_gleich": true,
+    "status_ziel": "freigegeben"
+   },
+   {
+    "datei": "PSN-S-SN786Z0TYY/Data0002.dat",
+    "praeparat": "PSN-S-SN786Z0TYY",
+    "sha256_gleich": true,
+    "status_ziel": "freigegeben"
+   },
+   {
+    "datei": "PSN-S-SN786Z0TYY/Data0003.dat",
+    "praeparat": "PSN-S-SN786Z0TYY",
+    "sha256_gleich": true,
+    "status_ziel": "freigegeben"
+   },
+   {
+    "datei": "PSN-S-SN786Z0TYY/Data0004.dat",
+    "praeparat": "PSN-S-SN786Z0TYY",
+    "sha256_gleich": true,
+    "status_ziel": "freigegeben"
+   },
+   {
+    "datei": "PSN-S-SN786Z0TYY/Data0005.dat",
+    "praeparat": "PSN-S-SN786Z0TYY",
+    "sha256_gleich": true,
+    "status_ziel": "freigegeben"
+   },
+   {
+    "datei": "PSN-S-SN786Z0TYY/Data0006.dat",
+    "praeparat": "PSN-S-SN786Z0TYY",
+    "sha256_gleich": true,
+    "status_ziel": "freigegeben"
+   },
+   {
+    "datei": "PSN-S-SN786Z0TYY/Data0007.dat",
+    "praeparat": "PSN-S-SN786Z0TYY",
+    "sha256_gleich": true,
+    "status_ziel": "freigegeben"
+   },
+   {
+    "datei": "PSN-S-SN786Z0TYY/Data0008.dat",
+    "praeparat": "PSN-S-SN786Z0TYY",
+    "sha256_gleich": true,
+    "status_ziel": "freigegeben"
+   },
+   {
+    "datei": "PSN-S-SN786Z0TYY/Data0009.dat",
+    "praeparat": "PSN-S-SN786Z0TYY",
+    "sha256_gleich": true,
+    "status_ziel": "freigegeben"
+   },
+   {
+    "datei": "PSN-S-SN786Z0TYY/Data0010.dat",
+    "praeparat": "PSN-S-SN786Z0TYY",
+    "sha256_gleich": true,
+    "status_ziel": "freigegeben"
+   },
+   {
+    "datei": "PSN-S-SN786Z0TYY/Data0011.dat",
+    "praeparat": "PSN-S-SN786Z0TYY",
+    "sha256_gleich": true,
+    "status_ziel": "freigegeben"
+   },
+   {
+    "datei": "PSN-S-SN786Z0TYY/Data0012.dat",
+    "praeparat": "PSN-S-SN786Z0TYY",
+    "sha256_gleich": true,
+    "status_ziel": "freigegeben"
+   },
+   {
+    "datei": "PSN-S-SN786Z0TYY/Data0013.dat",
+    "praeparat": "PSN-S-SN786Z0TYY",
+    "sha256_gleich": true,
+    "status_ziel": "freigegeben"
+   },
+   {
+    "datei": "PSN-S-SN786Z0TYY/Data0014.dat",
+    "praeparat": "PSN-S-SN786Z0TYY",
+    "sha256_gleich": true,
+    "status_ziel": "freigegeben"
+   },
+   {
+    "datei": "PSN-S-SN786Z0TYY/Data0015.dat",
+    "praeparat": "PSN-S-SN786Z0TYY",
+    "sha256_gleich": true,
+    "status_ziel": "freigegeben"
+   },
+   {
+    "datei": "PSN-S-SN786Z0TYY/Data0016.dat",
+    "praeparat": "PSN-S-SN786Z0TYY",
+    "sha256_gleich": true,
+    "status_ziel": "freigegeben"
+   },
+   {
+    "datei": "PSN-S-SN786Z0TYY/Data0017.dat",
+    "praeparat": "PSN-S-SN786Z0TYY",
+    "sha256_gleich": true,
+    "status_ziel": "freigegeben"
+   },
+   {
+    "datei": "PSN-S-SN786Z0TYY/Data0018.dat",
+    "praeparat": "PSN-S-SN786Z0TYY",
+    "sha256_gleich": true,
+    "status_ziel": "freigegeben"
+   },
+   {
+    "datei": "PSN-S-SN786Z0TYY/Index.dat",
+    "praeparat": "PSN-S-SN786Z0TYY",
+    "sha256_gleich": true,
+    "status_ziel": "freigegeben"
+   },
+   {
+    "datei": "PSN-S-SN786Z0TYY/Slidedat.ini",
+    "praeparat": "PSN-S-SN786Z0TYY",
+    "sha256_gleich": true,
+    "status_ziel": "freigegeben"
+   },
+   {
+    "datei": "PSN-S-QQ5AAN5S98.svs",
+    "praeparat": "PSN-S-QQ5AAN5S98",
+    "sha256_gleich": true,
+    "status_ziel": "freigegeben",
+    "stichproben": {
+     "geprueft": 12,
+     "bitgleich": 12
+    }
+   },
+   {
+    "datei": "PSN-S-MCJ0KE1T1A.svs",
+    "praeparat": "PSN-S-MCJ0KE1T1A",
+    "sha256_gleich": true,
+    "status_ziel": "freigegeben",
+    "stichproben": {
+     "geprueft": 12,
+     "bitgleich": 12
+    }
+   },
+   {
+    "datei": "volume-00.dcm",
+    "praeparat": "PSN-S-6RQHWZR3W8",
+    "sha256_gleich": true,
+    "status_ziel": "freigegeben"
+   },
+   {
+    "datei": "volume-01.dcm",
+    "praeparat": "PSN-S-6RQHWZR3W8",
+    "sha256_gleich": true,
+    "status_ziel": "freigegeben"
+   },
+   {
+    "datei": "volume-02.dcm",
+    "praeparat": "PSN-S-6RQHWZR3W8",
+    "sha256_gleich": true,
+    "status_ziel": "freigegeben"
+   },
+   {
+    "datei": "volume-03.dcm",
+    "praeparat": "PSN-S-6RQHWZR3W8",
+    "sha256_gleich": true,
+    "status_ziel": "freigegeben"
+   },
+   {
+    "datei": "volume-04.dcm",
+    "praeparat": "PSN-S-6RQHWZR3W8",
+    "sha256_gleich": true,
+    "status_ziel": "freigegeben"
+   },
+   {
+    "datei": "volume-05.dcm",
+    "praeparat": "PSN-S-6RQHWZR3W8",
+    "sha256_gleich": true,
+    "status_ziel": "freigegeben"
+   },
+   {
+    "datei": "volume-06.dcm",
+    "praeparat": "PSN-S-6RQHWZR3W8",
+    "sha256_gleich": true,
+    "status_ziel": "freigegeben"
+   },
+   {
+    "datei": "volume-07.dcm",
+    "praeparat": "PSN-S-6RQHWZR3W8",
+    "sha256_gleich": true,
+    "status_ziel": "freigegeben"
+   },
+   {
+    "datei": "PSN-S-R62M7MJMK2.ndpi",
+    "praeparat": "PSN-S-R62M7MJMK2",
+    "sha256_gleich": true,
+    "status_ziel": "freigegeben",
+    "stichproben": {
+     "geprueft": 12,
+     "bitgleich": 12
+    }
+   },
+   {
+    "datei": "volume-00.dcm",
+    "praeparat": "PSN-S-W86M6VB6HX",
+    "sha256_gleich": true,
+    "status_ziel": "freigegeben"
+   },
+   {
+    "datei": "volume-01.dcm",
+    "praeparat": "PSN-S-W86M6VB6HX",
+    "sha256_gleich": true,
+    "status_ziel": "freigegeben"
+   },
+   {
+    "datei": "volume-02.dcm",
+    "praeparat": "PSN-S-W86M6VB6HX",
+    "sha256_gleich": true,
+    "status_ziel": "freigegeben"
+   },
+   {
+    "datei": "thumbnail-03.dcm",
+    "praeparat": "PSN-S-W86M6VB6HX",
+    "sha256_gleich": true,
+    "status_ziel": "freigegeben"
+   }
+  ]
+ }
+}

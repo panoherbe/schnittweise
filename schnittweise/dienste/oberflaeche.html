@@ -1,0 +1,756 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light">
+<title>schnittweise – Kohorte und Transfer</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 32 32%22%3E%3Crect width=%2232%22 height=%2232%22 rx=%227%22 fill=%22%230b5866%22/%3E%3Cpath d=%22M7 11h18M7 16h18M7 21h12%22 stroke=%22%23fff%22 stroke-width=%222.6%22 stroke-linecap=%22round%22/%3E%3C/svg%3E">
+<style>
+/* Hausschrift-Vertretung, vom Dienst mitgeliefert (SIL OFL 1.1, schrift/OFL.txt): ohne Netz überall gleich */
+@font-face { font-family: "Albert Sans"; src: url("/schrift/AlbertSans-wght.ttf") format("truetype"); font-weight: 100 900; font-style: normal; font-display: swap; }
+:root { --akzent: #0b5866; --akzent-tief: #083f49; --akzent-hell: #e3eef0; --text: #1c2529; --leise: #5d6b71; --grund: #f6f8f8;
+  --rand: #d8e1e3; --feld: #7d8e93; --gut: #2e7d4f; --gut-hell: #ecf6f0; --gut-text: #1f5a37; --warn: #a35c00; --warn-hell: #fdf3e5;
+  --warn-text: #7a4400; --mono: ui-monospace, "SF Mono", Menlo, Consolas, monospace; }
+*, *::before, *::after { box-sizing: border-box; } [hidden] { display: none !important; } html { font-size: 18px; -webkit-text-size-adjust: 100%; }
+body { margin: 0; padding-bottom: 88px; background: var(--grund); color: var(--text); line-height: 1.5;
+  font-family: "Avenir Next", "Albert Sans", "Helvetica Neue", Helvetica, Arial, sans-serif; }
+h1, h2, h3, p, figure, ul { margin: 0; } button, input, select { font: inherit; color: inherit; }
+h2 { font-size: 2rem; line-height: 1.2; font-weight: 600; letter-spacing: -0.01em; } h3 { font-size: 1.1rem; line-height: 1.3; font-weight: 600; }
+:focus-visible { outline: 3px solid var(--akzent); outline-offset: 3px; } h2:focus { outline: none; }
+.mono { font-family: var(--mono); font-size: 0.88em; overflow-wrap: anywhere; } .leise { color: var(--leise); } .klein { font-size: 0.85rem; }
+.sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+.ikon { display: inline-flex; flex: none; } .ikon svg { display: block; }
+/* Kopf und Schritte */
+.kopf { background: #fff; border-bottom: 1px solid var(--rand); }
+.kopf-innen { max-width: 1220px; margin: 0 auto; padding: 12px 20px; min-height: 68px; display: flex; flex-wrap: wrap;
+  align-items: center; justify-content: space-between; gap: 10px 24px; }
+.marke { display: flex; align-items: center; gap: 12px; color: var(--akzent); } .marke small { display: block; font-size: 0.8rem; color: var(--leise); }
+.marke h1 { font-size: 1.15rem; font-weight: 700; line-height: 1.2; color: var(--text); }
+.nutzer { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; } .nutzer-name { font-weight: 600; } .chips { display: inline-flex; flex-wrap: wrap; gap: 6px; }
+.chip { padding: 3px 12px; border-radius: 999px; background: var(--akzent-hell); color: var(--akzent-tief); font-size: 0.8rem; font-weight: 600; white-space: nowrap; }
+.leiste { max-width: 1220px; margin: 0 auto; padding: 16px 20px 0; }
+.schritte { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; align-items: center; gap: 4px; } .schritte li { display: flex; align-items: center; gap: 4px; }
+.schritte li + li::before { content: ""; width: 24px; height: 2px; border-radius: 1px; background: var(--rand); }
+.schritt { display: flex; align-items: center; gap: 10px; padding: 6px 12px 6px 6px; border: 0; border-radius: 999px;
+  background: none; color: var(--leise); font-size: 0.9rem; cursor: pointer; }
+.schritt:disabled { cursor: default; } .schritt:not(:disabled):hover { background: var(--akzent-hell); }
+.nr { width: 32px; height: 32px; flex: none; display: grid; place-items: center; border-radius: 50%; border: 2px solid var(--feld);
+  background: #fff; font-weight: 700; font-size: 0.85rem; }
+.schritt.erledigt .nr { border-color: var(--akzent); color: var(--akzent); } .schritt[aria-current] { color: var(--akzent); font-weight: 700; }
+.schritt[aria-current] .nr { background: var(--akzent); border-color: var(--akzent); color: #fff; }
+/* Grundbausteine */
+main { max-width: 1220px; margin: 0 auto; padding: 24px 20px; } .kopfzeile { margin-bottom: 22px; } .lead { font-size: 1.1rem; margin-top: 10px; max-width: 48em; }
+.karte { background: #fff; border: 1px solid var(--rand); border-radius: 14px; padding: 24px; }
+.begruessung { max-width: 780px; margin: 12px auto 0; padding: 40px; } .begruessung .chips { margin-top: 12px; }
+.aktion { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 16px; margin-top: 26px; }
+.status { margin-top: 12px; color: var(--leise); } .status:empty { margin: 0; } .status.warn { color: var(--warn-text); font-weight: 600; }
+.status.lade { display: flex; align-items: center; gap: 10px; }
+.status.lade::before, .knopf.laedt::before { content: ""; width: 18px; height: 18px; flex: none; border: 3px solid currentColor;
+  border-right-color: transparent; border-radius: 50%; animation: dreh 0.8s linear infinite; }
+.status.lade::before { width: 16px; height: 16px; border-color: var(--akzent); border-right-color: transparent; }
+@keyframes dreh { to { transform: rotate(360deg); } }
+.hinweis { display: flex; align-items: center; gap: 10px; margin-top: 18px; padding: 14px 18px; border-radius: 12px; background: var(--akzent-hell); }
+.hinweis.spalte { flex-direction: column; align-items: flex-start; gap: 6px; } .hinweis .aktion { margin-top: 8px; }
+.hinweis.gut { background: var(--gut-hell); color: var(--gut-text); font-weight: 600; }
+.hinweis.warn { background: var(--warn-hell); color: var(--warn-text); box-shadow: inset 4px 0 0 var(--warn); }
+.knopf { display: inline-flex; align-items: center; justify-content: center; gap: 10px; min-height: 52px; padding: 12px 28px;
+  border: 2px solid var(--akzent); border-radius: 10px; background: var(--akzent); color: #fff; font-weight: 600; text-align: center; cursor: pointer; }
+.knopf:hover:not(:disabled) { background: var(--akzent-tief); border-color: var(--akzent-tief); }
+.knopf:disabled { cursor: not-allowed; } .knopf:disabled:not(.laedt) { opacity: 0.55; }
+.knopf.zweit { background: #fff; color: var(--akzent); } .knopf.zweit:hover:not(:disabled) { background: var(--akzent-hell); }
+.knopf.gross { min-height: 60px; padding: 14px 40px; font-size: 1.1rem; } .knopf.klein { min-height: 40px; padding: 6px 16px; font-size: 0.85rem; border-width: 1.5px; }
+/* 2 Kohorte */
+.zwei { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 6fr); gap: 24px; align-items: start; }
+fieldset { border: 0; margin: 0; padding: 0; min-width: 0; } fieldset fieldset { margin-bottom: 20px; } legend { padding: 0; margin-bottom: 8px; font-weight: 600; }
+.feld { display: grid; gap: 6px; margin-bottom: 20px; } .feld > label { font-weight: 600; }
+select, input[type="date"] { width: 100%; min-height: 52px; padding: 10px 14px; border: 1px solid var(--feld); border-radius: 10px; background: #fff; }
+fieldset:disabled select, fieldset:disabled input[type="date"] { background: var(--grund); color: var(--leise); }
+.wahlen { display: flex; flex-wrap: wrap; gap: 10px; } .datum { display: grid; grid-template-columns: 1fr 1fr; gap: 0 14px; }
+.wahl { display: inline-flex; align-items: center; gap: 10px; padding: 9px 14px; border: 1px solid var(--feld); border-radius: 10px; background: #fff; cursor: pointer; }
+.wahl:has(input:checked) { border-color: var(--akzent); background: var(--akzent-hell); }
+.wahl input { width: 20px; height: 20px; margin: 0; accent-color: var(--akzent); } .wahl span { color: var(--leise); font-size: 0.9rem; }
+.ergebnis { display: grid; gap: 16px; } .platzhalter { display: grid; place-items: center; min-height: 240px; text-align: center; border-style: dashed; color: var(--leise); }
+.zahlen { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; }
+.zahl { background: #fff; border: 1px solid var(--rand); border-radius: 14px; padding: 16px 18px; }
+.zahl b { display: block; font-size: 2.4rem; line-height: 1.1; font-weight: 600; color: var(--akzent); }
+.zahl span { display: block; margin-top: 4px; font-size: 0.85rem; line-height: 1.3; color: var(--leise); }
+.balken { display: grid; gap: 10px; margin: 14px 0 12px; }
+.balken-zeile { display: grid; grid-template-columns: 90px 1fr 48px; gap: 12px; align-items: center; } .balken-zeile b { text-align: right; }
+.spur { height: 14px; border-radius: 7px; background: var(--akzent-hell); overflow: hidden; } .spur div { height: 100%; border-radius: 7px; background: var(--akzent); }
+.gefroren { border-color: var(--akzent); box-shadow: inset 4px 0 0 var(--akzent); } .gefroren p + p { margin-top: 6px; }
+.gefroren-titel { display: flex; align-items: center; gap: 10px; font-size: 1.2rem; font-weight: 600; color: var(--gut-text); }
+/* Bilder */
+.bild { position: relative; display: grid; place-items: center; overflow: hidden; aspect-ratio: 4 / 3; border-radius: 10px; background: #edf1f2; }
+.bild img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; opacity: 0; transition: opacity 0.35s; }
+.bild.da img { opacity: 1; } .bild.leer img { display: none; }
+.bild:not(.da):not(.leer)::after { content: ""; position: absolute; inset: 0; background-size: 250% 100%;
+  background-image: linear-gradient(100deg, transparent 35%, rgba(255, 255, 255, 0.65) 50%, transparent 65%); animation: schimmer 1.3s linear infinite; }
+@keyframes schimmer { from { background-position: 100% 0; } to { background-position: -100% 0; } }
+.ersatz { display: grid; justify-items: center; gap: 6px; padding: 10px; text-align: center; color: var(--leise); font-size: 0.85rem; line-height: 1.35; }
+.archiv .ersatz { color: var(--akzent-tief); }
+/* 3 Fälle */
+.raster { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(300px, 100%), 1fr)); gap: 18px; margin-top: 16px; }
+.karte.fall { padding: 0; overflow: hidden; display: flex; flex-direction: column; }
+.fall > .bild { height: 180px; aspect-ratio: auto; border-radius: 0; border-bottom: 1px solid var(--rand); }
+.fall-text { display: flex; justify-content: space-between; gap: 14px; padding: 14px 16px 16px; }
+.fall-text h3 span { font-weight: 400; } .fall-text p { font-size: 0.9rem; margin-top: 4px; }
+.etikett { flex: none; width: 108px; text-align: center; } .etikett .bild.weg { border: 2px dashed var(--feld); }
+.etikett .bild { height: 76px; aspect-ratio: auto; border: 1px solid var(--rand); border-radius: 8px; background: #fff; }
+.etikett figcaption { margin-top: 6px; font-size: 0.75rem; line-height: 1.3; color: var(--leise); } .etikett figcaption b { display: block; color: var(--text); }
+/* 4 Freigabe und Transfer */
+.erklaerung { display: grid; gap: 4px; max-width: 52em; margin-bottom: 8px; font-size: 1.05rem; }
+.stufen { display: grid; grid-template-columns: minmax(0, 3fr) minmax(0, 2fr) minmax(0, 3fr); gap: 18px; margin-top: 24px; }
+.ende { display: flex; flex-wrap: wrap; align-items: center; gap: 0 16px; } .ende > * { margin-top: 18px; } .ende > div:empty { margin-top: 0; } .ende .hinweis { margin-top: 0; }
+.stufe h3 { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 16px; }
+.pille { display: inline-flex; align-items: center; gap: 6px; padding: 3px 12px; border-radius: 999px; background: #edf1f2;
+  color: var(--leise); font-size: 0.78rem; font-weight: 600; white-space: nowrap; }
+.pille.laeuft { background: var(--akzent-hell); color: var(--akzent-tief); } @keyframes puls { from { opacity: 0.25; } to { opacity: 1; } }
+.pille.laeuft::before { content: ""; width: 8px; height: 8px; border-radius: 50%; background: currentColor; animation: puls 0.9s ease-in-out infinite alternate; }
+.pille.fertig { background: var(--gut-hell); color: var(--gut-text); } .pille.halt { background: var(--warn-hell); color: var(--warn-text); }
+.liste { list-style: none; padding: 0; display: grid; gap: 8px; }
+.liste li { display: flex; align-items: flex-start; gap: 10px; padding: 8px 12px; border-radius: 10px; background: var(--grund); font-size: 0.9rem; line-height: 1.35; }
+.liste li .ikon { color: var(--gut); } .liste li.warn { background: var(--warn-hell); } .liste li.warn .ikon { color: var(--warn); }
+.liste li > div { flex: 1; min-width: 0; } .zeilenkopf { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0 10px; } .zeilenkopf .leise { font-size: 0.85em; }
+.ok { color: var(--gut-text); font-weight: 600; } .warn-text { color: var(--warn-text); font-weight: 600; }
+.fortschritt { display: flex; height: 16px; border-radius: 8px; background: #e3e9eb; overflow: hidden; }
+.fortschritt div { width: 0; transition: width 0.45s ease; } .fortschritt .q { background: var(--akzent); } .fortschritt .b { background: #86b6be; }
+.teile { font-size: 1.4rem; font-weight: 600; margin: 14px 0 6px; }
+/* 5 Vorher und nachher */
+.bilanz { font-size: 1.15rem; margin: 0 0 22px; } .paare { display: grid; gap: 22px; }
+.paar { display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); gap: 16px 22px; align-items: start; } .paar .pfeil { align-self: center; color: var(--akzent); }
+.seite h3 { font-size: 1rem; min-height: 2.6em; margin-bottom: 8px; } .seite > .bild { height: 240px; aspect-ratio: auto; }
+.seite-unten { display: flex; align-items: flex-start; gap: 14px; margin-top: 12px; } .seite-unten p + p { margin-top: 2px; }
+.urteil { grid-column: 1 / -1; display: flex; align-items: center; gap: 10px; padding: 12px 16px; border-radius: 10px; font-weight: 600; font-size: 1.05rem; }
+.urteil.gut { background: var(--gut-hell); color: var(--gut-text); } .urteil.warn { background: var(--warn-hell); color: var(--warn-text); } .schmal { display: none; }
+.fuss { position: fixed; left: 0; right: 0; bottom: 0; z-index: 10; padding: 9px 20px; text-align: center; font-size: 0.8rem;
+  color: var(--leise); background: rgba(255, 255, 255, 0.96); border-top: 1px solid var(--rand); }
+@media (max-width: 960px) { .zwei, .stufen { grid-template-columns: minmax(0, 1fr); } }
+@media (max-width: 760px) {
+  .schritt .text { display: none; } .schritt { padding: 4px; } .schritte li + li::before { width: 14px; } /* Name des Schritts steht in der Überschrift */
+  .paar { grid-template-columns: minmax(0, 1fr); } .paar .pfeil { justify-self: center; transform: rotate(90deg); } .seite h3 { min-height: 0; }
+  .breit { display: none; } .schmal { display: inline; }
+}
+@media (max-width: 600px) {
+  main, .kopf-innen, .leiste { padding-left: 16px; padding-right: 16px; } .knopf.gross { width: 100%; }
+  h2 { font-size: 1.6rem; } .karte, .begruessung { padding: 20px; } .karte.fall { padding: 0; }
+  .zahlen, .datum { grid-template-columns: minmax(0, 1fr); } .zahl { display: flex; align-items: baseline; gap: 12px; } .zahl b { font-size: 2rem; }
+}
+@media (prefers-reduced-motion: reduce) { .bild::after, .pille.laeuft::before { animation: none !important; } .fortschritt div, .bild img { transition: none; } }
+</style>
+</head>
+<body>
+<header class="kopf">
+  <div class="kopf-innen">
+    <div class="marke">
+      <svg viewBox="0 0 32 32" width="34" height="34" aria-hidden="true"><rect x="2" y="9" width="28" height="14" rx="2.5" fill="none" stroke="currentColor" stroke-width="2"/><rect x="5" y="12" width="7" height="8" rx="1" fill="currentColor"/><circle cx="21" cy="16" r="3.4" fill="none" stroke="currentColor" stroke-width="1.8"/></svg>
+      <div><h1>schnittweise</h1><small>Kohorte und Bildtransfer · Standort A</small></div>
+    </div>
+    <div class="nutzer" id="nutzer"></div>
+  </div>
+</header>
+<nav class="leiste" aria-label="Schritte"><ol class="schritte" id="schritte"></ol></nav>
+<main id="inhalt"><p class="status lade">Wird geladen …</p><noscript><p>Diese Seite braucht JavaScript.</p></noscript></main>
+<footer class="fuss">Alle Daten synthetisch oder offene Testdateien (CC0). Zwei Standorte auf einem Rechner, simuliert.</footer>
+<script>
+"use strict";
+(() => {
+  const $ = (s) => document.querySelector(s);
+  const enc = encodeURIComponent;
+  const karte = (o) => Object.assign(Object.create(null), o); // Nachschlagetabellen ohne Prototyp
+  class ApiFehler extends Error { constructor(status, text) { super(text); this.status = status; } }
+
+  // Ablage im Tab (sessionStorage); geht das nicht, bleibt alles im Speicher dieser Seite.
+  const notfall = new Map();
+  const ablage = {
+    lesen(k) { if (notfall.has(k)) return notfall.get(k); try { const v = sessionStorage.getItem(k); return v == null ? null : JSON.parse(v); } catch (f) { return null; } },
+    schreiben(k, v) { notfall.set(k, v); try { sessionStorage.setItem(k, JSON.stringify(v)); } catch (f) { /* nur im Speicher */ } },
+    loeschen(k) { notfall.delete(k); try { sessionStorage.removeItem(k); } catch (f) { /* nichts zu tun */ } },
+  };
+
+  const SCHRITTE = ["Anmelden", "Kohorte", "Fälle", "Freigabe und Transfer", "Vorher und nachher"];
+  const GRUPPEN = karte({C50: "Brustkrebs", C61: "Prostatakrebs", C34: "Lungenkrebs", C18: "Darmkrebs", C43: "Melanom", C16: "Magenkrebs"});
+  const FAERBUNGEN = karte({"HE": "Hämatoxylin-Eosin", "Ki-67": "", "HER2": "", "ER": "Östrogenrezeptor", "PD-L1": ""});
+  const ROLLEN = karte({"forschung": "Forschung", "transfer-freigabe": "Freigabe für den Transfer"});
+  const BEGLEIT = karte({thumbnail: "Vorschaubild", label: "Label", macro: "Übersichtsbild"});
+  const START = {diagnosen: ["C50"], faerbungen: ["HE"], von: "2026-11-01", bis: null};
+  const LEER = {schritt: 1, erreicht: 1, kriterien: null, entwurf: null, entwurfFuer: null, vorschau: null, eingefroren: null, freigabe: null};
+  const KLEIN = 12; // bis zu so vielen Objektträgern zeigt Schritt 3 alle, sonst nur die mit Bildpfad (höchstens so viele)
+  const IKON = karte({ // nur feste SVG-Texte, nie Daten aus der API
+    haken: '<svg viewBox="0 0 24 24" width="20" height="20"><path d="M5 12.5l4.2 4.2L19 7.2" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg>',
+    warn: '<svg viewBox="0 0 24 24" width="20" height="20"><path d="M12 3.6 22 20.4H2z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><path d="M12 9.8v4.6M12 17.4v.2" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg>',
+    pfeil: '<svg viewBox="0 0 24 24" width="32" height="32"><path d="M4 12h15m-6-6 6 6-6 6" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>',
+    archiv: '<svg viewBox="0 0 24 24" width="34" height="34"><ellipse cx="12" cy="5.5" rx="8" ry="3" fill="none" stroke="currentColor" stroke-width="1.7"/><path d="M4 5.5v13c0 1.66 3.58 3 8 3s8-1.34 8-3v-13M4 12c0 1.66 3.58 3 8 3s8-1.34 8-3" fill="none" stroke="currentColor" stroke-width="1.7"/></svg>',
+  });
+
+  let S = Object.assign({}, LEER, ablage.lesen("sw.zustand") || {});
+  let tok = ablage.lesen("sw.token"), cfg = null, ich = null, aktuell = 1, stand = null, erneuerung = null, neuAnmeldenGezeigt = false;
+  let gen = 0, abbruch = new AbortController(), urls = [], uhr = 0; // gen zählt Bildschirmwechsel: ältere Antworten verfallen
+  const sichern = () => ablage.schreiben("sw.zustand", S);
+
+  // ---- Helfer: DOM nur über Textknoten; Zahlen und Daten deutsch ----
+  function el(tag, attr, ...kinder) {
+    const e = document.createElement(tag);
+    for (const [k, v] of Object.entries(attr || {})) {
+      if (v == null || v === false) continue;
+      if (k === "class") e.className = v;
+      else if (k.startsWith("on")) e.addEventListener(k.slice(2), v);
+      else e.setAttribute(k, v === true ? "" : String(v));
+    }
+    e.append(...kinder.flat(Infinity).filter((c) => c != null && c !== false));
+    return e;
+  }
+  const fuellen = (knoten, ...kinder) => knoten.replaceChildren(...kinder.flat(Infinity).filter((c) => c != null && c !== false));
+  const ikon = (name) => { const s = el("span", {class: "ikon", "aria-hidden": "true"}); s.innerHTML = IKON[name]; return s; };
+  const zahl = (n) => Number(n || 0).toLocaleString("de-DE");
+  const mehrzahl = (n, eins, viele) => `${zahl(n)} ${Number(n) === 1 ? eins : viele}`;
+  const sek = (s) => Number(s || 0).toLocaleString("de-DE", {maximumFractionDigits: Number(s) < 10 ? 2 : 1});
+  const zwei = (n) => String(n).padStart(2, "0");
+  const datumZeit = (iso) => { const d = new Date(iso);
+    return isNaN(d) ? String(iso || "") : `${zwei(d.getDate())}.${zwei(d.getMonth() + 1)}.${d.getFullYear()} ${zwei(d.getHours())}:${zwei(d.getMinutes())}`; };
+  const deDatum = (t) => String(t == null ? "" : t).replace(/(\d{4})-(\d{2})-(\d{2})(?:T[\d:.]+(?:Z|[+-]\d{2}:?\d{2})?)?/g, "$3.$2.$1");
+  const diagnoseText = (c) => (c ? c + (GRUPPEN[String(c).slice(0, 3)] ? " · " + GRUPPEN[String(c).slice(0, 3)] : "") : "ohne Angabe");
+  const groesse = (e) => `${zahl(e[0])} × ${zahl(e[1])} Pixel`;
+  const kohortenName = (k) => [`${GRUPPEN[k.diagnosen[0]] || k.diagnosen[0]} (${k.diagnosen[0]})`, k.faerbungen.join(", "),
+    k.von && "ab " + deDatum(k.von), k.bis && "bis " + deDatum(k.bis)].filter(Boolean).join(" · ");
+  const kopfzeile = (titel, text) => el("div", {class: "kopfzeile"}, el("h2", {}, titel), text ? el("p", {class: "lead"}, text) : null);
+  const setzeStatus = (knoten, text, art) => { knoten.textContent = text || ""; knoten.className = "status" + (art ? " " + art : ""); };
+  const beschaeftigt = (knopf, an) => { knopf.disabled = an; knopf.classList.toggle("laedt", an); knopf.setAttribute("aria-busy", String(an)); };
+  function melden(knoten, f) { // 401 und Abbruch bleiben still: dann übernimmt die Anmeldeseite bzw. die neue Ansicht
+    if (!f || f.name === "AbortError" || f.status === 401) return;
+    setzeStatus(knoten, f.status === 403 ? "Dafür fehlt Ihrem Konto eine Rolle." : f.status === 0 ? "Keine Verbindung zum Dienst. Bitte gleich noch einmal versuchen."
+      : `Das hat nicht geklappt: ${f.message || "unbekannter Fehler"}. Bitte noch einmal versuchen.`, "warn");
+  }
+
+  // ---- Anmeldung: OpenID Connect, Autorisierungscode mit PKCE (öffentlicher Client) ----
+  const tokenUrl = () => cfg.aussteller + "/protocol/openid-connect/token";
+  function tokenSetzen(t) {
+    tok = {access_token: t.access_token, refresh_token: t.refresh_token || (tok && tok.refresh_token) || null,
+      id_token: t.id_token || (tok && tok.id_token) || null, ablauf: Date.now() + (Number(t.expires_in) || 60) * 1000};
+    ablage.schreiben("sw.token", tok);
+  }
+  const tokenWeg = () => { tok = null; ich = null; ablage.loeschen("sw.token"); };
+  const b64url = (bytes) => btoa(String.fromCharCode(...bytes)).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
+  const zufall = (n) => b64url(crypto.getRandomValues(new Uint8Array(n)));
+
+  async function anmelden(hinweis) {
+    if (!window.isSecureContext || !window.crypto || !crypto.subtle) throw new Error("Die Anmeldung braucht eine sichere Verbindung (https oder localhost).");
+    const verifier = zufall(32), state = zufall(16);
+    const challenge = b64url(new Uint8Array(await crypto.subtle.digest("SHA-256", new TextEncoder().encode(verifier))));
+    ablage.schreiben("sw.pkce", {verifier, state});
+    const p = new URLSearchParams({response_type: "code", client_id: cfg.client, redirect_uri: location.origin + "/", scope: "openid",
+      state, code_challenge: challenge, code_challenge_method: "S256"});
+    if (hinweis) p.set("login_hint", hinweis); // Benutzername vorausgefüllt, nie ein Passwort
+    location.assign(cfg.aussteller + "/protocol/openid-connect/auth?" + p.toString());
+  }
+  async function codeEinloesen(q) {
+    const pk = ablage.lesen("sw.pkce");
+    ablage.loeschen("sw.pkce");
+    try {
+      if (q.get("error")) throw new Error(q.get("error") === "access_denied" ? "Die Anmeldung wurde abgebrochen." : "Die Anmeldung hat nicht geklappt.");
+      if (!pk || pk.state !== q.get("state")) throw new Error("Die Anmeldung ist abgelaufen. Bitte noch einmal anmelden.");
+      if (q.get("iss") && q.get("iss") !== cfg.aussteller) throw new Error("Die Antwort kam von einem fremden Anmeldedienst.");
+      const r = await fetch(tokenUrl(), {method: "POST", body: new URLSearchParams({grant_type: "authorization_code", client_id: cfg.client,
+        code: q.get("code") || "", redirect_uri: location.origin + "/", code_verifier: pk.verifier})})
+        .catch(() => { throw new Error("Der Anmeldedienst ist nicht erreichbar."); });
+      if (!r.ok) throw new Error("Der Anmeldedienst hat die Anmeldung nicht bestätigt. Bitte noch einmal anmelden.");
+      tokenSetzen(await r.json());
+    } finally {
+      history.replaceState(null, "", location.pathname);
+    }
+  }
+  function erneuern() { // Refresh-Token: die Zugangstoken leben nur 5 Minuten
+    if (!tok || !tok.refresh_token || !cfg) return Promise.resolve(false);
+    erneuerung = erneuerung || fetch(tokenUrl(), {method: "POST",
+      body: new URLSearchParams({grant_type: "refresh_token", client_id: cfg.client, refresh_token: tok.refresh_token})})
+      .then((r) => (r.ok ? r.json().then((t) => { if (tok) tokenSetzen(t); return !!tok; }) : false))
+      .catch(() => false)
+      .finally(() => { erneuerung = null; });
+    return erneuerung;
+  }
+  function abgelaufen() {
+    tokenWeg();
+    if (!neuAnmeldenGezeigt) { neuAnmeldenGezeigt = true; setTimeout(() => zeigen(1, "Bitte erneut anmelden."), 0); }
+    return new ApiFehler(401, "Bitte erneut anmelden.");
+  }
+  async function abmelden(danach) {
+    aufraeumen();
+    neuAnmeldenGezeigt = true;
+    if (tok && tok.ablauf - Date.now() < 15000) await erneuern(); // frisches ID-Token: Abmelden ohne Rückfrage
+    const idt = tok && tok.id_token;
+    tokenWeg();
+    if (danach) ablage.schreiben("sw.danach", danach);
+    if (!cfg) { zeigen(1); return; }
+    let url = cfg.aussteller + "/protocol/openid-connect/logout?post_logout_redirect_uri=" + enc(location.origin + "/") + "&client_id=" + enc(cfg.client);
+    if (idt) url += "&id_token_hint=" + enc(idt);
+    location.assign(url);
+  }
+
+  async function api(pfad, o = {}) {
+    if (tok && tok.ablauf - Date.now() < 20000) await erneuern();
+    if (!tok) throw abgelaufen();
+    const kopf = {Authorization: "Bearer " + tok.access_token};
+    if (o.daten) kopf["Content-Type"] = "application/json";
+    const r = await fetch(pfad, {method: o.methode || "GET", headers: kopf, body: o.daten ? JSON.stringify(o.daten) : undefined, signal: o.signal})
+      .catch((f) => { throw f.name === "AbortError" ? f : new ApiFehler(0, "keine Verbindung"); });
+    if (r.status === 401) {
+      if (!o.nochmal && (await erneuern())) return api(pfad, Object.assign({}, o, {nochmal: true}));
+      throw abgelaufen();
+    }
+    if (!r.ok) {
+      let text = r.statusText || "Fehler " + r.status;
+      try { const j = await r.json(); if (j && j.detail) text = Array.isArray(j.detail) ? j.detail.map((d) => d.msg).join("; ") : String(j.detail); } catch (f) { /* kein JSON */ }
+      throw new ApiFehler(r.status, text);
+    }
+    return o.roh ? r : r.json();
+  }
+
+  // ---- Bilder: per fetch mit Token, als Blob-URL; nichts wartet auf sie ----
+  function aufraeumen() { gen++; abbruch.abort(); abbruch = new AbortController(); clearTimeout(uhr); urls.forEach((u) => URL.revokeObjectURL(u)); urls = []; }
+  function leer(kasten, ...inhalt) { kasten.classList.add("leer"); kasten.append(el("span", {class: "ersatz"}, ...inhalt)); }
+  function bildKasten(alt) {
+    const img = el("img", {alt}), k = el("div", {class: "bild"}, img);
+    img.addEventListener("load", () => k.classList.add("da"));
+    img.addEventListener("error", () => { if (img.getAttribute("src") && !k.classList.contains("leer")) leer(k, "Bild nicht lesbar"); });
+    return k;
+  }
+  async function bildLaden(kasten, pfad, beiFehlen) {
+    const g = gen;
+    try {
+      const blob = await (await api(pfad, {roh: true, signal: abbruch.signal})).blob();
+      if (g !== gen) return;
+      const u = URL.createObjectURL(blob);
+      urls.push(u);
+      kasten.querySelector("img").src = u;
+    } catch (f) {
+      if (g !== gen || f.name === "AbortError" || f.status === 401) return;
+      if (beiFehlen) beiFehlen(f); else leer(kasten, "kein Bild");
+    }
+  }
+
+  // ---- Rahmen: Nutzer, Schritte, Bildschirmwechsel ----
+  function rollenChips(rollen) {
+    const r = (rollen || []).filter((x) => ROLLEN[x]);
+    return el("span", {class: "chips"}, r.length ? r.map((x) => el("span", {class: "chip"}, ROLLEN[x])) : el("span", {class: "chip"}, "keine Rolle"));
+  }
+  function kopfZeichnen() {
+    fuellen($("#nutzer"), tok && ich ? [el("span", {class: "nutzer-name"}, ich.name || "angemeldet"), rollenChips(ich.rollen),
+      el("button", {class: "knopf zweit klein", type: "button", onclick: () => abmelden()}, "Abmelden")] : null);
+    fuellen($("#schritte"), SCHRITTE.map((name, i) => {
+      const nr = i + 1, hier = nr === aktuell;
+      const frei = nr === 1 || (!!tok && nr <= S.erreicht && (nr < 3 || !!S.eingefroren) && (nr < 5 || !!S.freigabe));
+      const erledigt = !hier && (nr === 1 ? !!tok : nr < S.erreicht);
+      return el("li", {}, el("button", {class: "schritt" + (erledigt ? " erledigt" : ""), type: "button", disabled: hier || !frei,
+        "aria-current": hier ? "step" : null, "aria-label": `Schritt ${nr}: ${name}`, onclick: () => zeigen(nr)},
+      el("span", {class: "nr", "aria-hidden": "true"}, String(nr)), el("span", {class: "text"}, name)));
+    }));
+  }
+  function zeigen(n, hinweis) {
+    aufraeumen();
+    if (!tok) n = 1;
+    if (n >= 3 && !S.eingefroren) n = 2;
+    if (n === 5 && !S.freigabe) n = 4;
+    aktuell = n;
+    if (n >= 2) { S.schritt = n; S.erreicht = Math.max(S.erreicht || 1, n); sichern(); } // Schritt 1 überschreibt nichts: nach der Anmeldung geht es dort weiter
+    kopfZeichnen();
+    const main = $("#inhalt");
+    main.replaceChildren();
+    [ansichtAnmelden, ansichtKohorte, ansichtFaelle, ansichtTransfer, ansichtVergleich][n - 1](main, hinweis);
+    const h = main.querySelector("h2");
+    if (h) { h.tabIndex = -1; h.focus({preventScroll: true}); }
+    window.scrollTo(0, 0);
+  }
+  function neuBeginnen() { S = Object.assign({}, LEER, {kriterien: S.kriterien}); stand = null; sichern(); zeigen(2); }
+
+  // ---- 1 Anmelden ----
+  function ansichtAnmelden(main, hinweis) {
+    if (tok && ich) {
+      const rollen = ich.rollen || [];
+      main.append(el("section", {class: "karte begruessung"}, el("h2", {}, "Guten Tag, " + (ich.name || "")),
+        el("p", {class: "lead"}, "Sie sind angemeldet. Ihre Rollen:"), rollenChips(rollen),
+        rollen.includes("forschung") ? null : el("p", {class: "hinweis warn"}, "Ihrem Konto fehlt die Rolle ‚Forschung‘. Damit lassen sich keine Kohorten anlegen."),
+        el("div", {class: "aktion"}, el("button", {class: "knopf gross", type: "button", onclick: () => zeigen(Math.max(2, S.schritt || 2))}, "Weiter"))));
+      return;
+    }
+    const status = el("p", {class: "status", role: "status"});
+    const knopf = el("button", {class: "knopf gross", type: "button", disabled: !cfg, onclick: () => {
+      beschaeftigt(knopf, true);
+      anmelden().catch((f) => { beschaeftigt(knopf, false); setzeStatus(status, f.message || "Die Anmeldung konnte nicht starten.", "warn"); });
+    }}, "Anmelden");
+    main.append(el("section", {class: "karte begruessung"}, el("h2", {}, "Kohorte bilden, Bilder weitergeben"),
+      el("p", {class: "lead"}, "Fälle aus dem Forschungsdatenbestand auswählen, Bilder pseudonymisiert und geprüft an einen zweiten Standort senden."),
+      hinweis ? el("p", {class: "hinweis warn"}, hinweis) : null,
+      S.eingefroren || S.entwurf ? el("p", {class: "lead leise"}, "Ihre Kohorte ist gespeichert. Nach der Anmeldung geht es dort weiter.") : null,
+      el("div", {class: "aktion"}, knopf, cfg ? null : el("button", {class: "knopf zweit", type: "button", onclick: () => location.reload()}, "Neu laden")),
+      status,
+      el("p", {class: "klein leise", style: "margin-top:22px"}, "Anmeldung über Keycloak des Standorts (OpenID Connect). Testkonten: forschung.test und freigabe.test.")));
+  }
+
+  // ---- 2 Kohorte ----
+  function ansichtKohorte(main) {
+    const k = S.kriterien || START;
+    const status = el("p", {class: "status", role: "status"});
+    const knopf = el("button", {class: "knopf", type: "submit"}, "Vorschau");
+    const diag = el("select", {id: "k-diag"}, Object.entries(GRUPPEN).map(([c, n]) => el("option", {value: c, selected: (k.diagnosen || [])[0] === c}, `${n} (${c})`)));
+    const von = el("input", {type: "date", id: "k-von", value: k.von || ""}), bis = el("input", {type: "date", id: "k-bis", value: k.bis || ""});
+    const rahmen = el("fieldset", {disabled: !!S.eingefroren}, el("div", {class: "feld"}, el("label", {for: "k-diag"}, "Diagnose"), diag),
+      el("fieldset", {}, el("legend", {}, "Färbung"), el("div", {class: "wahlen"}, Object.entries(FAERBUNGEN).map(([c, n]) => el("label", {class: "wahl"},
+        el("input", {type: "checkbox", name: "faerbung", value: c, checked: (k.faerbungen || []).includes(c)}), el("b", {}, c), n ? el("span", {}, n) : null)))),
+      el("div", {class: "datum"}, el("div", {class: "feld"}, el("label", {for: "k-von"}, "Befunddatum von"), von),
+        el("div", {class: "feld"}, el("label", {for: "k-bis"}, "Befunddatum bis"), bis)),
+      knopf);
+    const form = el("form", {class: "karte", "aria-label": "Kriterien der Kohorte", novalidate: true}, rahmen, status);
+    const erg = el("section", {class: "ergebnis", "aria-label": "Vorschau der Kohorte"});
+    main.append(kopfzeile("Kohorte zusammenstellen", "Legen Sie fest, welche Fälle dazugehören. Die Vorschau zeigt sofort, wie viele es sind."), el("div", {class: "zwei"}, form, erg));
+    const lesen = () => ({diagnosen: [diag.value], faerbungen: [...form.querySelectorAll("input[name=faerbung]:checked")].map((x) => x.value),
+      von: von.value || null, bis: bis.value || null});
+
+    form.addEventListener("change", () => {
+      if (S.eingefroren) return;
+      S.kriterien = lesen();
+      if (S.vorschau && JSON.stringify(S.kriterien) !== S.entwurfFuer) { S.vorschau = null; zeichnen(); } // Vorschau passt nicht mehr
+      sichern();
+    });
+    form.addEventListener("submit", async (ev) => {
+      ev.preventDefault();
+      const kr = lesen(), schl = JSON.stringify(kr), g = gen;
+      if (!kr.faerbungen.length) return setzeStatus(status, "Bitte mindestens eine Färbung wählen.", "warn");
+      if (kr.von && kr.bis && kr.von > kr.bis) return setzeStatus(status, "Das Datum „von“ liegt nach „bis“.", "warn");
+      beschaeftigt(knopf, true); rahmen.disabled = true;
+      setzeStatus(status, "Die Vorschau wird berechnet …", "sr"); // sichtbar: Kreisel im Knopf
+      try {
+        S.kriterien = kr;
+        if (!S.entwurf || S.entwurfFuer !== schl) { // gleiche Kriterien: Entwurf wiederverwenden
+          const neu = await api("/v1/cohorts", {methode: "POST", daten: {name: kohortenName(kr), kriterien: kr}});
+          S.entwurf = neu.id; S.entwurfFuer = schl; sichern();
+        }
+        const v = await api(`/v1/cohorts/${enc(S.entwurf)}/preview`, {signal: abbruch.signal});
+        if (g !== gen) return;
+        S.vorschau = v; sichern();
+        setzeStatus(status, "Vorschau aktualisiert.", "sr"); // nur für Screenreader, damit nichts springt
+        zeichnen();
+      } catch (f) {
+        if (g === gen) melden(status, f);
+      } finally {
+        if (g === gen) { beschaeftigt(knopf, false); rahmen.disabled = !!S.eingefroren; }
+      }
+    });
+
+    const zahlKarte = (n, text) => el("div", {class: "zahl"}, el("b", {}, zahl(n)), el("span", {}, text));
+    function zeichnen() {
+      const v = S.vorschau;
+      if (!v) {
+        fuellen(erg, S.eingefroren ? gefroren() : el("div", {class: "karte platzhalter"}, el("p", {}, "Hier erscheint die Vorschau: wie viele Fälle und Bilder zu Ihrer Auswahl passen.")));
+        return;
+      }
+      const verteilung = Object.entries(v.faerbung || {}), max = Math.max(1, ...verteilung.map(([, n]) => Number(n) || 0));
+      fuellen(erg,
+        el("div", {class: "zahlen"}, zahlKarte(v.patienten, "Patientinnen und Patienten"), zahlKarte(v.objekttraeger, "Objektträger"), zahlKarte(v.mit_bild, "davon mit Bild")),
+        el("div", {class: "karte"}, el("h3", {}, "Färbungen"),
+          verteilung.length ? el("div", {class: "balken"}, verteilung.map(([f, n]) => el("div", {class: "balken-zeile"}, el("span", {}, f),
+            el("div", {class: "spur", "aria-hidden": "true"}, el("div", {style: `width:${Math.max(2, Math.round(((Number(n) || 0) / max) * 100))}%`})), el("b", {}, zahl(n)))))
+            : el("p", {class: "leise", style: "margin:12px 0"}, "Keine Treffer."),
+          el("p", {class: "klein leise"}, `Suche im FHIR-Server in ${sek(v.sekunden)} s`)),
+        S.eingefroren ? gefroren() : einfrierBlock(v));
+    }
+    function einfrierBlock(v) {
+      const st = el("p", {class: "status", role: "status"});
+      const kn = el("button", {class: "knopf", type: "button", disabled: !v.objekttraeger, onclick: async () => {
+        const g = gen;
+        beschaeftigt(kn, true); rahmen.disabled = true;
+        setzeStatus(st, "Die Kohorte wird eingefroren …", "sr");
+        try {
+          const e = await api(`/v1/cohorts/${enc(S.entwurf)}/freeze`, {methode: "POST"});
+          S.eingefroren = e; S.freigabe = null; stand = null; sichern(); // auch wenn die Ansicht inzwischen gewechselt hat
+          if (g !== gen) return;
+          setzeStatus(status, "Kohorte eingefroren.");
+          zeichnen();
+        } catch (f) {
+          if (g !== gen) return;
+          beschaeftigt(kn, false); rahmen.disabled = false;
+          melden(st, f);
+        }
+      }}, "Kohorte einfrieren");
+      return el("div", {}, el("div", {class: "aktion", style: "margin-top:4px"}, kn,
+        el("span", {class: "klein leise"}, v.objekttraeger ? "Einfrieren hält genau diese Auswahl fest." : "Keine Fälle – bitte die Kriterien ändern.")), st);
+    }
+    function gefroren() {
+      const e = S.eingefroren;
+      return el("div", {class: "karte gefroren"}, el("p", {class: "gefroren-titel"}, ikon("haken"), "Eingefroren am " + datumZeit(e.datum)),
+        el("p", {}, `${mehrzahl(e.objekttraeger, "Objektträger", "Objektträger")} von ${mehrzahl(e.patienten, "Patientin oder Patient", "Patientinnen und Patienten")}`),
+        el("p", {}, "Prüfsumme ", el("span", {class: "mono"}, String(e.pruefsumme_mitglieder || "").slice(0, 12) + "…")),
+        el("p", {class: "klein leise"}, "gespeichert als FHIR Group und List – kommen neue Fälle dazu, bleibt diese Kohorte gleich."),
+        el("div", {class: "aktion"}, el("button", {class: "knopf", type: "button", onclick: () => zeigen(3)}, "Weiter zu den Fällen"),
+          el("button", {class: "knopf zweit klein", type: "button", onclick: neuBeginnen}, "Neue Kohorte")));
+    }
+    zeichnen();
+  }
+
+  // ---- 3 Fälle ----
+  function ansichtFaelle(main) {
+    const status = el("p", {class: "status lade", role: "status"}, "Die Fälle werden geladen …");
+    const raster = el("div", {class: "raster"});
+    const weiter = el("button", {class: "knopf", type: "button", disabled: true, onclick: () => zeigen(4)}, "Weiter zur Freigabe");
+    main.append(kopfzeile("Fälle in der Kohorte", "Jede Karte ist ein Objektträger der eingefrorenen Kohorte. Das Label – das Etikett auf dem Glas, oft mit Name oder Fallnummer – bleibt am Standort."),
+      status, raster, el("div", {class: "aktion"}, weiter));
+    const g = gen;
+    api(`/v1/cohorts/${enc(S.eingefroren.kohorte)}/cases`, {signal: abbruch.signal}).then((d) => {
+      if (g !== gen) return;
+      const items = d.items || [], alle = items.flatMap((c) => (c.slides || []).map((s) => ({s, c})));
+      const gezeigt = (alle.length <= KLEIN ? alle : alle.filter((x) => x.s.main_path)).slice(0, KLEIN);
+      setzeStatus(status, alle.length ? `${mehrzahl(alle.length, "Objektträger", "Objektträger")} in ${mehrzahl(d.item_count != null ? d.item_count : items.length, "Fall", "Fällen")}`
+        + (gezeigt.length < alle.length ? `, gezeigt werden ${zahl(gezeigt.length)} mit Bild.` : ".") : "In dieser Kohorte ist kein Objektträger.");
+      raster.append(...gezeigt.map(({s, c}) => fallKarte(s, c)));
+      weiter.disabled = !alle.length;
+    }).catch((f) => { if (g === gen) melden(status, f); });
+  }
+  function fallKarte(s, c) {
+    const pfad = `/v1/slides/${enc(s.id)}`;
+    const daumen = bildKasten(`Vorschaubild des Objektträgers, Färbung ${s.stain || "ohne Angabe"}`), etikett = bildKasten("Label des Objektträgers am Standort");
+    const fig = el("figure", {class: "etikett"}, etikett, el("figcaption", {}, el("b", {}, "Label am Standort"), "bleibt am Standort"));
+    bildLaden(daumen, `${pfad}/thumbnail?groesse=480`);
+    bildLaden(etikett, `${pfad}/label`, () => fig.remove()); // 404: kein Label, dann nichts zeigen
+    return el("article", {class: "karte fall"}, daumen, el("div", {class: "fall-text"},
+      el("div", {}, el("h3", {}, s.stain || "Färbung ohne Angabe", FAERBUNGEN[s.stain] ? el("span", {class: "leise"}, " · " + FAERBUNGEN[s.stain]) : null),
+        el("p", {}, deDatum(c.description)), el("p", {}, "Befund " + diagnoseText(c.indication))),
+      fig));
+  }
+
+  // ---- 4 Freigabe und Transfer ----
+  function ansichtTransfer(main) {
+    const fid = S.eingefroren.kohorte;
+    const bereich = el("div", {"aria-live": "polite"}), status = el("p", {class: "status", role: "status"});
+    const stufen = el("div", {class: "stufen", hidden: true}), abschluss = el("div", {role: "status"});
+    const weiter = el("button", {class: "knopf", type: "button", hidden: true, onclick: () => zeigen(5)}, "Weiter zu Vorher und nachher");
+    main.append(kopfzeile("Freigabe und Transfer", null), el("div", {class: "erklaerung"},
+      el("p", {}, "Die Bilder werden pseudonymisiert, ohne eine Kopie anzulegen. Zwei Gegenproben prüfen sie: vor dem Versand und am Ziel."),
+      el("p", {}, "Sie gehen verschlüsselt und in Teilen an Standort B. Bricht die Verbindung ab, geht es an derselben Stelle weiter.")),
+    bereich, status, el("div", {class: "ende"}, abschluss, weiter), stufen); // Ergebnis und nächster Schritt über den Einzelheiten
+
+    const stufe = (titel) => {
+      const pille = el("span", {class: "pille"}), inhalt = el("div");
+      stufen.append(el("section", {class: "karte stufe", "aria-label": titel}, el("h3", {}, el("span", {}, titel), pille), inhalt));
+      return {pille, inhalt};
+    };
+    const s1 = stufe("Pseudonymisieren und prüfen"), s2 = stufe("In Teilen senden"), s3 = stufe("Zielablage");
+    const balkenQ = el("div", {class: "q"}), balkenB = el("div", {class: "b"}), teileText = el("p", {class: "teile"});
+    const balken = el("div", {class: "fortschritt", role: "progressbar", "aria-label": "Bestätigte Teile", "aria-valuemin": "0"}, balkenQ, balkenB);
+    s2.inhalt.append(balken, teileText, el("p", {class: "klein leise"}, "Jedes Teil ist verschlüsselt. Standort B bestätigt jedes Teil einzeln."));
+    const setzePille = (s, art, text) => { s.pille.className = "pille " + art; s.pille.textContent = text; };
+    const zeile = (p, gesperrt) => el("li", {class: gesperrt ? "warn" : null}, ikon(gesperrt ? "warn" : "haken"), el("div", {},
+      el("div", {class: "zeilenkopf"}, el("span", {class: "mono"}, p.pseudonym), el("span", {class: "leise"}, `${p.format || "Format ohne Angabe"} · ${mehrzahl(p.dateien, "Datei", "Dateien")}`)),
+      gesperrt || (p.befunde || []).length
+        ? el("div", {class: "warn-text"}, (gesperrt ? "gesperrt: " : "") + ((p.befunde || []).join("; ") || "Gegenprobe 1 nicht bestanden"))
+        : el("div", {class: "ok"}, "Gegenprobe 1 ohne Rest")));
+
+    function zeichneStufen(st) {
+      const phase = st ? st.phase : "planen", prae = (st && st.praeparate) || [], gesp = (st && st.gesperrt) || [];
+      const fs = (st && st.fortschritt) || {}, erg = Object.entries((st && st.ergebnis && st.ergebnis.praeparate) || {});
+      const halt = phase === "fehler" ? (st.fortschritt ? 2 : 1) : 0; // Stufe, in der der Fehler kam
+      // (a) Pseudonymisieren und prüfen
+      if (halt === 1) setzePille(s1, "halt", "angehalten"); else if (phase === "planen") setzePille(s1, "laeuft", "läuft"); else setzePille(s1, "fertig", "fertig");
+      fuellen(s1.inhalt, prae.length || gesp.length ? el("ul", {class: "liste"}, prae.map((p) => zeile(p, false)), gesp.map((p) => zeile(p, true)))
+        : el("p", {class: "leise"}, phase === "planen" ? "Die Bilder werden vorbereitet …" : "Kein Bild in der Kohorte."));
+      // (b) In Teilen senden
+      const teile = Number(fs.teile) || 0, q = Number(fs.quittiert) || 0, b = Number(fs.bereit) || 0;
+      if (halt === 2) setzePille(s2, "halt", "angehalten");
+      else if (phase === "senden") setzePille(s2, "laeuft", "läuft");
+      else if (phase === "fertig") setzePille(s2, prae.length ? "fertig" : "", prae.length ? "fertig" : "entfällt");
+      else setzePille(s2, "", "wartet");
+      balkenQ.style.width = teile ? `${(q / teile) * 100}%` : "0%";
+      balkenB.style.width = teile ? `${(b / teile) * 100}%` : "0%";
+      balken.setAttribute("aria-valuemax", String(Math.max(teile, 1)));
+      balken.setAttribute("aria-valuenow", String(q));
+      balken.setAttribute("aria-valuetext", `${q} von ${teile} Teilen bestätigt`);
+      teileText.textContent = teile ? `${zahl(q)} von ${zahl(teile)} Teilen bestätigt` : phase === "fertig" || halt ? "nichts gesendet" : "wartet auf die Prüfung";
+      // (c) Zielablage
+      if (phase === "fertig") setzePille(s3, erg.length ? "fertig" : "", erg.length ? "fertig" : "entfällt"); else setzePille(s3, "", "wartet");
+      fuellen(s3.inhalt, erg.length ? el("ul", {class: "liste"}, erg.map(([psn, e]) => zielZeile(psn, e)))
+        : el("p", {class: "leise"}, phase === "fertig" ? "Es ist nichts angekommen." : "Wartet auf die Übertragung."));
+      // Abschluss, nur einmal
+      if (phase === "fertig" && !abschluss.childElementCount) {
+        abschluss.append(prae.length ? el("p", {class: "hinweis gut"}, ikon("haken"), st.sekunden != null ? `Fertig nach ${sek(st.sekunden)} Sekunden.` : "Fertig.")
+          : el("p", {class: "hinweis warn"}, "Kein Präparat hat die Gegenprobe 1 bestanden. Es wurde nichts gesendet."));
+      }
+      if (phase === "fehler" && !abschluss.childElementCount) {
+        abschluss.append(el("div", {class: "hinweis warn spalte"}, el("p", {}, "Der Transfer ist stehen geblieben."),
+          el("p", {class: "klein"}, "Meldung des Dienstes: ", el("span", {class: "mono"}, st.fehler || "ohne Angabe")),
+          el("div", {class: "aktion"}, el("button", {class: "knopf zweit klein", type: "button", onclick: neuBeginnen}, "Neue Kohorte beginnen"))));
+      }
+      weiter.hidden = !(phase === "fertig" && prae.length);
+    }
+
+    function beobachten() { // einmal je Sekunde, bis fertig oder Fehler
+      stufen.hidden = false;
+      zeichneStufen(stand && stand.kohorte === fid ? stand : null);
+      const g = gen;
+      let gestoert = false;
+      const runde = async () => {
+        if (g !== gen) return;
+        try {
+          const st = await api(`/v1/cohorts/${enc(fid)}/transfer`, {signal: abbruch.signal});
+          if (g !== gen) return;
+          stand = st;
+          if (gestoert) { gestoert = false; setzeStatus(status, ""); }
+          zeichneStufen(st);
+          if (st.phase === "fertig" || st.phase === "fehler") return;
+        } catch (f) {
+          if (g !== gen || f.name === "AbortError" || f.status === 401) return;
+          if (f.status === 404) {
+            setzeStatus(status, "Zu dieser Kohorte läuft hier kein Transfer – vielleicht wurde der Dienst neu gestartet.", "warn");
+            return fuellen(abschluss, el("div", {class: "aktion"}, el("button", {class: "knopf zweit", type: "button", onclick: neuBeginnen}, "Neue Kohorte beginnen")));
+          }
+          if (f.status >= 400 && f.status < 500) return melden(status, f); // dauerhaft (etwa Rolle fehlt): nicht weiter fragen
+          gestoert = true; // Netz oder 5xx: in einer Sekunde noch einmal
+          setzeStatus(status, "Verbindung kurz unterbrochen – neuer Versuch …", "warn");
+        }
+        uhr = setTimeout(runde, 1000);
+      };
+      runde();
+    }
+
+    const freigabeZeile = () => el("p", {class: "hinweis gut"}, ikon("haken"),
+      S.freigabe && S.freigabe.durch ? `Freigegeben von ${S.freigabe.durch} am ${datumZeit(S.freigabe.am)}` : "Für den Transfer freigegeben");
+    const knopf = el("button", {class: "knopf gross", type: "button", onclick: async () => {
+      const g = gen;
+      beschaeftigt(knopf, true);
+      setzeStatus(status, "Die Freigabe wird erteilt …", "sr");
+      try {
+        S.freigabe = await api(`/v1/cohorts/${enc(fid)}/release`, {methode: "POST"});
+        sichern();
+        if (g !== gen) return;
+        setzeStatus(status, "");
+        fuellen(bereich, freigabeZeile());
+        beobachten();
+      } catch (f) {
+        if (g !== gen) return;
+        beschaeftigt(knopf, false);
+        if (f.status !== 403) return melden(status, f);
+        setzeStatus(status, "");
+        const kn = el("button", {class: "knopf", type: "button", onclick: () => { beschaeftigt(kn, true); abmelden("freigabe.test"); }}, "Als freigabe.test anmelden");
+        fuellen(bereich, el("div", {class: "hinweis warn spalte"},
+          el("p", {}, "Freigeben darf nur, wer die Rolle ‚Freigabe für den Transfer‘ hat. Melden Sie sich dafür als freigabe.test an."),
+          el("p", {class: "klein"}, "Ihre eingefrorene Kohorte bleibt erhalten; nach der Anmeldung geht es hier weiter."), el("div", {class: "aktion"}, kn)));
+      }
+    }}, "Für den Transfer freigeben");
+    if (S.freigabe) {
+      fuellen(bereich, freigabeZeile());
+      beobachten();
+    } else {
+      const darf = ich && (ich.rollen || []).includes("transfer-freigabe");
+      fuellen(bereich, darf ? el("p", {class: "leise", style: "margin-top:14px"}, `Angemeldet als ${ich.name} mit der Rolle ‚Freigabe für den Transfer‘.`) : null,
+        el("div", {class: "aktion"}, knopf));
+    }
+  }
+  function zielZeile(psn, e) {
+    const ok = e.status === "freigegeben", dw = e.ablage && e.ablage.dicomweb;
+    const befunde = ((e.gegenprobe && e.gegenprobe.teile) || []).flatMap((t) => (t.befunde || []).concat(t.lesbar === false ? ["Bild nicht lesbar"] : []));
+    return el("li", {class: ok ? null : "warn"}, ikon(ok ? "haken" : "warn"), el("div", {},
+      el("div", {class: "zeilenkopf"}, el("span", {class: "mono"}, psn),
+        ok ? el("span", {class: "leise"}, dw ? `im DICOM-Archiv (${mehrzahl(dw.instanzen, "Instanz", "Instanzen")})` : "in der Bildablage") : null),
+      ok ? el("div", {class: "ok"}, "freigegeben · Gegenprobe 2 ohne Rest") : el("div", {class: "warn-text"}, "gesperrt: " + (befunde.join("; ") || "Gegenprobe 2 nicht bestanden"))));
+  }
+
+  // ---- 5 Vorher und nachher ----
+  function ansichtVergleich(main) {
+    const fid = S.eingefroren.kohorte, bilanz = el("div", {role: "status"}), paare = el("div", {class: "paare"});
+    const status = el("p", {class: "status lade", role: "status"}, "Die Ergebnisse werden geladen …");
+    main.append(kopfzeile("Vorher und nachher", [el("span", {class: "breit"}, "Links das Original an Standort A, rechts das, was an Standort B angekommen ist."),
+      el("span", {class: "schmal"}, "Oben das Original an Standort A, darunter das, was an Standort B angekommen ist.")]), bilanz, status, paare,
+      el("div", {class: "aktion"}, el("button", {class: "knopf zweit", type: "button", onclick: neuBeginnen}, "Neue Kohorte beginnen")));
+    const g = gen;
+    const holen = stand && stand.kohorte === fid && stand.phase === "fertig" ? Promise.resolve(stand) : api(`/v1/cohorts/${enc(fid)}/transfer`, {signal: abbruch.signal});
+    holen.then((st) => {
+      if (g !== gen) return;
+      stand = st;
+      const prae = st.praeparate || [], gesp = (st.gesperrt || []).length;
+      if (st.phase === "fertig") setzeStatus(status, ""); else setzeStatus(status, "Der Transfer ist noch nicht fertig. Die Ansicht zeigt den jetzigen Stand.", "warn");
+      if (!prae.length) return setzeStatus(status, "Es wurde kein Präparat übertragen.", "warn");
+      Promise.all(prae.map((p) => paar(paare, p, st))).then((urteile) => {
+        if (g !== gen) return;
+        const gut = urteile.filter(Boolean).length, n = prae.length;
+        let text = gut === n ? (n === 1 ? "Label entfernt, Bild unverändert." : `Alle ${n} Präparate: Label entfernt, Bild unverändert.`)
+          : `${gut} von ${n} Präparaten: Label entfernt, Bild unverändert.`;
+        if (gesp) text += ` ${gesp === 1 ? "1 Präparat blieb" : gesp + " Präparate blieben"} wegen Befunden an Standort A gesperrt.`;
+        fuellen(bilanz, el("p", {class: "hinweis bilanz " + (gut === n ? "gut" : "warn")}, ikon(gut === n ? "haken" : "warn"), text));
+      });
+    }).catch((f) => {
+      if (g !== gen) return;
+      if (f.status === 404) setzeStatus(status, "Zu dieser Kohorte gibt es hier keinen Transfer – vielleicht wurde der Dienst neu gestartet.", "warn");
+      else melden(status, f);
+    });
+  }
+  function paar(container, p, st) { // Promise: true, wenn am Ziel weder Label noch Übersichtsbild steckt
+    const psn = p.pseudonym, e = ((st.ergebnis || {}).praeparate || {})[psn] || {};
+    const dw = e.ablage && e.ablage.dicomweb, dicom = p.format === "DICOM WSI" || !!dw, pfadA = `/v1/slides/${enc(p.objekttraeger)}`;
+    const aBild = bildKasten("Original an Standort A, Vorschaubild"), aLabel = bildKasten("Label des Originals an Standort A");
+    const aFig = el("figure", {class: "etikett"}, aLabel, el("figcaption", {}, el("b", {}, "Label"), "bleibt an Standort A"));
+    const aText = el("div", {class: "klein leise"}), bBild = bildKasten(`Empfangen an Standort B, Pseudonym ${psn}, Vorschaubild`);
+    const bText = el("div", {class: "klein"}), bUnten = el("div", {class: "seite-unten"}, bText), urteil = el("p", {class: "urteil", hidden: true});
+    container.append(el("article", {class: "karte paar"},
+      el("div", {class: "seite"}, el("h3", {}, "Standort A (Original)"), aBild, el("div", {class: "seite-unten"}, aFig, aText)),
+      el("div", {class: "pfeil"}, ikon("pfeil")),
+      el("div", {class: "seite"}, el("h3", {}, "Standort B (empfangen, Pseudonym ", el("span", {class: "mono"}, psn), ")"), bBild, bUnten),
+      urteil));
+    bildLaden(aBild, `${pfadA}/thumbnail?groesse=480`);
+    bildLaden(aLabel, `${pfadA}/label`, () => aFig.remove());
+    api(`${pfadA}/info`, {signal: abbruch.signal}).then((i) => { if (i.ebenen && i.ebenen[0]) aText.textContent = "Bildgröße " + groesse(i.ebenen[0]); }).catch(() => {});
+    const archiv = () => { bBild.classList.add("archiv"); leer(bBild, ikon("archiv"), el("span", {}, "liegt im DICOM-Archiv des Zielstandorts"),
+      dw ? el("span", {}, mehrzahl(dw.instanzen, "Instanz", "Instanzen")) : null); };
+    const zeige = (gut, text) => { urteil.className = "urteil " + (gut ? "gut" : "warn"); fuellen(urteil, ikon(gut ? "haken" : "warn"), text); urteil.hidden = false; };
+    if (e.status === "gesperrt") {
+      leer(bBild, "nicht freigegeben");
+      zeige(false, "Gegenprobe 2 hat Befunde – das Präparat bleibt am Ziel gesperrt.");
+      return Promise.resolve(false);
+    }
+    if (dicom) archiv();
+    else bildLaden(bBild, `/v1/ziel/${enc(psn)}/thumbnail?groesse=480`, (f) => (f.status === 404 ? archiv() : leer(bBild, "kein Bild")));
+    return api(`/v1/ziel/${enc(psn)}`, {signal: abbruch.signal}).then((info) => {
+      const bb = Array.isArray(info.begleitbilder) ? info.begleitbilder : null, rest = bb ? bb.filter((n) => /^(label|macro)$/i.test(n)) : [];
+      const gut = bb ? !rest.length : dicom && e.status === "freigegeben" && !!(e.gegenprobe && e.gegenprobe.bestanden); // DICOM: Gegenprobe 2 sucht Label und Übersicht
+      fuellen(bText,
+        bb ? el("p", {}, "Begleitbilder: " + (!bb.length ? "keine" : bb.every((n) => n === "thumbnail") ? "nur Vorschaubild" : bb.map((n) => BEGLEIT[n] || n).join(", "))) : null,
+        info.ebene0 ? el("p", {class: "leise"}, "Bildgröße " + groesse(info.ebene0)) : null,
+        el("p", {class: "leise"}, mehrzahl(info.dateien, "Datei", "Dateien") + " empfangen"));
+      if (gut) {
+        bUnten.prepend(el("figure", {class: "etikett"}, el("div", {class: "bild leer weg"}, el("span", {class: "ersatz"}, "kein Label")),
+          el("figcaption", {}, el("b", {}, "Label"), "nicht übertragen")));
+        zeige(true, "Label entfernt · Bild unverändert");
+      } else if (rest.length) zeige(false, `Achtung: Begleitbild „${rest.join("“, „")}“ ist noch vorhanden.`);
+      return gut;
+    }).catch((f) => {
+      if (f.name !== "AbortError" && f.status !== 401) fuellen(bText, el("p", {}, f.status === 404 ? "nicht in der Zielablage" : "Angaben nicht lesbar"));
+      return false;
+    });
+  }
+
+  // ---- Start: Konfiguration, Rückkehr von der Anmeldung, weiter, wo der Nutzer war ----
+  async function start() {
+    const q = new URLSearchParams(location.search);
+    try {
+      const r = await fetch("/v1/config");
+      if (!r.ok) throw new Error(String(r.status));
+      cfg = await r.json();
+    } catch (f) {
+      return zeigen(1, "Der Dienst ist gerade nicht erreichbar. Bitte die Seite gleich neu laden.");
+    }
+    if (q.has("code") || q.has("error")) {
+      try { await codeEinloesen(q); } catch (f) { tokenWeg(); return zeigen(1, f.message || "Die Anmeldung hat nicht geklappt."); }
+    } else if (ablage.lesen("sw.danach")) { // nach dem Abmelden gleich als anderer Nutzer anmelden
+      const wer = ablage.lesen("sw.danach");
+      ablage.loeschen("sw.danach");
+      if (!tok) {
+        zeigen(1, "Sie werden zur Anmeldung weitergeleitet …");
+        return anmelden(wer).catch((f) => zeigen(1, f.message));
+      }
+    }
+    if (tok) {
+      try { ich = await api("/v1/me"); } catch (f) { return f.status === 401 ? undefined : zeigen(1, "Der Dienst ist gerade nicht erreichbar. Bitte die Seite gleich neu laden."); }
+    }
+    zeigen(tok && S.schritt >= 2 ? S.schritt : 1);
+  }
+  start();
+})();
+</script>
+</body>
+</html>

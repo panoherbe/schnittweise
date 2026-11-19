@@ -1,0 +1,12 @@
+--- a/wsi-anon/src/aperio-flavor-io.c
++++ b/wsi-anon/src/aperio-flavor-io.c
+@@ -197,7 +197,8 @@
+ 
+                 // all metadata that can be replaced with X's
+                 static char *METADATA_ATTRIBUTES[] = {APERIO_FILENAME_TAG, APERIO_USER_TAG, APERIO_BARCODE_TAG,
+-                                                      APERIO_SCANSCOPEID_TAG, APERIO_RACK_TAG};
++                                                      APERIO_SCANSCOPEID_TAG, APERIO_RACK_TAG, "ImageID = ",
++                                                      "Title = ", "DSR ID = "};
+ 
+                 for (size_t i = 0; i < sizeof(METADATA_ATTRIBUTES) / sizeof(METADATA_ATTRIBUTES[0]); i++) {
+                     if (contains(result, METADATA_ATTRIBUTES[i])) {

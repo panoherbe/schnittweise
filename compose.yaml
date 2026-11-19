@@ -1,0 +1,140 @@
+# schnittweise: zwei Standorte auf einem Rechner (simuliert). Vorher: python werkzeuge/einrichten.py
+# Standort A: Keycloak, FHIR-Server (Blaze), DICOMweb-Archiv (Orthanc), DSF-Stellvertreter, Kohortendienst.
+# Standort B: DSF-Stellvertreter, Empfängerin, DICOMweb-Zielarchiv. Ports nur auf 127.0.0.1 (KC_PORT, UI_PORT in .env).
+name: schnittweise
+
+x-schnittweise: &schnittweise
+  image: schnittweise:0.1.0
+  build: .
+  user: "${UID:-1000}:${GID:-1000}"
+  environment: &umgebung
+    HOME: /tmp
+
+services:
+  keycloak:
+    image: quay.io/keycloak/keycloak:26.8.2
+    command: ["start-dev", "--import-realm"]
+    environment:
+      KC_BOOTSTRAP_ADMIN_USERNAME: admin
+      KC_BOOTSTRAP_ADMIN_PASSWORD: ${KC_ADMIN_PASSWORT}
+      KC_HOSTNAME: http://localhost:${KC_PORT:-18180}
+      KC_HOSTNAME_BACKCHANNEL_DYNAMIC: "true"
+      KC_HTTP_ENABLED: "true"
+      KC_HEALTH_ENABLED: "true"
+    volumes:
+      - ./arbeit/keycloak:/opt/keycloak/data/import:ro
+    ports: ["127.0.0.1:${KC_PORT:-18180}:8080"]
+    healthcheck:
+      test: ["CMD-SHELL", "exec 3<>/dev/tcp/127.0.0.1/9000 && printf 'GET /health/ready HTTP/1.1\\r\\nHost: localhost\\r\\nConnection: close\\r\\n\\r\\n' >&3 && grep -q UP <&3"]
+      interval: 5s
+      retries: 60
+
+  fhir:
+    image: samply/blaze:1.13.0
+    environment:
+      BASE_URL: http://fhir:8080
+      OPENID_PROVIDER_URL: http://keycloak:8080/realms/knoten-a
+      OPENID_PROVIDER_ISSUER: http://localhost:${KC_PORT:-18180}/realms/knoten-a
+      OPENID_AUDIENCE: fhir
+      JAVA_TOOL_OPTIONS: -Xmx2g
+    volumes: [blaze:/app/data]
+    depends_on:
+      keycloak: {condition: service_healthy}
+    healthcheck:
+      test: ["CMD-SHELL", "wget -q -O /dev/null http://127.0.0.1:8080/health"]
+      interval: 5s
+      retries: 60
+
+  dicomweb-a:
+    image: orthancteam/orthanc:26.11.1
+    environment:
+      ORTHANC__NAME: standort-a
+      ORTHANC__AUTHENTICATION_ENABLED: "false"  # nur im internen Netz erreichbar
+      DICOM_WEB_PLUGIN_ENABLED: "true"
+    volumes: [orthanc-a:/var/lib/orthanc/db]
+
+  dicomweb-b:
+    image: orthancteam/orthanc:26.11.1
+    environment:
+      ORTHANC__NAME: standort-b
+      ORTHANC__AUTHENTICATION_ENABLED: "false"
+      DICOM_WEB_PLUGIN_ENABLED: "true"
+    volumes: [orthanc-b:/var/lib/orthanc/db]
+
+  dsf-a:
+    <<: *schnittweise
+    command: ["uvicorn", "--factory", "schnittweise.dienste.dsf_stellvertreter:aus_umgebung", "--host", "0.0.0.0", "--port", "8080"]
+    environment:
+      <<: *umgebung
+      DSF_ORGANISATION: standort-a.test
+      DSF_ORGANISATIONEN: standort-a.test=${DSF_SCHLUESSEL_A},standort-b.test=${DSF_SCHLUESSEL_B}
+      DSF_BASIS_URL: http://dsf-a:8080/fhir
+      DSF_ABLAGE: /ablage
+    volumes: ["./arbeit/standort-a/dsf:/ablage"]
+
+  dsf-b:
+    <<: *schnittweise
+    command: ["uvicorn", "--factory", "schnittweise.dienste.dsf_stellvertreter:aus_umgebung", "--host", "0.0.0.0", "--port", "8080"]
+    environment:
+      <<: *umgebung
+      DSF_ORGANISATION: standort-b.test
+      DSF_ORGANISATIONEN: standort-a.test=${DSF_SCHLUESSEL_A},standort-b.test=${DSF_SCHLUESSEL_B}
+      DSF_BASIS_URL: http://dsf-b:8080/fhir
+      DSF_ABLAGE: /ablage
+    volumes: ["./arbeit/standort-b/dsf:/ablage"]
+
+  kohorten:
+    <<: *schnittweise
+    command: ["uvicorn", "--factory", "schnittweise.dienste.kohorten:aus_umgebung", "--host", "0.0.0.0", "--port", "8090"]
+    environment:
+      <<: *umgebung
+      KC_INTERN: http://keycloak:8080
+      KC_AUSSTELLER: http://localhost:${KC_PORT:-18180}/realms/knoten-a
+      KOHORTENDIENST_GEHEIMNIS: ${KOHORTENDIENST_GEHEIMNIS}
+      FHIR_BASIS: http://fhir:8080/fhir
+      WSI_ABLAGE: /wsi
+      DSF_ICH_BASIS: http://dsf-a:8080/fhir
+      DSF_ICH_SCHLUESSEL: ${DSF_SCHLUESSEL_A}
+      DSF_ZIEL_BASIS: http://dsf-b:8080/fhir
+      PSEUDONYM_SCHLUESSEL: ${PSEUDONYM_SCHLUESSEL}
+      TRANSFER_ZUSTAND: /zustand
+    volumes:
+      - ./daten/wsi:/wsi:ro
+      - ./arbeit/standort-a/zustand:/zustand
+      - ./arbeit/schluessel/b-oeffentlich.pem:/schluessel/b-oeffentlich.pem:ro
+      - ./arbeit/standort-b/ziel:/ziel-b:ro  # nur für die Demo: Blick in die Zielablage von Standort B
+    ports: ["127.0.0.1:${UI_PORT:-18090}:8090"]
+    depends_on:
+      fhir: {condition: service_healthy}
+
+  empfaenger-b:
+    <<: *schnittweise
+    command: ["python", "-m", "schnittweise.lauf", "empfaenger", "/betrieb/empfaenger-b.json"]
+    environment:
+      <<: *umgebung
+      SW_SCHLUESSEL_A: ${DSF_SCHLUESSEL_A}
+      SW_SCHLUESSEL_B: ${DSF_SCHLUESSEL_B}
+    volumes:
+      - ./betrieb:/betrieb:ro
+      - ./arbeit/schluessel:/schluessel:ro
+      - ./arbeit/standort-b:/standort-b
+    depends_on: [dsf-a, dsf-b]
+
+  werkzeug:
+    <<: *schnittweise
+    profiles: ["werkzeug"]
+    command: ["python", "--version"]
+    environment:
+      <<: *umgebung
+      KOHORTENDIENST_GEHEIMNIS: ${KOHORTENDIENST_GEHEIMNIS}
+      PASSWORT_FORSCHUNG: ${PASSWORT_FORSCHUNG}
+      PASSWORT_FREIGABE: ${PASSWORT_FREIGABE}
+    volumes:
+      - ./daten:/daten
+      - ./arbeit:/arbeit
+      - ./nachweis:/nachweis
+
+volumes:
+  blaze:
+  orthanc-a:
+  orthanc-b:

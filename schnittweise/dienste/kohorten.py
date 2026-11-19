@@ -1,0 +1,674 @@
+"""Kohortendienst: Kohorten aus dem FHIR-Service des Knotens, mit Anmeldung über dessen Keycloak.
+
+- Anmeldung: Bearer-Token des Keycloak (OpenID Connect), geprüft gegen dessen Schlüssel (JWKS), Aussteller und
+  Zielgruppe. Rollen aus `realm_access.roles`: „forschung“ (anlegen, Vorschau, einfrieren, Fallliste) und
+  „transfer-freigabe“ (für den Transfer freigeben). Eine eigene Benutzerverwaltung gibt es nicht.
+- FHIR: der Dienst holt sein eigenes Token per Client Credentials und fragt den FHIR-Server (Blaze) ab.
+- Kohorte: gespeicherte Suche (`Group`, `actual = false`, Merkmale = Kriterien); eingefroren als `Group`
+  (`actual = true`, Mitglieder = Patienten) plus `List` (Modus `snapshot`, `subject` = Group, Einträge = Objektträger).
+  R4-`Group` kennt keine Specimen-Mitglieder, deshalb die Liste.
+- Fallliste in der Form der Medical Data API v3 von EMPAIA (Case mit ClinicalSlide: tissue, stain, block, main_path).
+- Bild: Ort aus FHIR (`Media` → Datei in der nur lesbaren Ablage, `ImagingStudy` → DICOMweb), Kachel über OpenSlide
+  bzw. wsidicom.
+
+Start: `uvicorn --factory schnittweise.dienste.kohorten:aus_umgebung`.
+"""
+
+from __future__ import annotations
+
+import hashlib
+import io
+import os
+import threading
+import time
+from dataclasses import dataclass, field
+from datetime import datetime, timezone
+from functools import lru_cache
+from pathlib import Path
+
+import httpx
+import jwt
+from fastapi import Depends, FastAPI, HTTPException, Request
+from fastapi.responses import HTMLResponse, Response
+from pydantic import BaseModel, Field
+
+SCT = "http://snomed.info/sct"
+ICD = "http://fhir.de/CodeSystem/bfarm/icd-10-gm"
+OBJEKTTRAEGER = "430856003"
+BLOCK = "1201985008"
+TAG_SYSTEM = "https://github.com/panoherbe/schnittweise/fhir/CodeSystem/kohorte"
+
+# Diagnosegruppen (ICD-10-GM 2026, dreistellige Gruppe → vierstellige Codes)
+GRUPPEN: dict[str, list[str]] = {
+    "C50": [f"C50.{i}" for i in (0, 1, 2, 3, 4, 5, 6, 8, 9)],
+    "C61": ["C61"],
+    "C34": [f"C34.{i}" for i in (0, 1, 2, 3, 8, 9)],
+    "C18": [f"C18.{i}" for i in range(10)],
+    "C43": [f"C43.{i}" for i in range(10)],
+    "C16": [f"C16.{i}" for i in range(10)],
+}
+
+
+@dataclass
+class Einstellungen:
+    keycloak_intern: str
+    realm: str
+    aussteller: str
+    zielgruppe: str
+    client: str
+    geheimnis: str
+    fhir: str
+    ablage: Path
+    seitengroesse: int = 200
+    transfer: dict | None = None  # Einstellungen für den Transfer (Standort A → B), sonst kein Transfer
+
+    @classmethod
+    def aus_umgebung(cls) -> Einstellungen:
+        return cls(
+            keycloak_intern=os.environ["KC_INTERN"].rstrip("/"),
+            realm=os.environ.get("KC_REALM", "knoten-a"),
+            aussteller=os.environ["KC_AUSSTELLER"],
+            zielgruppe=os.environ.get("KC_ZIELGRUPPE", "kohortendienst"),
+            client=os.environ.get("KC_CLIENT", "kohortendienst"),
+            geheimnis=os.environ["KOHORTENDIENST_GEHEIMNIS"],
+            fhir=os.environ["FHIR_BASIS"].rstrip("/"),
+            ablage=Path(os.environ.get("WSI_ABLAGE", "/wsi")),
+            transfer={
+                "zustand": os.environ.get("TRANSFER_ZUSTAND", "/zustand"),
+                "ich": os.environ["DSF_ICH_BASIS"], "ich_org": os.environ.get("DSF_ICH_ORG", "standort-a.test"),
+                "ich_schluessel": os.environ["DSF_ICH_SCHLUESSEL"],
+                "ziel": os.environ["DSF_ZIEL_BASIS"], "ziel_org": os.environ.get("DSF_ZIEL_ORG", "standort-b.test"),
+                "empfaenger_schluessel": os.environ.get("EMPFAENGER_SCHLUESSEL", "/schluessel/b-oeffentlich.pem"),
+                "pseudonym_schluessel": os.environ["PSEUDONYM_SCHLUESSEL"],
+            } if os.environ.get("DSF_ICH_BASIS") else None,
+        )
+
+    @property
+    def token_url(self) -> str:
+        return f"{self.keycloak_intern}/realms/{self.realm}/protocol/openid-connect/token"
+
+    @property
+    def jwks_url(self) -> str:
+        return f"{self.keycloak_intern}/realms/{self.realm}/protocol/openid-connect/certs"
+
+
+class Kriterien(BaseModel):
+    diagnosen: list[str] = Field(default_factory=list, description="ICD-10-GM-Codes oder Gruppen (C50, C61, …)")
+    faerbungen: list[str] = Field(default_factory=list, description="Färbungen (HE, Ki-67, HER2, …); leer = alle")
+    von: str | None = Field(None, description="Befunddatum ab (JJJJ-MM-TT)")
+    bis: str | None = Field(None, description="Befunddatum bis (JJJJ-MM-TT)")
+
+
+class KohorteNeu(BaseModel):
+    name: str
+    kriterien: Kriterien
+
+
+@dataclass
+class Fhir:
+    e: Einstellungen
+    _token: str = ""
+    _ablauf: float = 0.0
+    _sperre: threading.Lock = field(default_factory=threading.Lock)
+
+    def token(self) -> str:
+        with self._sperre:
+            if time.time() > self._ablauf - 30:
+                r = httpx.post(
+                    self.e.token_url,
+                    data={"grant_type": "client_credentials", "client_id": self.e.client, "client_secret": self.e.geheimnis},
+                    timeout=30,
+                )
+                r.raise_for_status()
+                d = r.json()
+                self._token, self._ablauf = d["access_token"], time.time() + d.get("expires_in", 60)
+            return self._token
+
+    def _http(self) -> httpx.Client:
+        return httpx.Client(timeout=120, headers={"Authorization": f"Bearer {self.token()}", "Accept": "application/fhir+json"})
+
+    def suche(self, typ: str, params: list[tuple[str, str]]) -> list[dict]:
+        """Alle Treffer (mit _include) über alle Seiten."""
+        erg = []
+        with self._http() as http:
+            url, p = f"{self.e.fhir}/{typ}", params
+            while url:
+                r = http.get(url, params=p)
+                r.raise_for_status()
+                b = r.json()
+                erg += [x["resource"] for x in b.get("entry", [])]
+                url = next((l["url"] for l in b.get("link", []) if l["relation"] == "next"), None)
+                p = None
+        return erg
+
+    def lesen(self, typ: str, kennung: str) -> dict:
+        with self._http() as http:
+            r = http.get(f"{self.e.fhir}/{typ}/{kennung}")
+            if r.status_code == 404:
+                raise HTTPException(404, f"{typ}/{kennung} nicht gefunden")
+            r.raise_for_status()
+            return r.json()
+
+    def transaktion(self, eintraege: list[dict]) -> list[str]:
+        with self._http() as http:
+            r = http.post(self.e.fhir, json={"resourceType": "Bundle", "type": "transaction", "entry": eintraege}, headers={"Content-Type": "application/fhir+json"})
+            r.raise_for_status()
+            return [x["response"]["location"].split("/_history")[0] for x in r.json()["entry"]]
+
+    def ersetzen(self, res: dict) -> dict:
+        with self._http() as http:
+            r = http.put(f"{self.e.fhir}/{res['resourceType']}/{res['id']}", json=res, headers={"Content-Type": "application/fhir+json"})
+            r.raise_for_status()
+            return r.json()
+
+
+# --- Auswertung ---------------------------------------------------------------------------------------------------
+
+
+def _codes(kriterien: Kriterien) -> list[str]:
+    erg = []
+    for d in kriterien.diagnosen:
+        erg += GRUPPEN.get(d.upper(), [d.upper()])
+    return erg
+
+
+def _faerbung(specimen: dict) -> str:
+    for p in specimen.get("processing", []):
+        if p.get("description"):
+            return p["description"]
+        t = p.get("procedure", {}).get("text")
+        if t:
+            return t
+    return ""
+
+
+def _ist(specimen: dict, sct: str) -> bool:
+    return any(c.get("code") == sct for c in specimen.get("type", {}).get("coding", []))
+
+
+def auswerten(fhir: Fhir, kriterien: Kriterien) -> dict:
+    """FHIR-Suche: Befunde nach Diagnose und Datum, dazu Objektträger und Bild-Verweise; Feinfilter nach Färbung."""
+    params: list[tuple[str, str]] = [("_count", str(fhir.e.seitengroesse))]
+    codes = _codes(kriterien)
+    if codes:
+        params.append(("conclusion", ",".join(f"{ICD}|{c}" for c in codes)))
+    if kriterien.von:
+        params.append(("date", f"ge{kriterien.von}"))
+    if kriterien.bis:
+        params.append(("date", f"le{kriterien.bis}"))
+    params += [("_include", "DiagnosticReport:specimen"), ("_include", "DiagnosticReport:media")]
+    treffer = fhir.suche("DiagnosticReport", params)
+    berichte = [x for x in treffer if x["resourceType"] == "DiagnosticReport"]
+    specimens = {x["id"]: x for x in treffer if x["resourceType"] == "Specimen"}
+    medien = {x["subject"]["reference"].split("/")[-1]: x for x in treffer if x["resourceType"] == "Media"}
+    studien_ids = {r["reference"].split("/")[-1] for b in berichte for r in b.get("imagingStudy", [])}
+    studien: dict[str, dict] = {}
+    endpunkte: dict[str, dict] = {}
+    for gruppe in [sorted(studien_ids)[i : i + 100] for i in range(0, len(studien_ids), 100)]:
+        for x in fhir.suche("ImagingStudy", [("_id", ",".join(gruppe)), ("_include", "ImagingStudy:endpoint")]):
+            (studien if x["resourceType"] == "ImagingStudy" else endpunkte)[x["id"]] = x
+    nach_objekttraeger = {}
+    for st in studien.values():
+        for s in st.get("series", []):
+            for sp in s.get("specimen", []):
+                ep = endpunkte.get(st.get("endpoint", [{}])[0].get("reference", "/").split("/")[-1], {})
+                nach_objekttraeger[sp["reference"].split("/")[-1]] = {"dicomweb": ep.get("address"), "serie": s["uid"], "studie": st}
+    faerbungen = {f.lower() for f in kriterien.faerbungen}
+    objekttraeger = []
+    for b in berichte:
+        for ref in b.get("specimen", []):
+            s = specimens.get(ref["reference"].split("/")[-1])
+            if not s or not _ist(s, OBJEKTTRAEGER):
+                continue
+            f = _faerbung(s)
+            if faerbungen and f.lower() not in faerbungen:
+                continue
+            m = medien.get(s["id"])
+            bild = None
+            if s["id"] in nach_objekttraeger:
+                bild = {"art": "dicomweb", **{k: v for k, v in nach_objekttraeger[s["id"]].items() if k != "studie"}}
+            elif m and m["content"]["url"].startswith("wsi:"):
+                bild = {"art": "datei", "pfad": m["content"]["url"][4:]}
+            objekttraeger.append(
+                {
+                    "id": s["id"],
+                    "kennung": next((i["value"] for i in s.get("identifier", [])), s["id"]),
+                    "patient": b["subject"]["reference"].split("/")[-1],
+                    "befund": b["id"],
+                    "befunddatum": b.get("effectiveDateTime"),
+                    "diagnose": next((c["code"] for c in b.get("conclusionCode", [{}])[0].get("coding", [])), None),
+                    "faerbung": f,
+                    "block": (s.get("parent") or [{}])[0].get("reference", "").split("/")[-1],
+                    "bild": bild,
+                }
+            )
+    return {"objekttraeger": objekttraeger, "befunde": len(berichte), "patienten": len({o["patient"] for o in objekttraeger})}
+
+
+def verteilung(objekttraeger: list[dict], merkmal: str) -> dict[str, int]:
+    zaehl: dict[str, int] = {}
+    for o in objekttraeger:
+        k = str(o.get(merkmal) or "unbekannt")
+        zaehl[k] = zaehl.get(k, 0) + 1
+    return dict(sorted(zaehl.items(), key=lambda x: -x[1]))
+
+
+def _jetzt() -> str:
+    return datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
+
+
+def _status(group: dict) -> str:
+    return next((t["code"] for t in group.get("meta", {}).get("tag", []) if t.get("system") == TAG_SYSTEM), "entwurf")
+
+
+def _mit_status(group: dict, status: str) -> dict:
+    tags = [t for t in group.get("meta", {}).get("tag", []) if t.get("system") != TAG_SYSTEM]
+    group.setdefault("meta", {})["tag"] = tags + [{"system": TAG_SYSTEM, "code": status}]
+    return group
+
+
+def _kriterien_von(group: dict) -> Kriterien:
+    k = Kriterien()
+    for c in group.get("characteristic", []):
+        art = c["code"]["text"]
+        wert = c.get("valueCodeableConcept", {}).get("text") or c.get("valueString", "")
+        if art == "diagnose":
+            k.diagnosen.append(wert)
+        elif art == "faerbung":
+            k.faerbungen.append(wert)
+        elif art == "von":
+            k.von = wert
+        elif art == "bis":
+            k.bis = wert
+    return k
+
+
+def _merkmale(k: Kriterien) -> list[dict]:
+    m = [("diagnose", d) for d in k.diagnosen] + [("faerbung", f) for f in k.faerbungen]
+    m += [(n, v) for n, v in (("von", k.von), ("bis", k.bis)) if v]
+    return [{"code": {"text": n}, "valueCodeableConcept": {"text": v}, "exclude": False} for n, v in m]
+
+
+# --- Dienst -------------------------------------------------------------------------------------------------------
+
+
+def app_erzeugen(e: Einstellungen) -> FastAPI:
+    app = FastAPI(
+        title="Kohortendienst (schnittweise)",
+        version="0.1.0",
+        description="Kohorten aus dem FHIR-Service, eingefroren als Group und List, Fallliste in der Form der Medical Data API v3.",
+    )
+    fhir = Fhir(e)
+    jwks = jwt.PyJWKClient(e.jwks_url, cache_keys=True, lifespan=300)
+    transferdienst = None
+    if e.transfer:
+        from ..dsf import Standort
+        from ..pseudonymdienst import Pseudonymdienst
+        from .transferdienst import Transferdienst
+
+        t = e.transfer
+        transferdienst = Transferdienst(
+            e.ablage,
+            Path(t["zustand"]),
+            Standort(t["ich_org"], t["ich"], t["ich_schluessel"]),
+            Standort(t["ziel_org"], t["ziel"]),
+            Path(t["empfaenger_schluessel"]),
+            Pseudonymdienst(bytes.fromhex(t["pseudonym_schluessel"]), Path(t["zustand"]) / "pseudonymdienst"),
+        )
+
+    def nutzer(request: Request) -> dict:
+        kopf = request.headers.get("authorization", "")
+        if not kopf.lower().startswith("bearer "):
+            raise HTTPException(401, "Anmeldung nötig (Bearer-Token des Knoten-Keycloak)", headers={"WWW-Authenticate": "Bearer"})
+        roh = kopf.split(" ", 1)[1]
+        try:
+            schluessel = jwks.get_signing_key_from_jwt(roh).key
+            return jwt.decode(roh, schluessel, algorithms=["RS256"], audience=e.zielgruppe, issuer=e.aussteller)
+        except jwt.PyJWTError as fehler:
+            raise HTTPException(401, f"Token ungültig: {type(fehler).__name__}", headers={"WWW-Authenticate": "Bearer"})
+
+    def rolle(name: str):
+        def pruefen(claims: dict = Depends(nutzer)) -> dict:
+            if name not in claims.get("realm_access", {}).get("roles", []):
+                raise HTTPException(403, f"Rolle „{name}“ fehlt")
+            return claims
+
+        return pruefen
+
+    forschung, freigabe = rolle("forschung"), rolle("transfer-freigabe")
+
+    @app.post("/v1/cohorts", status_code=201)
+    def anlegen(neu: KohorteNeu, claims: dict = Depends(forschung)) -> dict:
+        group = _mit_status(
+            {"resourceType": "Group", "type": "person", "actual": False, "name": neu.name, "characteristic": _merkmale(neu.kriterien)},
+            "entwurf",
+        )
+        (ort,) = fhir.transaktion([{"resource": group, "request": {"method": "POST", "url": "Group"}}])
+        return {"id": ort.split("/")[-1], "status": "entwurf", "kriterien": neu.kriterien.model_dump()}
+
+    def _gruppe(kohorte: str) -> dict:
+        return fhir.lesen("Group", kohorte)
+
+    @app.get("/v1/cohorts/{kohorte}/preview")
+    def vorschau(kohorte: str, claims: dict = Depends(forschung)) -> dict:
+        g = _gruppe(kohorte)
+        t0 = time.perf_counter()
+        erg = auswerten(fhir, _kriterien_von(g))
+        mit_bild = sum(1 for o in erg["objekttraeger"] if o["bild"])
+        return {
+            "patienten": erg["patienten"],
+            "befunde": erg["befunde"],
+            "objekttraeger": len(erg["objekttraeger"]),
+            "mit_bild": mit_bild,
+            "faerbung": verteilung(erg["objekttraeger"], "faerbung"),
+            "diagnose": verteilung(erg["objekttraeger"], "diagnose"),
+            "sekunden": round(time.perf_counter() - t0, 3),
+        }
+
+    @app.post("/v1/cohorts/{kohorte}/freeze")
+    def einfrieren(kohorte: str, claims: dict = Depends(forschung)) -> dict:
+        g = _gruppe(kohorte)
+        if g.get("actual"):
+            raise HTTPException(409, "schon eingefroren")
+        erg = auswerten(fhir, _kriterien_von(g))
+        patienten = sorted({o["patient"] for o in erg["objekttraeger"]})
+        objekttraeger = sorted(o["id"] for o in erg["objekttraeger"])
+        datum = _jetzt()
+        eingefroren = _mit_status(
+            {
+                "resourceType": "Group",
+                "type": "person",
+                "actual": True,
+                "name": f"{g.get('name', '')} (eingefroren {datum[:10]})",
+                "characteristic": g.get("characteristic", []),
+                "quantity": len(patienten),
+                "member": [{"entity": {"reference": f"Patient/{p}"}, "period": {"start": datum}} for p in patienten],
+            },
+            "eingefroren",
+        )
+        liste = {
+            "resourceType": "List",
+            "status": "current",
+            "mode": "snapshot",
+            "title": f"Objektträger der Kohorte {g.get('name', '')}",
+            "date": datum,
+            "subject": {"reference": "urn:uuid:kohorte"},
+            "entry": [{"item": {"reference": f"Specimen/{s}"}} for s in objekttraeger],
+        }
+        orte = fhir.transaktion(
+            [
+                {"fullUrl": "urn:uuid:kohorte", "resource": eingefroren, "request": {"method": "POST", "url": "Group"}},
+                {"resource": liste, "request": {"method": "POST", "url": "List"}},
+            ]
+        )
+        pruef = hashlib.sha256("\n".join(objekttraeger).encode()).hexdigest()
+        return {
+            "kohorte": orte[0].split("/")[-1],
+            "liste": orte[1].split("/")[-1],
+            "entwurf": kohorte,
+            "datum": datum,
+            "patienten": len(patienten),
+            "objekttraeger": len(objekttraeger),
+            "pruefsumme_mitglieder": pruef,
+        }
+
+    def _eingefroren(kohorte: str) -> tuple[dict, dict]:
+        g = fhir.lesen("Group", kohorte)
+        if not g.get("actual"):
+            raise HTTPException(409, "Kohorte ist nicht eingefroren")
+        listen = fhir.suche("List", [("subject", f"Group/{kohorte}")])
+        if not listen:
+            raise HTTPException(404, "Liste der Objektträger fehlt")
+        return g, listen[0]
+
+    @app.get("/v1/cohorts/{kohorte}")
+    def lesen(kohorte: str, claims: dict = Depends(forschung)) -> dict:
+        g = fhir.lesen("Group", kohorte)
+        antwort = {"id": kohorte, "name": g.get("name"), "status": _status(g), "kriterien": _kriterien_von(g).model_dump()}
+        if g.get("actual"):
+            _, liste = _eingefroren(kohorte)
+            ids = sorted(e["item"]["reference"].split("/")[-1] for e in liste.get("entry", []))
+            antwort.update(
+                patienten=g.get("quantity"),
+                objekttraeger=len(ids),
+                eingefroren_am=liste.get("date"),
+                pruefsumme_mitglieder=hashlib.sha256("\n".join(ids).encode()).hexdigest(),
+            )
+        return antwort
+
+    @app.get("/v1/cohorts/{kohorte}/cases")
+    def faelle(kohorte: str, claims: dict = Depends(forschung)) -> dict:
+        """Fallliste in der Form der Medical Data API v3 (CaseList mit ClinicalSlide)."""
+        g, liste = _eingefroren(kohorte)
+        ids = {e["item"]["reference"].split("/")[-1] for e in liste.get("entry", [])}
+        erg = auswerten(fhir, _kriterien_von(g))
+        jetzt = int(time.time())
+        nach_fall: dict[str, dict] = {}
+        for o in erg["objekttraeger"]:
+            if o["id"] not in ids:
+                continue  # nur eingefrorene Mitglieder, auch wenn inzwischen neue Fälle dazukamen
+            fall = nach_fall.setdefault(
+                o["befund"],
+                {
+                    "id": o["befund"],
+                    "description": f"Befund vom {o['befunddatum']}",
+                    "indication": o["diagnose"],
+                    "procedure": "Histologie",
+                    "deleted": False,
+                    "creator_id": "fhir-adapter",
+                    "creator_type": "SERVICE",
+                    "created_at": jetzt,
+                    "updated_at": jetzt,
+                    "slides": [],
+                },
+            )
+            fall["slides"].append(
+                {
+                    "id": o["id"],
+                    "case_id": o["befund"],
+                    "tissue": None,
+                    "stain": o["faerbung"],
+                    "block": o["block"],
+                    "deleted": False,
+                    "main_path": (o["bild"] or {}).get("pfad"),
+                    "created_at": jetzt,
+                    "updated_at": jetzt,
+                }
+            )
+        items = list(nach_fall.values())
+        return {"item_count": len(items), "items": items}
+
+    @app.get("/v1/cohorts/{kohorte}/distribution")
+    def verteilen(kohorte: str, merkmal: str = "faerbung", claims: dict = Depends(forschung)) -> dict:
+        g = fhir.lesen("Group", kohorte)
+        erg = auswerten(fhir, _kriterien_von(g))
+        if g.get("actual"):
+            _, liste = _eingefroren(kohorte)
+            ids = {e["item"]["reference"].split("/")[-1] for e in liste.get("entry", [])}
+            erg["objekttraeger"] = [o for o in erg["objekttraeger"] if o["id"] in ids]
+        return {"merkmal": merkmal, "verteilung": verteilung(erg["objekttraeger"], merkmal)}
+
+    @app.post("/v1/cohorts/{kohorte}/release")
+    def freigeben(kohorte: str, claims: dict = Depends(freigabe)) -> dict:
+        g, _ = _eingefroren(kohorte)
+        if _status(g) == "freigegeben":
+            return {"id": kohorte, "status": "freigegeben"}
+        g = _mit_status(g, "freigegeben")
+        g.setdefault("extension", []).append(
+            {"url": f"{TAG_SYSTEM}/freigabe", "valueString": f"{claims.get('preferred_username', 'unbekannt')} {_jetzt()}"}
+        )
+        fhir.ersetzen(g)
+        antwort = {"id": kohorte, "status": "freigegeben", "durch": claims.get("preferred_username"), "am": _jetzt()}
+        if transferdienst:
+            _, liste = _eingefroren(kohorte)
+            ids = {x["item"]["reference"].split("/")[-1] for x in liste.get("entry", [])}
+            mitglieder = [o for o in auswerten(fhir, _kriterien_von(g))["objekttraeger"] if o["id"] in ids]
+            transferdienst.starten(kohorte, mitglieder)
+            antwort["transfer"] = f"/v1/cohorts/{kohorte}/transfer"
+        return antwort
+
+    @app.get("/v1/cohorts/{kohorte}/transfer")
+    def transfer_stand(kohorte: str, claims: dict = Depends(forschung)) -> dict:
+        stand = transferdienst.status(kohorte) if transferdienst else None
+        if stand is None:
+            raise HTTPException(404, "kein Transfer zu dieser Kohorte")
+        return stand
+
+    # --- Bild: Ort aus FHIR, Kachel über den Standardleser -------------------------------------------------------
+
+    @lru_cache(maxsize=16)
+    def _oeffnen(art: str, ort: str, serie: str):
+        if art == "datei":
+            import openslide
+
+            pfad = (e.ablage / ort).resolve()
+            if e.ablage.resolve() not in pfad.parents:
+                raise HTTPException(400, "Pfad außerhalb der Ablage")
+            return openslide.OpenSlide(str(pfad))
+        from wsidicom import WsiDicom, WsiDicomWebClient
+
+        basis = ort.rsplit("/dicom-web", 1)[0] if "/dicom-web" in ort else ort
+        client = WsiDicomWebClient.create_client(basis, qido_prefix="dicom-web", wado_prefix="dicom-web")
+        studie = _studie_zu_serie(serie)
+        return WsiDicom.open_web(client, studie, serie)
+
+    def _studie_zu_serie(serie: str) -> str:
+        for st in fhir.suche("ImagingStudy", [("series", serie)]):
+            return st["identifier"][0]["value"].replace("urn:oid:", "")
+        raise HTTPException(404, "Serie unbekannt")
+
+    def _bild_von(objekttraeger: str) -> dict:
+        """Ort des Bildes aus FHIR: Media (Datei) oder über den Befund dessen ImagingStudy (DICOMweb)."""
+        medien = fhir.suche("Media", [("subject", f"Specimen/{objekttraeger}")])
+        if medien and medien[0]["content"]["url"].startswith("wsi:"):
+            return {"art": "datei", "ort": medien[0]["content"]["url"][4:], "serie": ""}
+        for bericht in fhir.suche("DiagnosticReport", [("specimen", f"Specimen/{objekttraeger}")]):
+            ids = [r["reference"].split("/")[-1] for r in bericht.get("imagingStudy", [])]
+            if not ids:
+                continue
+            treffer = fhir.suche("ImagingStudy", [("_id", ",".join(ids)), ("_include", "ImagingStudy:endpoint")])
+            endpunkte = {x["id"]: x for x in treffer if x["resourceType"] == "Endpoint"}
+            for st in (x for x in treffer if x["resourceType"] == "ImagingStudy"):
+                for serie in st.get("series", []):
+                    if any(sp["reference"].endswith(f"Specimen/{objekttraeger}") for sp in serie.get("specimen", [])):
+                        ep = endpunkte[st["endpoint"][0]["reference"].split("/")[-1]]
+                        return {"art": "dicomweb", "ort": ep["address"], "serie": serie["uid"]}
+        raise HTTPException(404, "kein Bild zu diesem Objektträger")
+
+    @app.get("/v1/slides/{objekttraeger}/info")
+    def bild_info(objekttraeger: str, claims: dict = Depends(forschung)) -> dict:
+        b = _bild_von(objekttraeger)
+        t0 = time.perf_counter()
+        bild = _oeffnen(b["art"], b["ort"], b["serie"])
+        if b["art"] == "datei":
+            ebenen = [list(x) for x in bild.level_dimensions]
+        else:
+            ebenen = [[lvl.size.width, lvl.size.height] for lvl in bild.levels]
+        return {"art": b["art"], "ebenen": ebenen, "sekunden_oeffnen": round(time.perf_counter() - t0, 3)}
+
+    @app.get("/v1/slides/{objekttraeger}/region")
+    def bild_region(objekttraeger: str, x: int = 0, y: int = 0, ebene: int = 0, breite: int = 256, hoehe: int = 256, claims: dict = Depends(forschung)) -> Response:
+        b = _bild_von(objekttraeger)
+        bild = _oeffnen(b["art"], b["ort"], b["serie"])
+        breite, hoehe = min(breite, 2048), min(hoehe, 2048)
+        if b["art"] == "datei":
+            region = bild.read_region((x, y), ebene, (breite, hoehe)).convert("RGB")
+        else:
+            region = bild.read_region((x, y), ebene, (breite, hoehe)).convert("RGB")
+        puffer = io.BytesIO()
+        region.save(puffer, format="JPEG", quality=85)
+        return Response(puffer.getvalue(), media_type="image/jpeg")
+
+    def _jpeg(bild) -> Response:
+        puffer = io.BytesIO()
+        bild.convert("RGB").save(puffer, format="JPEG", quality=85)
+        return Response(puffer.getvalue(), media_type="image/jpeg")
+
+    @app.get("/v1/config")
+    def konfiguration() -> dict:
+        """Öffentliche Angaben für die Anmeldung in der Oberfläche (OpenID Connect, Autorisierungscode mit PKCE)."""
+        return {"aussteller": e.aussteller, "client": os.environ.get("KC_OBERFLAECHE_CLIENT", "workbench")}
+
+    @app.get("/v1/me")
+    def ich(claims: dict = Depends(nutzer)) -> dict:
+        return {"name": claims.get("preferred_username"), "rollen": claims.get("realm_access", {}).get("roles", [])}
+
+    @app.get("/v1/slides/{objekttraeger}/thumbnail")
+    def vorschaubild(objekttraeger: str, groesse: int = 480, claims: dict = Depends(forschung)) -> Response:
+        b = _bild_von(objekttraeger)
+        bild = _oeffnen(b["art"], b["ort"], b["serie"])
+        if b["art"] == "datei":
+            return _jpeg(bild.get_thumbnail((groesse, groesse)))
+        return _jpeg(bild.read_thumbnail((groesse, groesse)))
+
+    @app.get("/v1/slides/{objekttraeger}/label")
+    def label(objekttraeger: str, claims: dict = Depends(forschung)) -> Response:
+        """Label am Standort A (Original). Genau dieses Bild darf den Standort nicht verlassen."""
+        b = _bild_von(objekttraeger)
+        bild = _oeffnen(b["art"], b["ort"], b["serie"])
+        if b["art"] == "datei":
+            for name in ("label", "macro"):
+                if name in bild.associated_images:
+                    return _jpeg(bild.associated_images[name])
+        else:
+            try:
+                return _jpeg(bild.read_label())
+            except Exception:
+                pass
+        raise HTTPException(404, "kein Label")
+
+    ziel_b = Path(os.environ.get("ZIEL_B", "/ziel-b"))
+
+    @app.get("/v1/ziel/{pseudonym}")
+    def zielansicht(pseudonym: str, claims: dict = Depends(forschung)) -> dict:
+        """Blick in die Zielablage von Standort B (nur in dieser Simulation vom Kohortendienst aus lesbar)."""
+        ordner = (ziel_b / pseudonym).resolve()
+        if ziel_b.resolve() not in ordner.parents or not ordner.is_dir():
+            raise HTTPException(404, "Präparat nicht in der Zielablage")
+        dateien = sorted(str(x.relative_to(ordner)) for x in ordner.rglob("*") if x.is_file())
+        haupt = next((ordner / d for d in dateien if d.lower().endswith((".svs", ".ndpi", ".mrxs", ".tiff", ".bif"))), None)
+        erg = {"pseudonym": pseudonym, "dateien": len(dateien), "beispiele": dateien[:6]}
+        if haupt:
+            import openslide
+
+            with openslide.OpenSlide(str(haupt)) as o:
+                erg.update(begleitbilder=sorted(o.associated_images), hersteller=o.properties.get("openslide.vendor"),
+                           ebene0=list(o.level_dimensions[0]))
+        return erg
+
+    @app.get("/v1/ziel/{pseudonym}/thumbnail")
+    def zielbild(pseudonym: str, groesse: int = 480, claims: dict = Depends(forschung)) -> Response:
+        ordner = (ziel_b / pseudonym).resolve()
+        if ziel_b.resolve() not in ordner.parents:
+            raise HTTPException(404)
+        haupt = next((x for x in sorted(ordner.rglob("*")) if x.suffix.lower() in (".svs", ".ndpi", ".mrxs", ".tiff", ".bif")), None)
+        if not haupt:
+            raise HTTPException(404, "kein Herstellerformat (DICOM liegt im Zielarchiv)")
+        import openslide
+
+        with openslide.OpenSlide(str(haupt)) as o:
+            return _jpeg(o.get_thumbnail((groesse, groesse)))
+
+    @app.get("/gesund")
+    def gesund() -> dict:
+        return {"status": "ok"}
+
+    @app.get("/", response_class=HTMLResponse)
+    def start() -> str:
+        oberflaeche = Path(__file__).with_name("oberflaeche.html")
+        return oberflaeche.read_text(encoding="utf-8") if oberflaeche.exists() else "<h1>Kohortendienst</h1><p>API: /docs</p>"
+
+    schriften = {"AlbertSans-wght.ttf": "font/ttf"}  # mitgeliefert (SIL OFL 1.1, schrift/OFL.txt); nichts aus dem Netz
+
+    @app.get("/schrift/{name}")
+    def schrift(name: str) -> Response:
+        if name not in schriften:
+            raise HTTPException(404, "unbekannt")
+        daten = (Path(__file__).with_name("schrift") / name).read_bytes()
+        return Response(daten, media_type=schriften[name], headers={"Cache-Control": "public, max-age=86400"})
+
+    return app
+
+
+def aus_umgebung() -> FastAPI:
+    return app_erzeugen(Einstellungen.aus_umgebung())
