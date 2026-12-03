@@ -34,8 +34,10 @@ eingereicht auf seine Bitte am 03.12.2026 mit je einem Commit pro Korrektur (Bas
 EMPAIA-Teams (Commits `d3545042` und `b6b355c0` auf empaia/platform): Unit-Tests unter AddressSanitizer und
 Regressionstests, ein gemeinsamer Zeigerpfad zum Lösen von TIFF-Verzeichnissen für klassisches TIFF, BigTIFF und NDPI,
 Lesen und Schreiben der Aperio-Beschreibung an einer Stelle. Der gemeinsame Zeigerpfad behebt laut `b6b355c0` auch
-einen Fall, den Korrektur 0003 falsch löste: Beim ersten Verzeichnis einer klassischen TIFF-Datei nullte sie die
-falschen 4 Bytes. In den Messläufen hier entfernte WSI-Anon nur Label und Übersicht, nie das erste Verzeichnis einer
-Datei. Die im Merge Request beschriebene Prüfung: `make tests` ohne Warnung, 32 von 32 Unit-Tests von WSI-Anon
+einen Fall, den Korrektur 0003 falsch löste: Beim ersten Verzeichnis einer klassischen TIFF-Datei, wenn es zugleich das
+letzte ist (Dateien mit einem einzigen Verzeichnis), nullte sie die falschen 4 Bytes. Außerdem behebt `b6b355c0` die
+oben beschriebene 8-Byte-Kopie bei klassischem TIFF und einen NDPI-Fall (Übersicht als letztes Verzeichnis, öffentliche
+Datei CMU-1.ndpi). In den Messläufen hier entfernte WSI-Anon nur Label und Übersicht, nie das erste Verzeichnis einer
+Datei; die NDPI-Dateien der Messläufe öffnete OpenSlide am Ziel ohne Fehler (Gegenprobe 2 bestanden). Die im Merge Request beschriebene Prüfung: `make tests` ohne Warnung, 32 von 32 Unit-Tests von WSI-Anon
 bestanden, wie ohne die Korrekturen. Der Messstand dieses Repositorys baut weiter auf WSI-Anon 3.9.0 mit den Patches
 auf; mit dem nächsten Messlauf übernimmt schnittweise WSI-Anon aus 3.10.0, dann entfallen die Patches hier.
