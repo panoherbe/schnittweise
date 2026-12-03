@@ -320,6 +320,10 @@ def auf_einen_blick(transfers: list[tuple[str, dict]], kohorten: list[tuple[str,
                      f"{len(an)} Prüfungen wie erwartet (Tokens des Keycloak, Fall-Filter je Person)"
                      + ("; die übrige fand einen Fehler im Workbench Service (gemeldet mit Korrektur, Merge Request !18; mit ihr "
                         "11 von 11), siehe unten." if not all(p['wie_erwartet'] for p in an) else "."))
+        if ordner and (ordner / "workbench-client-anmeldung.json").exists():
+            wc = lesen(ordner / "workbench-client-anmeldung.json")["pruefungen"]
+            z.append(f"- **Anmeldung am Workbench-Client** (`workbench-client-anmeldung.json`): {sum(x['wie_erwartet'] for x in wc)} "
+                     f"von {len(wc)} Prüfungen im Browser wie erwartet (Anmeldemaske, Keycloak des Standorts, nur eigene Fälle).")
         if ordner and (ordner / "durchgang.json").exists():
             dg = lesen(ordner / "durchgang.json")
             ok = dg["reihenfolge"] and dg["ziel"]["freigegeben"] == dg["ziel"]["praeparate"] and dg["app"]["status"] == "COMPLETED"
@@ -375,6 +379,16 @@ def anmeldung_abschnitt(ordner: Path) -> list[str]:
     z.append("")
     if any(p["pruefung"].endswith("Fallliste") and p["ist"] == 500 for p in e["pruefungen"]):
         z += [LEERE_FALLLISTE, ""]
+    c = ordner / "workbench-client-anmeldung.json"
+    if c.exists():
+        w = lesen(c)
+        z += [f"**Im Workbench-Client** (`workbench-client-anmeldung.json`, Lauf {zeit(w['datum'])}, Commit `{commit(w)}`, im "
+              "Browser): Workbench-Client 3.0 und Workbench Service mit Anmeldung über das Keycloak des Standorts.", "",
+              "| Prüfung | Ergebnis |", "|---|---|"]
+        for x in w["pruefungen"]:
+            mehr = f" ({x['faelle_sichtbar']} von {x['faelle_uebergabe']} Fällen)" if "faelle_uebergabe" in x else ""
+            z.append(f"| {x['pruefung']} | {'wie erwartet' if x['wie_erwartet'] else 'ABWEICHUNG'}{mehr} |")
+        z.append("")
     k = ordner / "workbench-anmeldung-mit-korrektur.json"
     if k.exists():
         m = lesen(k)

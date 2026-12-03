@@ -11,6 +11,7 @@ Läufe gestartet am 03.12.2026 zwischen 17:11 und 20:36 Uhr (deutsche Zeit), nac
 - **DSF-Schnittstellen** (`dsf-probe.json`): 11 von 11 Prüfungen am echten Server wie erwartet.
 - **EMPAIA-Workbench** (`empaia.json`): 6 von 6 Präparaten der Kohorte in der Workbench, Abmessungen 6 von 6 gleich; Beispiel-App COMPLETED nach 2,1 s.
 - **Anmeldung an der Workbench** (`workbench-anmeldung.json`): 10 von 11 Prüfungen wie erwartet (Tokens des Keycloak, Fall-Filter je Person); die übrige fand einen Fehler im Workbench Service (gemeldet mit Korrektur, Merge Request !18; mit ihr 11 von 11), siehe unten.
+- **Anmeldung am Workbench-Client** (`workbench-client-anmeldung.json`): 5 von 5 Prüfungen im Browser wie erwartet (Anmeldemaske, Keycloak des Standorts, nur eigene Fälle).
 - **Ein Durchgang Ende zu Ende** (`durchgang.json`): Kohorte → Workbench mit KI-App → DSF-Server → Zielablage ohne Unterbrechung, 6 von 6 Präparaten freigegeben.
 - **Kohorten** (`kohorten-10000.json`, 10.000 synthetische Patientinnen und Patienten): 4 Kohorten, Abweichung zur bekannten Wahrheit 0; Vorschau im Median höchstens 0,384 s; eingefrorene Kohorte bleibt gleich, wenn neue Fälle dazukommen.
 - **Anmeldung:** 6 von 6 Prüfungen wie erwartet (ohne Token 401, fremde Zielgruppe 401, fehlende Rolle 403, Dienst-Token 200).
@@ -186,6 +187,16 @@ Lauf 03.12.2026, 20:36 Uhr · Commit `9b51f17` · Ergebnisdatei `workbench-anmel
 | freigabe.test: Slide einer fremden Kohorte | 403 | 403 |
 
 **Befund für das EMPAIA-Team:** Lässt der Fall-Filter einer Person keinen Fall übrig, antwortet der Workbench Service mit 500 statt mit einer leeren Liste. Ursache im Code der Plattform (3.9.5, in 3.10.0 gleich): `es_connector.fetch_raw_examinations` behandelt eine leere Fallliste wie „kein Filter“ (`if cases:`) und holt alle Untersuchungen; `cds_connector._compile_cases` findet deren Fälle dann nicht (KeyError). Einzelne Fälle und Slides sind davon nicht betroffen (403 wie erwartet). Gemeldet mit Korrektur am 03.12.2026: [Merge Request !18](https://gitlab.com/empaia/platform/-/merge_requests/18).
+
+**Im Workbench-Client** (`workbench-client-anmeldung.json`, Lauf 03.12.2026, 22:08 Uhr, Commit `dd9db4e`, im Browser): Workbench-Client 3.0 und Workbench Service mit Anmeldung über das Keycloak des Standorts.
+
+| Prüfung | Ergebnis |
+|---|---|
+| ohne Anmeldung nur die Anmeldemaske | wie erwartet |
+| Login führt zum Keycloak des Standorts | wie erwartet |
+| forschung.test sieht genau die Fälle ihrer Kohorte | wie erwartet (6 von 6 Fällen) |
+| ein Fall öffnet mit seinen Slides | wie erwartet |
+| nach dem Abmelden wieder nur die Anmeldemaske | wie erwartet |
 
 **Mit der Korrektur** (`workbench-anmeldung-mit-korrektur.json`, Lauf 03.12.2026, 21:55 Uhr, Commit `a96b4b7`): 11 von 11 Prüfungen wie erwartet; der Workbench Service lief dafür mit der Korrektur aus Merge Request !18 (im Container gepatcht, danach wieder im Original).
 

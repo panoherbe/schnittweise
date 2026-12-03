@@ -1,0 +1,32 @@
+{
+ "datum": "2026-12-03T21:08:18+00:00",
+ "commit": "dd9db4ea28eec64bbae735b142f7845ddb1be46a",
+ "bezeichnung": "Anmeldung am EMPAIA-Workbench-Client 3.0 über das Keycloak des Standorts (Testinstanz, Testkonto), Workbench Service mit Integrationsmodul schnittweise_wbs:Anmeldung; Fälle synthetisch",
+ "pruefungen": [
+  {
+   "pruefung": "ohne Anmeldung nur die Anmeldemaske",
+   "wie_erwartet": true,
+   "faelle_sichtbar": 0
+  },
+  {
+   "pruefung": "Login führt zum Keycloak des Standorts",
+   "wie_erwartet": true,
+   "anmeldeseite": "http://localhost:18180/realms/knoten-a/protocol/openid-connect/auth"
+  },
+  {
+   "pruefung": "forschung.test sieht genau die Fälle ihrer Kohorte",
+   "wie_erwartet": true,
+   "faelle_sichtbar": 6,
+   "faelle_uebergabe": 6
+  },
+  {
+   "pruefung": "ein Fall öffnet mit seinen Slides",
+   "wie_erwartet": true
+  },
+  {
+   "pruefung": "nach dem Abmelden wieder nur die Anmeldemaske",
+   "wie_erwartet": true
+  }
+ ],
+ "alle_wie_erwartet": true
+}
