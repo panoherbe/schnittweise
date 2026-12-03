@@ -44,7 +44,9 @@
       "attributes": {"pkce.code.challenge.method": "S256", "post.logout.redirect.uris": "${OBERFLAECHE_URL}/*"},
       "protocolMappers": [
         {"name": "zielgruppe-kohortendienst", "protocol": "openid-connect", "protocolMapper": "oidc-audience-mapper",
-         "config": {"included.client.audience": "kohortendienst", "access.token.claim": "true", "id.token.claim": "false"}}
+         "config": {"included.client.audience": "kohortendienst", "access.token.claim": "true", "id.token.claim": "false"}},
+        {"name": "zielgruppe-workbench-service", "protocol": "openid-connect", "protocolMapper": "oidc-audience-mapper",
+         "config": {"included.custom.audience": "workbench-service", "access.token.claim": "true", "id.token.claim": "false"}}
       ]
     }
   ],

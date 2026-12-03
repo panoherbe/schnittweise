@@ -1,0 +1,27 @@
+# Zusatz für die EMPAIA-Plattform (ihr docker compose, Projekt „empaia“): Der Workbench Service nimmt nur Tokens des
+# Keycloak von schnittweise an und zeigt jeder Person die Fälle ihrer Kohorten (betrieb/empaia/schnittweise_wbs.py).
+# Nur Konfiguration und ein Integrationsmodul nach der Schnittstelle der Plattform; an EMPAIA selbst ändert sich nichts.
+#   cd <empaia-platform> && SCHNITTWEISE=<schnittweise> docker compose -f compose.yaml \
+#       -f <schnittweise>/betrieb/empaia/compose.anmeldung.yaml up -d workbench-service
+# Zurück zur lokalen Bereitstellung ohne Anmeldung (so läuft der Workbench-Client im Rundgang):
+#   docker compose up -d workbench-service
+# Das Keycloak braucht dafür die Zielgruppe „workbench-service“ in den Tokens des Clients „workbench“ (Realm-Vorlage).
+services:
+  workbench-service:
+    environment:
+      WBS_API_V3_INTEGRATION: schnittweise_wbs:Anmeldung
+      WBS_IDP_URL: http://keycloak:8080/realms/knoten-a
+      WBS_AUDIENCE: workbench-service
+      # Keycloak nennt sich nach außen localhost:18180; Schlüssel holt der Dienst über das interne Netz
+      WBS_REWRITE_URL_IN_WELLKNOWN: http://localhost:${KC_PORT:-18180}/realms/knoten-a
+      PYTHONPATH: /opt/schnittweise
+      SCHNITTWEISE_UEBERGABEN: /uebergaben
+    volumes:
+      - ${SCHNITTWEISE:?}/betrieb/empaia/schnittweise_wbs.py:/opt/schnittweise/schnittweise_wbs.py:ro
+      - ${SCHNITTWEISE:?}/arbeit/standort-a/zustand:/uebergaben:ro
+    networks: [default, schnittweise]
+
+networks:
+  schnittweise:
+    external: true
+    name: schnittweise_default
