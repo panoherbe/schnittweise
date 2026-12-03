@@ -15,7 +15,7 @@
 </tr>
 </table>
 
-<p align="center"><a href="https://www.panoherbe.com/projekte/schnittweise#rundgang"><b>▶ Rundgang ansehen (2 Minuten)</b></a> · <a href="#in-zwei-minuten-selbst-prüfen">Selbst prüfen</a></p>
+<p align="center"><a href="https://www.panoherbe.com/projekte/schnittweise#video"><b>▶ Rundgang ansehen (2 Minuten)</b></a> · <a href="#in-zwei-minuten-selbst-prüfen">Selbst prüfen</a></p>
 
 ![Rundgang in sechs Szenen: Anmelden über Keycloak, eine Kohorte über 10.000 synthetische Patientinnen und Patienten und dann die sechs Fälle mit offenen Testbildern, einfrieren, die Fälle mit Label, dieselben Fälle in der EMPAIA-Workbench mit Viewer und dem Ergebnis einer KI-App, Freigabe nur mit der Rolle dafür, Pseudonymisieren und Senden in Teilen über zwei DSF-Server, Gegenprobe am Ziel, vorher und nachher](medien/rundgang.gif)
 
