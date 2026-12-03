@@ -19,12 +19,12 @@ struct wsi_data *get_wsi_data(const char *filename) {
             }
         }
         // unknown format
-        struct wsi_data *wsi_data = malloc(sizeof(*wsi_data));
+        struct wsi_data *wsi_data = calloc(1, sizeof(*wsi_data));
         wsi_data->format = UNKNOWN;
         return wsi_data;
     } else {
         // invalid format
-        struct wsi_data *wsi_data = malloc(sizeof(*wsi_data));
+        struct wsi_data *wsi_data = calloc(1, sizeof(*wsi_data));
         wsi_data->format = INVALID;
         return wsi_data;
     }

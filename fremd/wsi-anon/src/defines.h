@@ -50,6 +50,9 @@
 #define APERIO_BARCODE_TAG "Barcode = "
 #define APERIO_RACK_TAG "Rack = "
 #define APERIO_SCANSCOPEID_TAG "ScanScope ID = "
+#define APERIO_IMAGEID_TAG "ImageID = "
+#define APERIO_TITLE_TAG "Title = "
+#define APERIO_DSRID_TAG "DSR ID = "
 #define APERIO_MIN_DATE "01/01/00"
 
 // ventana
@@ -199,8 +202,8 @@ struct tiff_entry {
 struct tiff_directory {
     struct tiff_entry *entries;
     uint32_t count;
+    // position of the next-directory pointer that points to this directory (header or predecessor)
     uint64_t in_pointer_offset;
-    uint64_t out_pointer_offset;
     uint64_t number;
     uint32_t ndpi_high_bits;
 };
@@ -209,6 +212,8 @@ struct tiff_file {
     uint32_t used;
     uint32_t size;
     struct tiff_directory *directories;
+    // width of the next-directory pointers in bytes: 4 classic TIFF, 8 BigTIFF and NDPI
+    uint8_t pointer_size;
 };
 
 struct metadata_attribute {

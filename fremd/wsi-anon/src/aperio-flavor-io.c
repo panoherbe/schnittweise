@@ -1,12 +1,52 @@
 #include "aperio-flavor-io.h"
 
+// returns a copy of the value of the key tag (e.g. "Title = ") in an image description, or NULL if the key is
+// missing; keys are separated by '|' (a tag inside another key, e.g. "|SubTitle = ", does not count) and the last
+// key has no closing '|'
+static char *get_value_aperio(const char *description, const char *tag) {
+    const char *prefixed_tag = concat_str("|", tag);
+    const char *start = strstr(description, prefixed_tag);
+    char *value = NULL;
+    if (start != NULL) {
+        start += strlen(prefixed_tag);
+        size_t length = strcspn(start, "|");
+        value = malloc(length + 1);
+        memcpy(value, start, length);
+        value[length] = '\0';
+    }
+    free((void *)prefixed_tag);
+    return value;
+}
+
+// overwrites every value of the key tag in place (same matching as get_value_aperio): with replacement if it has the
+// value's length, else with one fill character per character (the description is written back with its original
+// byte count, so no length may change); returns whether a non-empty value was overwritten
+static bool overwrite_value_aperio(char *description, const char *tag, const char *replacement, char fill) {
+    const char *prefixed_tag = concat_str("|", tag);
+    bool overwritten = false;
+    char *start = strstr(description, prefixed_tag);
+    while (start != NULL) {
+        start += strlen(prefixed_tag);
+        size_t length = strcspn(start, "|");
+        if (replacement != NULL && strlen(replacement) == length) {
+            memcpy(start, replacement, length);
+        } else {
+            memset(start, fill, length);
+        }
+        if (length > 0) {
+            overwritten = true;
+        }
+        start = strstr(start + length, prefixed_tag);
+    }
+    free((void *)prefixed_tag);
+    return overwritten;
+}
+
 struct metadata_attribute *get_attribute_aperio(char *buffer, const char *attribute_name) {
-    const char *prefixed_delimiter = concat_str("|", attribute_name);
-    char *value = get_string_between_delimiters(buffer, prefixed_delimiter, "|");
-    free((void *)prefixed_delimiter);
+    char *value = get_value_aperio(buffer, attribute_name);
 
     // check if tag is not an empty string
-    if (value[0] != '\0') {
+    if (value != NULL && value[0] != '\0') {
         // removes '=' from key and saves it with value in struct
         struct metadata_attribute *single_attribute = malloc(sizeof(*single_attribute));
         single_attribute->key = strdup(attribute_name);
@@ -20,14 +60,14 @@ struct metadata_attribute *get_attribute_aperio(char *buffer, const char *attrib
 
 struct metadata *get_metadata_aperio(file_handle *fp, struct tiff_file *file) {
     // all metadata
-    static const char *METADATA_ATTRIBUTES[] = {APERIO_FILENAME_TAG, APERIO_USER_TAG,       APERIO_TIME_TAG,
-                                                APERIO_DATE_TAG,     APERIO_SLIDE_TAG,      APERIO_BARCODE_TAG,
-                                                APERIO_RACK_TAG,     APERIO_SCANSCOPEID_TAG};
+    static const char *METADATA_ATTRIBUTES[] = {APERIO_FILENAME_TAG, APERIO_USER_TAG,        APERIO_TIME_TAG,
+                                                APERIO_DATE_TAG,     APERIO_SLIDE_TAG,       APERIO_BARCODE_TAG,
+                                                APERIO_RACK_TAG,     APERIO_SCANSCOPEID_TAG, APERIO_IMAGEID_TAG,
+                                                APERIO_TITLE_TAG,    APERIO_DSRID_TAG};
 
-    // initialize metadata_attribute struct
-    struct metadata_attribute **attributes =
-        malloc(sizeof(**attributes) * sizeof(METADATA_ATTRIBUTES) / sizeof(METADATA_ATTRIBUTES[0]));
-    int8_t metadata_id = 0;
+    // found attributes of all descriptions, grown per match (every directory may have a description with every key)
+    struct metadata_attribute **attributes = NULL;
+    size_t metadata_id = 0;
 
     // iterate over directories in tiff file
     for (uint32_t i = 0; i < file->used; i++) {
@@ -49,12 +89,10 @@ struct metadata *get_metadata_aperio(file_handle *fp, struct tiff_file *file) {
 
                 // checks for all metadata
                 for (size_t i = 0; i < sizeof(METADATA_ATTRIBUTES) / sizeof(METADATA_ATTRIBUTES[0]); i++) {
-                    if (contains(buffer, METADATA_ATTRIBUTES[i])) {
-                        struct metadata_attribute *single_attribute =
-                            get_attribute_aperio(buffer, METADATA_ATTRIBUTES[i]);
-                        if (single_attribute != NULL) {
-                            attributes[metadata_id++] = single_attribute;
-                        }
+                    struct metadata_attribute *single_attribute = get_attribute_aperio(buffer, METADATA_ATTRIBUTES[i]);
+                    if (single_attribute != NULL) {
+                        attributes = realloc(attributes, sizeof(*attributes) * (metadata_id + 1));
+                        attributes[metadata_id++] = single_attribute;
                     }
                 }
             }
@@ -121,36 +159,15 @@ struct wsi_data *get_wsi_data_aperio(const char *filename) {
     struct metadata *metadata_attributes = get_metadata_aperio(fp, file);
 
     // is Aperio
-    struct wsi_data *wsi_data = malloc(sizeof(*wsi_data));
+    struct wsi_data *wsi_data = calloc(1, sizeof(*wsi_data));
     wsi_data->format = APERIO;
+    wsi_data->filename = filename;
     wsi_data->metadata_attributes = metadata_attributes;
 
     // cleanup
     free_tiff_file(file);
     file_close(fp);
     return wsi_data;
-}
-
-// searches for tags in image description data and replaces its values with equal amount of X's
-char *override_image_description(char *result, char *delimiter) {
-    const char *prefixed_delimiter = concat_str("|", delimiter);
-    const char *value = get_string_between_delimiters(result, prefixed_delimiter, "|");
-    // check if value is not an empty string
-    if (value[0] != '\0') {
-        char *replacement = create_replacement_string('X', strlen(value));
-        const char *to_be_replaced = concat_str(prefixed_delimiter, value);
-        const char *full_replacement = concat_str(prefixed_delimiter, replacement);
-        result = replace_str(result, to_be_replaced, full_replacement);
-        free((void *)(to_be_replaced));
-        free((void *)(full_replacement));
-        free(replacement);
-        free((void *)(value));
-        free((void *)(prefixed_delimiter));
-        return result;
-    }
-    free((void *)(value));
-    free((void *)(prefixed_delimiter));
-    return NULL;
 }
 
 // TODO: make use of get_metadata_aperio function
@@ -172,7 +189,6 @@ int32_t remove_metadata_in_aperio(file_handle *fp, struct tiff_file *file) {
                 }
 
                 bool rewrite = false;
-                char *result = buffer;
 
                 // all metadata that is replaced with default values
                 static char *METADATA_ATTRIBUTE_KEYS[] = {APERIO_DATE_TAG, APERIO_TIME_TAG, APERIO_SLIDE_TAG};
@@ -181,39 +197,26 @@ int32_t remove_metadata_in_aperio(file_handle *fp, struct tiff_file *file) {
                 static char *METADATA_REPLACEMENT_VALUES[] = {APERIO_MIN_DATE, MIN_TIME, MIN_POS};
 
                 for (size_t i = 0; i < sizeof(METADATA_ATTRIBUTE_KEYS) / sizeof(METADATA_ATTRIBUTE_KEYS[0]); i++) {
-                    if (contains(result, METADATA_ATTRIBUTE_KEYS[i])) {
-                        const char *prefixed_delimiter = concat_str("|", METADATA_ATTRIBUTE_KEYS[i]);
-                        const char *value = get_string_between_delimiters(result, prefixed_delimiter, "|");
-                        if (value[0] != '\0') {
-                            char *new_result = replace_str(result, value, METADATA_REPLACEMENT_VALUES[i]);
-                            strcpy(result, new_result);
-                            free(new_result);
-                            rewrite = true;
-                        }
-                        free((void *)(value));
-                        free((void *)(prefixed_delimiter));
+                    if (overwrite_value_aperio(buffer, METADATA_ATTRIBUTE_KEYS[i], METADATA_REPLACEMENT_VALUES[i],
+                                               '0')) {
+                        rewrite = true;
                     }
                 }
 
                 // all metadata that can be replaced with X's
-                static char *METADATA_ATTRIBUTES[] = {APERIO_FILENAME_TAG, APERIO_USER_TAG, APERIO_BARCODE_TAG,
-                                                      APERIO_SCANSCOPEID_TAG, APERIO_RACK_TAG};
+                static char *METADATA_ATTRIBUTES[] = {APERIO_FILENAME_TAG,    APERIO_USER_TAG, APERIO_BARCODE_TAG,
+                                                      APERIO_SCANSCOPEID_TAG, APERIO_RACK_TAG, APERIO_IMAGEID_TAG,
+                                                      APERIO_TITLE_TAG,       APERIO_DSRID_TAG};
 
                 for (size_t i = 0; i < sizeof(METADATA_ATTRIBUTES) / sizeof(METADATA_ATTRIBUTES[0]); i++) {
-                    if (contains(result, METADATA_ATTRIBUTES[i])) {
-                        char *new_result = override_image_description(result, METADATA_ATTRIBUTES[i]);
-                        // in case the metadata exists but no value was found
-                        if (new_result != NULL) {
-                            strcpy(result, new_result);
-                            free(new_result);
-                            rewrite = true;
-                        }
+                    if (overwrite_value_aperio(buffer, METADATA_ATTRIBUTES[i], NULL, 'X')) {
+                        rewrite = true;
                     }
                 }
 
                 if (rewrite == true) {
                     file_seek(fp, entry.offset, SEEK_SET);
-                    if (file_write(result, entry.count, entry_size, fp) != 1) {
+                    if (file_write(buffer, entry.count, entry_size, fp) != 1) {
                         fprintf(stderr, "Error: Could not overwrite image description.\n");
                         return -1;
                     }
@@ -361,8 +364,10 @@ int32_t handle_aperio(const char **filename, const char *new_label_name, bool ke
 
     // unlink directories
     if (!disable_unlinking) {
-        unlink_directory(fp, file, label_dir, false);
-        unlink_directory(fp, file, macro_dir, false);
+        // unlink the later directory first: each step must see the current chain (in_pointer_offset is
+        // taken when the file is read; after unlinking the label, the macro has a new predecessor)
+        unlink_directory(fp, file, label_dir > macro_dir ? label_dir : macro_dir);
+        unlink_directory(fp, file, label_dir > macro_dir ? macro_dir : label_dir);
     }
 
     // clean up

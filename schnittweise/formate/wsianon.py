@@ -5,7 +5,7 @@ WSI-Anon kennt Aperio SVS, Hamamatsu NDPI, MIRAX, Ventana BIF und Philips TIFF/i
 Server ersetzt `wsianon_plan/plan-file.c` sie auf dieselbe Weise: WSI-Anon läuft „an Ort und Stelle“, schreibt aber
 nichts, sondern hinterlässt je Datei eine Liste (Stelle, Bytes). Daraus entsteht hier der Änderungsplan.
 
-Die Bibliothek `libwsianon-plan.so` baut das Dockerfile aus den Quellen von WSI-Anon (Stand EMPAIA 3.9.0, MIT) und
+Die Bibliothek `libwsianon-plan.so` baut das Dockerfile aus den Quellen von WSI-Anon (Stand EMPAIA 3.10.0, MIT) und
 `plan-file.c`; ihr Pfad steht in `SCHNITTWEISE_WSIANON`.
 """
 
@@ -102,7 +102,7 @@ class WsiAnonPlaner:
             ersetzungen = _ersetzungen(quelle, info) if info else []
             gelesen_wsianon = info["gelesen"] if info else 0
             gelesen_ergaenzung = [0]
-            hinweise = ["Plan aus WSI-Anon (EMPAIA 3.9.0) über aufzeichnende Dateischicht"] if ersetzungen else []
+            hinweise = ["Plan aus WSI-Anon (EMPAIA 3.10.0) über aufzeichnende Dateischicht"] if ersetzungen else []
             if quelle.suffix.lower() in (".svs", ".ndpi", ".tif", ".tiff", ".bif"):
                 ergaenzt = _tiff_ergaenzen(quelle, ersetzungen, gelesen_ergaenzung)
                 if ergaenzt:
@@ -141,7 +141,7 @@ def _tiff_ergaenzen(quelle: Path, vorhanden: list[Ersetzung], gelesen: list[int]
     """Katalog-Ergänzung nach WSI-Anon für TIFF-basierte Formate (gleiche Länge, nichts doppelt).
 
     - TIFF-Standardfelder: DateTime wird zum Platzhalter 1900:01:01 00:00:00 (wie WSI-Anon bei NDPI), DocumentName,
-      PageName, Artist, HostComputer, ImageUniqueID durch X. WSI-Anon (Stand 3.9.0) lässt sie bei Aperio stehen.
+      PageName, Artist, HostComputer, ImageUniqueID durch X. WSI-Anon (bis 3.9.0) ließ sie bei Aperio stehen; die Ergänzung bleibt als zweite Sicherung.
     - NDPI: die Eigenschaftsliste (Tag 65449: Erstell- und Änderungsdatum, Seriennummern von Scanner und
       Übersichtskamera) und die Felder 65427/65442, die WSI-Anon unberührt lässt.
     """

@@ -282,7 +282,7 @@ int32_t handle_hamamatsu(const char **filename, const char *new_label_name, bool
 
     // unlink the empty macro directory from file structure
     if (!disable_unlinking) {
-        result = unlink_directory(fp, file, dir_count, true);
+        result = unlink_directory(fp, file, dir_count);
     }
 
     // clean up

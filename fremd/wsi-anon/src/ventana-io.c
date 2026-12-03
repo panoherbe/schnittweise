@@ -263,7 +263,7 @@ int32_t wipe_and_unlink_ventana_directory(file_handle *fp, struct tiff_file *fil
     // ToDo: check if unlinking for overview image (IFD 0) for .bif files is possible
     /*
     if (result != -1 && !disable_unlinking) {
-        result = unlink_directory(fp, file, directory, false);
+        result = unlink_directory(fp, file, directory);
     }
     */
 

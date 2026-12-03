@@ -133,12 +133,9 @@ void free_tiff_dir_and_entries(struct tiff_directory *tiff_dir, struct tiff_entr
     free(entry);
 }
 
-// read a tiff directory at a certain offset
-struct tiff_directory *read_tiff_directory(file_handle *fp, uint64_t *dir_offset, uint64_t *in_pointer_offset,
-                                           bool big_tiff, bool ndpi, bool big_endian) {
-    uint64_t offset = *dir_offset;
-    *dir_offset = 0;
-
+// read a tiff directory at a certain offset; leaves the file stream at the pointer to the next directory
+struct tiff_directory *read_tiff_directory(file_handle *fp, uint64_t offset, uint64_t in_pointer_offset, bool big_tiff,
+                                           bool ndpi, bool big_endian) {
     // seek to directory offset
     if (file_seek(fp, offset, SEEK_SET) != 0) {
         fprintf(stderr, "Error: Seeking to offset failed.\n");
@@ -150,7 +147,7 @@ struct tiff_directory *read_tiff_directory(file_handle *fp, uint64_t *dir_offset
 
     struct tiff_directory *tiff_dir = (struct tiff_directory *)malloc(sizeof(struct tiff_directory));
     tiff_dir->count = entry_count;
-    tiff_dir->in_pointer_offset = *in_pointer_offset;
+    tiff_dir->in_pointer_offset = in_pointer_offset;
 
     struct tiff_entry *entries = (struct tiff_entry *)malloc(entry_count * sizeof(struct tiff_entry));
 
@@ -233,12 +230,7 @@ struct tiff_directory *read_tiff_directory(file_handle *fp, uint64_t *dir_offset
         free(entry);
     }
 
-    // get the directory offset of the successor
-    uint64_t next_dir_offset = file_tell(fp) + (big_tiff ? 8 : 2);
-
     tiff_dir->entries = entries;
-    tiff_dir->out_pointer_offset = next_dir_offset;
-    *dir_offset = read_uint(fp, (big_tiff || ndpi) ? 8 : 4, big_endian);
 
     return tiff_dir;
 }
@@ -277,36 +269,26 @@ int32_t check_file_header(file_handle *fp, bool *big_endian, bool *big_tiff) {
 
 // read the tiff file structure with offsets from the file stream
 struct tiff_file *read_tiff_file(file_handle *fp, bool big_tiff, bool ndpi, bool big_endian) {
-    // get directory offset; file stream pointer must be located just
-    // before the directory offset
-    uint64_t in_pointer_offset = file_tell(fp);
-    uint64_t diroff = read_uint(fp, (big_tiff || ndpi) ? 8 : 4, big_endian);
-    // reading the initial directory
-    struct tiff_directory *dir = read_tiff_directory(fp, &diroff, &in_pointer_offset, big_tiff, ndpi, big_endian);
-
-    if (dir == NULL) {
-        fprintf(stderr, "Error: Failed reading directory.\n");
-        return NULL;
-    }
-
+    uint8_t pointer_size = (big_tiff || ndpi) ? 8 : 4;
     struct tiff_file *file = (struct tiff_file *)malloc(sizeof(struct tiff_file));
-    // initialize tiff file and add first directory
     init_tiff_file(file, 1);
-    insert_dir_into_tiff_file(file, dir);
+    file->pointer_size = pointer_size;
 
-    // when the directory offset is 0 we reached the end of the tiff file
-    while (diroff != 0) {
-        uint64_t current_in_pointer_offset = file_tell(fp) - 8;
-        struct tiff_directory *current_dir =
-            read_tiff_directory(fp, &diroff, &current_in_pointer_offset, big_tiff, ndpi, big_endian);
-
-        if (current_dir == NULL) {
+    // the file stream must be located at the pointer to the first directory; every directory is
+    // followed by the pointer to the next one, 0 ends the chain
+    uint64_t in_pointer_offset = file_tell(fp);
+    uint64_t diroff = read_uint(fp, pointer_size, big_endian);
+    do {
+        struct tiff_directory *dir = read_tiff_directory(fp, diroff, in_pointer_offset, big_tiff, ndpi, big_endian);
+        if (dir == NULL) {
             fprintf(stderr, "Error: Failed reading directory.\n");
-            free(current_dir);
+            free_tiff_file(file);
             return NULL;
         }
-        insert_dir_into_tiff_file(file, current_dir);
-    }
+        insert_dir_into_tiff_file(file, dir);
+        in_pointer_offset = file_tell(fp);
+        diroff = read_uint(fp, pointer_size, big_endian);
+    } while (diroff != 0);
 
     return file;
 }
@@ -559,50 +541,26 @@ uint64_t *read_pointer64_by_tag(file_handle *fp, struct tiff_directory *dir, int
     return NULL;
 }
 
-int32_t unlink_directory(file_handle *fp, struct tiff_file *file, int32_t current_dir, bool is_ndpi) {
-
-    if (current_dir == -1) {
+// unlink a directory from the chain: the pointer that points to it gets the value of the pointer that points to its
+// successor (copied byte for byte), or 0 if it is the last directory
+int32_t unlink_directory(file_handle *fp, struct tiff_file *file, int32_t current_dir) {
+    if (current_dir < 0 || (uint32_t)current_dir >= file->used) {
         return -1;
     }
 
-    struct tiff_directory dir = file->directories[current_dir];
-    struct tiff_directory successor = file->directories[current_dir + 1];
-
-    if (!is_ndpi && successor.count == 0 && successor.in_pointer_offset == 0) {
-        // current directory is the last in file
-        // search to out pointer of current dir
-        if (file_seek(fp, dir.out_pointer_offset, SEEK_SET)) {
-            fprintf(stderr, "Error: Failed to seek to offset.\n");
+    uint8_t pointer[8] = {0};
+    size_t size = file->pointer_size;
+    if ((uint32_t)(current_dir + 1) < file->used) {
+        if (file_seek(fp, file->directories[current_dir + 1].in_pointer_offset, SEEK_SET) ||
+            file_read(pointer, size, 1, fp) != 1) {
+            fprintf(stderr, "Error: Failed to read pointer to successor directory.\n");
             return -1;
         }
-        // overwrite out pointer with 0 to end file
-        uint64_t new_pointer_address[1];
-        new_pointer_address[0] = 0x0;
-        if (file_write(new_pointer_address, sizeof(uint64_t), 1, fp) != 1) {
-            fprintf(stderr, "Error: Failed to write directory out pointer \
-                        to null at pointer position.\n");
-            return -1;
-        }
-        return 0;
     }
 
-    // current directory has a successor
-    if (file_seek(fp, successor.in_pointer_offset, SEEK_SET)) {
-        fprintf(stderr, "Error: Failed to seek to offset.\n");
-        return -1;
-    }
-    uint64_t new_pointer_address[1];
-    if (file_read(&new_pointer_address, sizeof(uint64_t), 1, fp) != 1) {
-        fprintf(stderr, "Error: Failed to read pointer.\n");
-        return -1;
-    }
-    if (file_seek(fp, dir.in_pointer_offset, SEEK_SET)) {
-        fprintf(stderr, "Error: Failed to seek to offset.\n");
-        return -1;
-    }
-    if (file_write(new_pointer_address, sizeof(uint64_t), 1, fp) != 1) {
-        fprintf(stderr, "Error: Failed to write directory in pointer \
-                    to predecessor at pointer position.\n");
+    if (file_seek(fp, file->directories[current_dir].in_pointer_offset, SEEK_SET) ||
+        file_write(pointer, size, 1, fp) != 1) {
+        fprintf(stderr, "Error: Failed to write pointer to directory.\n");
         return -1;
     }
 

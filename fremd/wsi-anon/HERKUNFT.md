@@ -1,13 +1,15 @@
-# WSI-Anon (fremder Code, unverändert)
+# WSI-Anon (fremder Code, unverändert aus EMPAIA 3.10.0)
 
-- Quelle: https://gitlab.com/empaia/platform, Ordner `wsi-anon/src`, Stand EMPAIA-Plattform 3.9.0
-  (Commit `227c55393da3c117eaa0fe6fbc2e34d21045f519`, 12.11.2026).
+- Quelle: https://gitlab.com/empaia/platform, Ordner `wsi-anon/src`, **seit 04.12.2026 Stand EMPAIA-Plattform 3.10.0**
+  (Merge-Commit `0459e713f9e83bbf4174dfd065f045ac85b7a395`, Tag v3.10.0, 03.12.2026), mit den fünf Korrekturen unten,
+  die das EMPAIA-Team übernommen hat. Bis zum 03.12.2026 (Messstände 19.11. und 03.12.) war es 3.9.0
+  (Commit `227c55393da3c117eaa0fe6fbc2e34d21045f519`, 12.11.2026) mit den Korrekturen als Patches.
 - Lizenz: MIT (`LICENSE` in diesem Ordner, aus dem Wurzelverzeichnis des EMPAIA-Repos).
 - Unverändert übernommen. schnittweise baut daraus `libwsianon-plan.so`: alle Quellen außer `native-file.c`,
   `js-file.c`, `console-app.c` und `wsi-anonymizer-wasm.c`, dazu `../../wsianon_plan/plan-file.c` als Dateischicht,
   die Änderungen aufzeichnet statt sie zu schreiben.
 
-## Korrekturen beim Bau (Quellen bleiben unverändert)
+## Korrekturen (bis 03.12.2026 beim Bau angewandt, seit 3.10.0 im Ursprung)
 
 | Nr | Datei | Was | Gefunden |
 |---|---|---|---|
@@ -24,7 +26,8 @@ geändert hat): TIFF-Standardfelder `DateTime` (→ `1900:01:01 00:00:00`), `Doc
 `HostComputer`, `ImageUniqueID` (→ X), die WSI-Anon bei Aperio stehen lässt; bei NDPI die Eigenschaftsliste (Tag
 65449: Erstell- und Änderungsdatum, Seriennummern) und die Felder 65427/65442.
 
-`wsianon_plan/bauen.sh` wendet die Korrekturen an (`korrekturen/anwenden.py`) und bricht ab, wenn eine nicht greift.
+Bis 03.12.2026 wandte `wsianon_plan/bauen.sh` die Korrekturen an (`korrekturen/anwenden.py`, Patches in
+`korrekturen/`); seit 04.12.2026 baut es WSI-Anon 3.10.0 unverändert, die Patches bleiben hier als Herkunftsnachweis.
 
 ## Zurück an den Ursprung
 
@@ -39,5 +42,5 @@ letzte ist (Dateien mit einem einzigen Verzeichnis), nullte sie die falschen 4 B
 oben beschriebene 8-Byte-Kopie bei klassischem TIFF und einen NDPI-Fall (Übersicht als letztes Verzeichnis, öffentliche
 Datei CMU-1.ndpi). In den Messläufen hier entfernte WSI-Anon nur Label und Übersicht, nie das erste Verzeichnis einer
 Datei; die NDPI-Dateien der Messläufe öffnete OpenSlide am Ziel ohne Fehler (Gegenprobe 2 bestanden). Die im Merge Request beschriebene Prüfung: `make tests` ohne Warnung, 32 von 32 Unit-Tests von WSI-Anon
-bestanden, wie ohne die Korrekturen. Der Messstand dieses Repositorys baut weiter auf WSI-Anon 3.9.0 mit den Patches
-auf; mit dem nächsten Messlauf übernimmt schnittweise WSI-Anon aus 3.10.0, dann entfallen die Patches hier.
+bestanden, wie ohne die Korrekturen. Seit 04.12.2026 baut schnittweise WSI-Anon aus 3.10.0 ohne eigene Patches; der
+Messlauf `nachweis/2026-12-04/` prüft damit alle offenen Testbilder erneut (Gegenprobe 1 und 2, Bildbereiche).

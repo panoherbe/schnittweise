@@ -377,8 +377,8 @@ int32_t handle_philips_tiff(const char **filename, const char *new_label_name, b
     if (!disable_unlinking) {
         fprintf(stderr, "Error: Unlinking in Philips TIFF file currently not supported.\n");
         // ToDo: find out why unlinking of macro directory does not properly work
-        // unlink_directory(fp, file, macro_dir, false);
-        // unlink_directory(fp, file, label_dir, false);
+        // unlink_directory(fp, file, macro_dir);
+        // unlink_directory(fp, file, label_dir);
     }
 
     // remove metadata

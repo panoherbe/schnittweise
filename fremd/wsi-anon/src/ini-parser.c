@@ -49,7 +49,8 @@ struct ini_file *read_slidedat_ini_file(const char *path, const char *ini_filena
     char *buffer = (char *)malloc(MAX_CHAR_IN_LINE);
 
     // initialize ini groups
-    struct ini_group *groups = (struct ini_group *)malloc(count_groups * sizeof(struct ini_group));
+    // one extra element for the end marker groups[count_groups] (written below, read as groups[i + 1])
+    struct ini_group *groups = (struct ini_group *)malloc((count_groups + 1) * sizeof(struct ini_group));
     int32_t line = 0, group_count = 0;
 
     while (file_gets(buffer, MAX_CHAR_IN_LINE, fp) != NULL) {

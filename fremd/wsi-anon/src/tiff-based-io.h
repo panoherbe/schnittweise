@@ -31,8 +31,8 @@ uint64_t fix_ndpi_offset(uint64_t directory_offset, uint64_t offset);
 
 void free_tiff_dir_and_entries(struct tiff_directory *tiff_dir, struct tiff_entry *entries, struct tiff_entry *entry);
 
-struct tiff_directory *read_tiff_directory(file_handle *fp, uint64_t *dir_offset, uint64_t *in_pointer_offset,
-                                           bool big_tiff, bool ndpi, bool big_endian);
+struct tiff_directory *read_tiff_directory(file_handle *fp, uint64_t offset, uint64_t in_pointer_offset, bool big_tiff,
+                                           bool ndpi, bool big_endian);
 
 int32_t check_file_header(file_handle *fp, bool *big_endian, bool *big_tiff);
 
@@ -49,7 +49,7 @@ uint32_t *read_pointer32_by_tag(file_handle *fp, struct tiff_directory *dir, int
 uint64_t *read_pointer64_by_tag(file_handle *fp, struct tiff_directory *dir, int32_t tag, bool ndpi, bool big_endian,
                                 int32_t *length);
 
-int32_t unlink_directory(file_handle *fp, struct tiff_file *file, int32_t current_dir, bool is_ndpi);
+int32_t unlink_directory(file_handle *fp, struct tiff_file *file, int32_t current_dir);
 
 int32_t get_aperio_gt450_dir_by_name(struct tiff_file *file, const char *dir_name);
 
