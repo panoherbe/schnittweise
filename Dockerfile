@@ -19,5 +19,6 @@ RUN if [ -f wsianon_plan/libwsianon-plan.so ]; then cp wsianon_plan/libwsianon-p
     && apt-get purge -y gcc libc6-dev && apt-get autoremove -y && rm -rf /var/lib/apt/lists/*; fi
 COPY pyproject.toml README.md ./
 COPY schnittweise ./schnittweise
+COPY betrieb ./betrieb
 COPY tests ./tests
 COPY werkzeuge ./werkzeuge
