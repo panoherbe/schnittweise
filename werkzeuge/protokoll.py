@@ -115,7 +115,7 @@ def transfer_abschnitt(name: str, e: dict) -> list[str]:
     status = [v["status"] for v in e["ziel"]["praeparate"].values()]
     zs = t["zaehler_sender"]
     arten = {"sender": "Sender hart beendet", "empfaenger": "Empfängerin hart beendet",
-             "server_a": "DSF-Server des Senders neu gestartet" if echt else "Server des Senders gestoppt",
+             "server_a": "FHIR-App des DSF-Servers des Senders neu gestartet" if echt else "Server des Senders gestoppt",
              "netz_a": "Netzstrecke 15 s unterbrochen"}
     abbr = ", ".join(f"{arten.get(a['art'], a['art'])} nach {a['bei_quittiert']} quittierten Teilen"
                      for a in t["abbrueche_simuliert"]) or "keine"
@@ -209,7 +209,7 @@ def kohorten_abschnitt(laeufe: list[tuple[str, dict]], einrichten: dict[int, tup
     z.append("| Bild | Zugriff | Breite Ebene 0 (Pixel) | Öffnen (s) | erste Kachel (s) |")
     z.append("|---|---|---:|---:|---:|")
     for b in e["bild"]:
-        z.append(f"| {b.get('pfad') or 'DICOM-Serie'} | {'Datei (OpenSlide)' if b.get('art') == 'datei' else 'DICOMweb (wsidicom)'} | "
+        z.append(f"| {b.get('pfad') or 'DICOM-Serie, Objektträger ' + str(b.get('objekttraeger'))} | {'Datei (OpenSlide)' if b.get('art') == 'datei' else 'DICOMweb (wsidicom)'} | "
                  f"{de(b.get('breite') or 0)} | {s(b.get('sekunden_oeffnen') or 0)} | {s(b.get('sekunden_erste_kachel') or 0)} |")
     st = e["ende_zu_ende"]["stand"]
     erg = (st.get("ergebnis") or {}).get("praeparate", {})
@@ -365,7 +365,9 @@ def durchgang_abschnitt(ordner: Path) -> list[str]:
              f"gleichzeitig auf dem Server; Server des Senders: {', '.join(t['dsf_server_des_senders'])} |")
     z.append(f"| Zielablage | {zl['freigegeben']} von {zl['praeparate']} Präparaten freigegeben, Gegenprobe 2 "
              f"{zl['gegenprobe2_bestanden']} von {zl['praeparate']} ohne Rest; Prüfsummenliste {zl['dateien_liste_stimmt']} "
-             f"von {zl['dateien']} Dateien |")
+             f"von {zl['dateien']} Dateien"
+             + (f"; DICOM per STOW-RS im Archiv des Ziels: {zl['dicom_instanzen_im_archiv']} Instanzen" if zl.get('dicom_instanzen_im_archiv') else "")
+             + " |")
     z.append(f"| Reihenfolge | Übergabe vor App-Lauf vor Transfer: {'ja' if e['reihenfolge'] else 'NEIN'} |")
     z.append("")
     return z
@@ -389,6 +391,13 @@ def dsf_abschnitt(ordner: Path) -> list[str]:
         z.append(f"| {p['pruefung']} | {'ja' if p['wie_erwartet'] else 'NEIN'} |")
     z.append("")
     return z
+
+
+def _merkmal(x) -> str:
+    """Gewebe oder Färbung, wie die Plattform sie liefert: Schlüssel mit Übersetzungen → deutscher Name."""
+    if isinstance(x, dict):
+        return (x.get("mappings") or {}).get("DE") or x.get("tag") or "?"
+    return str(x)
 
 
 def empaia_abschnitt(ordner: Path) -> list[str]:
@@ -418,7 +427,7 @@ def empaia_abschnitt(ordner: Path) -> list[str]:
     z.append("|---|---|---|---:|---:|")
     for f in e["faelle"]:
         b, h = f["empaia_abmessungen"]
-        z.append(f"| {f['objekttraeger']} | {f['gewebe']}, {f['faerbung']} | {de(b)} × {de(h)} | {f['empaia_ebenen']} | {s(f['kachel_s'])} |")
+        z.append(f"| {f['objekttraeger']} | {_merkmal(f['gewebe'])}, {_merkmal(f['faerbung'])} | {de(b)} × {de(h)} | {f['empaia_ebenen']} | {s(f['kachel_s'])} |")
     z.append("")
     app = ordner / "empaia-app.json"
     if app.exists():

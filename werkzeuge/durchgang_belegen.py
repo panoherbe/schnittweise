@@ -98,6 +98,7 @@ def main() -> int:
             "gegenprobe2_bestanden": sum(1 for p in praep.values() if (p.get("gegenprobe") or {}).get("bestanden")),
             "freigegeben": sum(1 for p in praep.values() if p.get("status") == "freigegeben"),
             "praeparate": len(praep),
+            "dicom_instanzen_im_archiv": sum(((p.get("ablage") or {}).get("dicomweb") or {}).get("instanzen", 0) for p in praep.values()),
         },
         "reihenfolge": t_ueb <= t_app <= (s.get("start") or 0) <= (s.get("ende") or 0),
     }
