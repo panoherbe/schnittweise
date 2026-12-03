@@ -235,6 +235,7 @@ Panagiotis Herbe · [panoherbe.com](https://www.panoherbe.com) · kontakt@panohe
 | Netzstrecke, Störungen | tc netem am WAN-Ausgang beider DSF-Proxys; Netz für einige Sekunden weg, Neustart einer FHIR-App (simuliert) | `betrieb/dsf-echt/netem/`, `betrieb/dsf-echt/stoerer.sh` |
 | Zielablage | Gegenprobe 2, DICOM per STOW-RS ins Archiv, Herstellerformate in die Objektablage | `schnittweise/lauf.py` |
 | DSF-Stellvertreter | dieselben Wege ohne Server, für Tests und Schnellprobe | `schnittweise/dienste/dsf_stellvertreter.py` |
+| Standortwerte | alles, was je Standort anders ist (Keycloak, FHIR, WSI-Ablage, DSF, Schlüssel, EMPAIA), in einer Datei; der Code bleibt gleich. Ein Test prüft, dass die Beispieldatei jede Einstellung nennt | `betrieb/standort-a.beispiel.env` |
 
 ### Starten
 
