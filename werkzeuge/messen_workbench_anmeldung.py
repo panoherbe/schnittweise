@@ -53,6 +53,7 @@ def main() -> int:
     ap = argparse.ArgumentParser()
     ap.add_argument("--uebergaben", type=Path, required=True)
     ap.add_argument("--ergebnis", type=Path, required=True)
+    ap.add_argument("--zusatz", default="", help="ergänzt die Bezeichnung, z. B. eine Korrektur im Workbench Service")
     a = ap.parse_args()
     tf = nutzer_token("forschung.test", os.environ["PASSWORT_FORSCHUNG"])
     tg = nutzer_token("freigabe.test", os.environ["PASSWORT_FREIGABE"])
@@ -104,7 +105,8 @@ def main() -> int:
         "datum": datetime.now(timezone.utc).isoformat(timespec="seconds"),
         "commit": os.environ.get("SCHNITTWEISE_COMMIT"),
         "bezeichnung": "Anmeldung an der EMPAIA-Workbench über das Keycloak des Standorts (Testinstanz, Testkonten), "
-                       "Integrationsmodul schnittweise_wbs:Anmeldung auf dem Modul der Plattform; Fälle synthetisch",
+                       "Integrationsmodul schnittweise_wbs:Anmeldung auf dem Modul der Plattform; Fälle synthetisch"
+                       + (f"; {a.zusatz}" if a.zusatz else ""),
         "token": {"aussteller": t.get("iss"), "zielgruppe": t.get("aud"), "rollen": (t.get("realm_access") or {}).get("roles")},
         "uebergabe_forschung": {"faelle": len(faelle), "slides": len(slides)},
         "pruefungen": pruefungen,
