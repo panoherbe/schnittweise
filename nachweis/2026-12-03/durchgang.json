@@ -1,5 +1,5 @@
 {
- "datum": "2026-12-03T18:58:01+00:00",
+ "datum": "2026-12-03T19:25:51+00:00",
  "commit": "8a406f33376d9e363cfd66f6a87e2214ed54c30c",
  "bezeichnung": "ein Durchgang der Vorführung (Rundgang): Kohorte, Workbench mit KI-App, Transfer über die DSF-Server, Zielablage; Fälle synthetisch, Testbilder CC0, Pseudonymdienst und zweiter Standort auf demselben Rechner simuliert",
  "kohorte": "DIR5IEEYKUZJEQFN",
@@ -48,7 +48,8 @@
   "dateien": 37,
   "gegenprobe2_bestanden": 6,
   "freigegeben": 6,
-  "praeparate": 6
+  "praeparate": 6,
+  "dicom_instanzen_im_archiv": 12
  },
  "reihenfolge": true
 }

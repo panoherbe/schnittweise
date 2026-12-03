@@ -39,7 +39,7 @@ Gegenstelle: zwei echte DSF-Server (Data Sharing Framework 2.1.3 (v2.1.3/e1bedf2
 | Teile gleichzeitig auf dem Server (höchstens; am Ende) | 2; 0 |
 | Hochgeladen, davon erneut | 299, 0 (verwaiste Teile beim Neustart gelöscht: 0) |
 | Am Ziel geladen | 62.381 MB in 299 Teilen; Meldungen für schon gesicherte Teile: 336 (nur erneut quittiert, nicht erneut geladen) |
-| Eingespielte Störungen (simuliert) | Sender hart beendet nach 49 quittierten Teilen, Empfängerin hart beendet nach 99 quittierten Teilen, Netzstrecke 15 s unterbrochen nach 149 quittierten Teilen, DSF-Server des Senders neu gestartet nach 199 quittierten Teilen, Sender hart beendet nach 249 quittierten Teilen |
+| Eingespielte Störungen (simuliert) | Sender hart beendet nach 49 quittierten Teilen, Empfängerin hart beendet nach 99 quittierten Teilen, Netzstrecke 15 s unterbrochen nach 149 quittierten Teilen, FHIR-App des DSF-Servers des Senders neu gestartet nach 199 quittierten Teilen, Sender hart beendet nach 249 quittierten Teilen |
 | Zielablage | 4 von 4 Präparaten freigegeben (Gegenprobe 2) |
 | SHA-256 empfangen = aus Original und Plan berechnet | 4 von 4 Dateien |
 | Bildbereiche bitgleich zum Original (OpenSlide, Ebene 0, je 256 × 256 Pixel) | 48 von 48 |
@@ -70,7 +70,7 @@ Gelesen heißt nicht kopiert: Der Planer liest Köpfe und Kennungsfelder, der Fi
 | Teile gleichzeitig auf dem Server (höchstens; am Ende) | 2; 0 |
 | Hochgeladen, davon erneut | 37, 0 (verwaiste Teile beim Neustart gelöscht: 0) |
 | Am Ziel geladen | 707 MB in 37 Teilen; Meldungen für schon gesicherte Teile: 1 (nur erneut quittiert, nicht erneut geladen) |
-| Eingespielte Störungen (simuliert) | Sender hart beendet nach 6 quittierten Teilen, Empfängerin hart beendet nach 12 quittierten Teilen, Netzstrecke 15 s unterbrochen nach 18 quittierten Teilen, DSF-Server des Senders neu gestartet nach 24 quittierten Teilen, Sender hart beendet nach 30 quittierten Teilen |
+| Eingespielte Störungen (simuliert) | Sender hart beendet nach 6 quittierten Teilen, Empfängerin hart beendet nach 12 quittierten Teilen, Netzstrecke 15 s unterbrochen nach 18 quittierten Teilen, FHIR-App des DSF-Servers des Senders neu gestartet nach 24 quittierten Teilen, Sender hart beendet nach 30 quittierten Teilen |
 | Zielablage | 6 von 6 Präparaten freigegeben (Gegenprobe 2) |
 | SHA-256 empfangen = aus Original und Plan berechnet | 37 von 37 Dateien |
 | Bildbereiche bitgleich zum Original (OpenSlide, Ebene 0, je 256 × 256 Pixel) | 48 von 48 |
@@ -128,10 +128,10 @@ Geladen in den FHIR-Server: 165.698 Ressourcen in 23,1 s (401 Transaktionsbünde
 |---|---|---:|---:|---:|
 | aperio/CMU-1.svs | Datei (OpenSlide) | 46.000 | 0,009 | 0,018 |
 | aperio/CMU-1-Small-Region.svs | Datei (OpenSlide) | 2.220 | 0,005 | 0,010 |
-| DICOM-Serie | DICOMweb (wsidicom) | 30.720 | 0,518 | 0,025 |
+| DICOM-Serie, Objektträger DIR5BXNNPXARDQNX | DICOMweb (wsidicom) | 30.720 | 0,518 | 0,025 |
 | hamamatsu/Hamamatsu-2.ndpi | Datei (OpenSlide) | 30.720 | 0,001 | 0,012 |
 | mirax/CMU-1-Saved-1_16.mrxs | Datei (OpenSlide) | 7.436 | 0,003 | 0,008 |
-| DICOM-Serie | DICOMweb (wsidicom) | 23.374 | 3,0 | 0,518 |
+| DICOM-Serie, Objektträger DIR5BXNNPXARDQNP | DICOMweb (wsidicom) | 23.374 | 3,0 | 0,518 |
 
 **Ende zu Ende** (Freigabe → Pseudonymisieren und Gegenprobe 1 → Transfer → Gegenprobe 2 → Zielablage): 110 s für 6 Präparate; 37 von 37 Teilen quittiert; 6 von 6 freigegeben; DICOM per STOW-RS im Zielarchiv: 12 Instanzen.
 
@@ -157,12 +157,12 @@ Lauf 03.12.2026, 19:00 Uhr · Commit `e0f3936` · Ergebnisdatei `empaia.json` ·
 
 | Slide | Gewebe, Färbung | Abmessungen | Ebenen | Kachel (s) |
 |---|---|---|---:|---:|
-| DIR5BXNNPXARDQM2 | {'tag': 'BREAST', 'mappings': {'EN': 'Breast', 'DE': 'Brust'}}, {'tag': 'H_AND_E', 'mappings': {'EN': 'H&E', 'DE': 'H&E'}} | 46.000 × 32.914 | 3 | 0,008 |
-| DIR5BXNNPXARDQMT | {'tag': 'BREAST', 'mappings': {'EN': 'Breast', 'DE': 'Brust'}}, {'tag': 'H_AND_E', 'mappings': {'EN': 'H&E', 'DE': 'H&E'}} | 2.220 × 2.967 | 1 | 0,009 |
-| DIR5BXNNPXARDQNX | {'tag': 'BREAST', 'mappings': {'EN': 'Breast', 'DE': 'Brust'}}, {'tag': 'H_AND_E', 'mappings': {'EN': 'H&E', 'DE': 'H&E'}} | 30.720 × 39.168 | 8 | 0,044 |
-| DIR5BXNNPXARDQNB | {'tag': 'BREAST', 'mappings': {'EN': 'Breast', 'DE': 'Brust'}}, {'tag': 'H_AND_E', 'mappings': {'EN': 'H&E', 'DE': 'H&E'}} | 30.720 × 39.168 | 6 | 0,035 |
-| DIR5BXNNPXARDQNI | {'tag': 'BREAST', 'mappings': {'EN': 'Breast', 'DE': 'Brust'}}, {'tag': 'H_AND_E', 'mappings': {'EN': 'H&E', 'DE': 'H&E'}} | 7.436 × 15.494 | 6 | 0,019 |
-| DIR5BXNNPXARDQNP | {'tag': 'BREAST', 'mappings': {'EN': 'Breast', 'DE': 'Brust'}}, {'tag': 'H_AND_E', 'mappings': {'EN': 'H&E', 'DE': 'H&E'}} | 23.374 × 22.079 | 3 | 0,070 |
+| DIR5BXNNPXARDQM2 | Brust, H&E | 46.000 × 32.914 | 3 | 0,008 |
+| DIR5BXNNPXARDQMT | Brust, H&E | 2.220 × 2.967 | 1 | 0,009 |
+| DIR5BXNNPXARDQNX | Brust, H&E | 30.720 × 39.168 | 8 | 0,044 |
+| DIR5BXNNPXARDQNB | Brust, H&E | 30.720 × 39.168 | 6 | 0,035 |
+| DIR5BXNNPXARDQNI | Brust, H&E | 7.436 × 15.494 | 6 | 0,019 |
+| DIR5BXNNPXARDQNP | Brust, H&E | 23.374 × 22.079 | 3 | 0,070 |
 
 **App-Lauf** (`empaia-app.json`, 03.12.2026, 19:00 Uhr): Die Beispiel-App `org.empaia.vendor_name.tutorial_app_03.v3.0` der Plattform lief unverändert auf Objektträger DIR5BXNNPXARDQM2 (46.000 × 32.914 Pixel) aus der Kohorte, gestartet über den Workbench Service wie im Workbench-Client: Status COMPLETED nach 2,1 s; Eingaben my_rectangles, my_wsi, Ausgaben my_cells; die Ausgabeprüfung der Plattform für diese App bestanden: ja.
 
@@ -175,7 +175,7 @@ Lauf 03.12.2026, 19:53 Uhr · Commit `8a406f3` · Ergebnisdatei `durchgang.json`
 | Kohorte an die Workbench | 6 Cases mit 6 Slides in 2,9 s angelegt |
 | KI-App der Plattform | `org.empaia.vendor_name.tutorial_app_03.v3.0` COMPLETED nach 1,1 s auf einem Präparat der Übergabe (ja); Ausgabeprüfung der Plattform bestanden |
 | Transfer über die DSF-Server | 6 Präparate, 37 Dateien in 37 Teilen, 89,8 s; erneut hochgeladen 0, höchstens 2 Teile gleichzeitig auf dem Server; Server des Senders: https://dsf.standort-a.test |
-| Zielablage | 6 von 6 Präparaten freigegeben, Gegenprobe 2 6 von 6 ohne Rest; Prüfsummenliste 37 von 37 Dateien |
+| Zielablage | 6 von 6 Präparaten freigegeben, Gegenprobe 2 6 von 6 ohne Rest; Prüfsummenliste 37 von 37 Dateien; DICOM per STOW-RS im Archiv des Ziels: 12 Instanzen |
 | Reihenfolge | Übergabe vor App-Lauf vor Transfer: ja |
 
 ## Umgebung
