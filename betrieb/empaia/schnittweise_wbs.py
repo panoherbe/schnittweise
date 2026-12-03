@@ -21,8 +21,9 @@ from workbench_service.api.v3.integrations.empaia import EmpaiaApiIntegration
 ORDNER = Path(os.environ.get("SCHNITTWEISE_UEBERGABEN", "/uebergaben"))
 
 
-def sichtbar(token: dict, ordner: Path = ORDNER) -> tuple[set[str], set[str]]:
-    """Cases und Slides, die die Person im Token sehen darf."""
+def sichtbar(token: dict, ordner: Path | None = None) -> tuple[set[str], set[str]]:
+    """Cases und Slides, die die Person im Token sehen darf (Ordner beim Aufruf gelesen, nicht beim Import)."""
+    ordner = ordner or ORDNER
     if "forschung" not in (token.get("realm_access") or {}).get("roles", []):
         return set(), set()
     name = token.get("preferred_username")
