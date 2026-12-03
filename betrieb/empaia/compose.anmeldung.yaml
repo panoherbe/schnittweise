@@ -1,10 +1,11 @@
 # Zusatz für die EMPAIA-Plattform (ihr docker compose, Projekt „empaia“): Der Workbench Service nimmt nur Tokens des
-# Keycloak von schnittweise an und zeigt jeder Person die Fälle ihrer Kohorten (betrieb/empaia/schnittweise_wbs.py).
+# Keycloak von schnittweise an und zeigt jeder Person die Fälle ihrer Kohorten (betrieb/empaia/schnittweise_wbs.py);
+# der Workbench-Client meldet über dasselbe Keycloak an (Client „workbench-client“ im Realm).
 # Nur Konfiguration und ein Integrationsmodul nach der Schnittstelle der Plattform; an EMPAIA selbst ändert sich nichts.
 #   cd <empaia-platform> && SCHNITTWEISE=<schnittweise> docker compose -f compose.yaml \
-#       -f <schnittweise>/betrieb/empaia/compose.anmeldung.yaml up -d workbench-service
+#       -f <schnittweise>/betrieb/empaia/compose.anmeldung.yaml up -d workbench-service frontends
 # Zurück zur lokalen Bereitstellung ohne Anmeldung (so läuft der Workbench-Client im Rundgang):
-#   docker compose up -d workbench-service
+#   docker compose up -d workbench-service frontends
 # Das Keycloak braucht dafür die Zielgruppe „workbench-service“ in den Tokens des Clients „workbench“ (Realm-Vorlage).
 services:
   workbench-service:
@@ -20,6 +21,14 @@ services:
       - ${SCHNITTWEISE:?}/betrieb/empaia/schnittweise_wbs.py:/opt/schnittweise/schnittweise_wbs.py:ro
       - ${SCHNITTWEISE:?}/arbeit/standort-a/zustand:/uebergaben:ro
     networks: [default, schnittweise]
+
+  frontends:
+    environment:
+      # Workbench-Client: Anmeldung über das Keycloak des Standorts (öffentlicher Client mit PKCE)
+      WBC_AUTHENTICATION_ON: "true"
+      WBC_IDP_URL: http://localhost:${KC_PORT:-18180}/realms/knoten-a
+      WBC_CLIENT_ID: workbench-client
+      WBC_IDP_HTTPS_NOT_REQUIRED: "true"
 
 networks:
   schnittweise:

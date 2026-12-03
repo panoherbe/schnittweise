@@ -48,14 +48,30 @@
         {"name": "zielgruppe-workbench-service", "protocol": "openid-connect", "protocolMapper": "oidc-audience-mapper",
          "config": {"included.custom.audience": "workbench-service", "access.token.claim": "true", "id.token.claim": "false"}}
       ]
+    },
+    {
+      "clientId": "workbench-client",
+      "name": "EMPAIA-Workbench-Client (Anmeldung an der Workbench)",
+      "enabled": true,
+      "publicClient": true,
+      "standardFlowEnabled": true,
+      "directAccessGrantsEnabled": false,
+      "redirectUris": ["http://localhost:27057/*"],
+      "webOrigins": ["http://localhost:27057"],
+      "fullScopeAllowed": true,
+      "attributes": {"pkce.code.challenge.method": "S256", "post.logout.redirect.uris": "http://localhost:27057/*"},
+      "protocolMappers": [
+        {"name": "zielgruppe-workbench-service", "protocol": "openid-connect", "protocolMapper": "oidc-audience-mapper",
+         "config": {"included.custom.audience": "workbench-service", "access.token.claim": "true", "id.token.claim": "false"}}
+      ]
     }
   ],
   "users": [
     {"username": "forschung.test", "enabled": true, "firstName": "Forschung", "lastName": "Test",
-     "email": "forschung@beispiel.invalid", "emailVerified": true, "realmRoles": ["forschung"],
+     "email": "forschung@beispiel.invalid", "emailVerified": true, "realmRoles": ["forschung", "offline_access"],
      "credentials": [{"type": "password", "value": "${PASSWORT_FORSCHUNG}", "temporary": false}]},
     {"username": "freigabe.test", "enabled": true, "firstName": "Freigabe", "lastName": "Test",
-     "email": "freigabe@beispiel.invalid", "emailVerified": true, "realmRoles": ["forschung", "transfer-freigabe"],
+     "email": "freigabe@beispiel.invalid", "emailVerified": true, "realmRoles": ["forschung", "transfer-freigabe", "offline_access"],
      "credentials": [{"type": "password", "value": "${PASSWORT_FREIGABE}", "temporary": false}]},
     {"username": "service-account-kohortendienst", "enabled": true, "serviceAccountClientId": "kohortendienst", "realmRoles": []}
   ]
