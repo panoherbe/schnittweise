@@ -38,3 +38,43 @@ jobs:
         run: python -m pytest -q
       - name: Schnellprobe
         run: python werkzeuge/schnellprobe.py
+
+  # Bau durch Dritte und Release-Prüfung: auf einem frischen Rechner genau nach der Anleitung im README bauen, die
+  # Schnellprobe im gebauten Image laufen lassen, Komponentenliste (SBOM, CycloneDX) erzeugen und Betriebssystem und
+  # Python-Pakete des Images auf bekannte Schwachstellen prüfen (Trivy). Bericht und SBOM als Artefakt des Laufs.
+  bau-und-release-pruefung:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    env:
+      TRIVY: aquasec/trivy:0.76.2
+    steps:
+      - uses: actions/checkout@v7
+      - name: Bau nach der Anleitung (README, „docker build“), Dauer
+        run: |
+          beginn=$(date +%s)
+          docker build -t schnittweise:ci .
+          echo "Bau aus der Anleitung auf frischem Rechner: $(( $(date +%s) - beginn )) s" | tee -a "$GITHUB_STEP_SUMMARY"
+      - name: Schnellprobe im gebauten Image
+        run: docker run --rm schnittweise:ci python werkzeuge/schnellprobe.py
+      - name: Komponentenliste (SBOM, CycloneDX)
+        run: |
+          mkdir -p bericht
+          docker run --rm -v /var/run/docker.sock:/var/run/docker.sock -v "$PWD/bericht:/bericht" "$TRIVY" \
+            image --quiet --format cyclonedx --output /bericht/sbom.cdx.json schnittweise:ci
+          python3 -c 'import json; d=json.load(open("bericht/sbom.cdx.json")); print("SBOM:", len(d.get("components", [])), "Komponenten")' | tee -a "$GITHUB_STEP_SUMMARY"
+      - name: Schwachstellen (Trivy, hoch und kritisch, mit verfügbarer Korrektur)
+        run: |
+          docker run --rm -v /var/run/docker.sock:/var/run/docker.sock -v "$PWD/bericht:/bericht" "$TRIVY" \
+            image --quiet --severity HIGH,CRITICAL --ignore-unfixed --format json --output /bericht/trivy.json schnittweise:ci
+          python3 - <<'PY' | tee -a "$GITHUB_STEP_SUMMARY"
+          import json
+          d = json.load(open("bericht/trivy.json"))
+          funde = [v for r in d.get("Results", []) for v in (r.get("Vulnerabilities") or [])]
+          print(f"Trivy: {len(funde)} Schwachstellen (hoch/kritisch, korrigierbar)")
+          for v in funde[:20]:
+              print(f"- {v['VulnerabilityID']} {v['PkgName']} {v.get('InstalledVersion')} -> {v.get('FixedVersion')} ({v['Severity']})")
+          PY
+      - uses: actions/upload-artifact@v7
+        with:
+          name: release-pruefung
+          path: bericht/

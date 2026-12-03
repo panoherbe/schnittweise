@@ -121,6 +121,8 @@ def main() -> None:
         "brustkrebs_he_2024_2026": {"diagnosen": ["C50"], "faerbungen": ["HE"], "von": "2024-01-01", "bis": "2026-10-31"},
         "prostata_alle_2025": {"diagnosen": ["C61"], "faerbungen": [], "von": "2025-01-01", "bis": "2025-12-31"},
         "lunge_pdl1": {"diagnosen": ["C34"], "faerbungen": ["PD-L1"], "von": None, "bis": None},
+        # NATON: Obduktionen nach Todesursache und Organ (über Block und Probe nach oben gesucht)
+        "obduktion_covid19_lunge": {"diagnosen": ["U07.1"], "faerbungen": [], "von": None, "bis": None, "befundart": "obduktion", "organe": ["Lunge"]},
         "demo": {"diagnosen": ["C50"], "faerbungen": ["HE"], "von": "2026-11-01", "bis": None},
     }
     ergebnis["kohorten"] = {}
