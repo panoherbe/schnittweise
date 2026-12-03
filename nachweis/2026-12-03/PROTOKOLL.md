@@ -1,6 +1,6 @@
 # Messprotokoll 03.12.2026
 
-Läufe gestartet am 03.12.2026 zwischen 17:11 und 19:00 Uhr (deutsche Zeit), nacheinander auf einem Rechner (16 Kerne, Linux, Docker), mit dem Code von Commit `e0f3936`. Beide Standorte laufen dort als echte DSF-Server (je Proxy mit mTLS, FHIR-App, Datenbank); dazwischen liegt eine simulierte Netzstrecke. **Testdaten:** offene OpenSlide-Testdateien (CC0) und synthetische Fälle und Dateien; nichts davon betrifft echte Personen. **Simuliert:** die großen Testdateien, die Störungen, die Netzstrecke, der zweite Standort auf demselben Rechner und der Pseudonymdienst. Jede Zahl stammt aus der genannten Ergebnisdatei in diesem Ordner; erzeugt mit `werkzeuge/protokoll.py`.
+Läufe gestartet am 03.12.2026 zwischen 17:11 und 20:36 Uhr (deutsche Zeit), nacheinander auf einem Rechner (16 Kerne, Linux, Docker): Messläufe mit dem Code von Commit `e0f3936`, Durchgang Ende zu Ende auf `8a406f3`, Anmeldung an der Workbench auf `9b51f17`. Beide Standorte laufen dort als echte DSF-Server (je Proxy mit mTLS, FHIR-App, Datenbank); dazwischen liegt eine simulierte Netzstrecke. **Testdaten:** offene OpenSlide-Testdateien (CC0) und synthetische Fälle und Dateien; nichts davon betrifft echte Personen. **Simuliert:** die großen Testdateien, die Störungen, die Netzstrecke, der zweite Standort auf demselben Rechner und der Pseudonymdienst. Jede Zahl stammt aus der genannten Ergebnisdatei in diesem Ordner; erzeugt mit `werkzeuge/protokoll.py`.
 
 ## Auf einen Blick
 

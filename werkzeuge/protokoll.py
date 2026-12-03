@@ -513,6 +513,15 @@ def main(ordner: Path) -> Path:
     zeiten = sorted(deutsche_zeit(e["datum"]) for e in haupt)
     rechner = (transfers or kohorten)[0][1]["rechner"]
     commits = sorted({commit(e) for e in haupt})
+    # Durchgang und Anmeldung an der Workbench liefen später, auf jüngerem Code: im Kopf eigens nennen
+    spaeter = []
+    if (ordner / "durchgang.json").exists():
+        d = lesen(ordner / "durchgang.json")
+        spaeter.append(("Durchgang Ende zu Ende", d["workbench"]["am"], commit(d)))
+    if (ordner / "workbench-anmeldung.json").exists():
+        d = lesen(ordner / "workbench-anmeldung.json")
+        spaeter.append(("Anmeldung an der Workbench", d["datum"], commit(d)))
+    zeiten = sorted(zeiten + [deutsche_zeit(x[1]) for x in spaeter])
     if zeiten[0].date() == zeiten[-1].date():
         spanne = f"am {zeiten[0]:%d.%m.%Y} zwischen {zeiten[0]:%H:%M} und {zeiten[-1]:%H:%M} Uhr"
     else:
@@ -528,7 +537,9 @@ def main(ordner: Path) -> Path:
                  "Pseudonymdienst" if echt else "die großen Testdateien, die Abbrüche, der zweite Standort auf demselben Rechner "
                  "und der Pseudonymdienst")
     z.append(f"Läufe gestartet {spanne} (deutsche Zeit), nacheinander auf einem Rechner ({rechner['prozessoren']} Kerne, Linux, "
-             f"Docker), mit dem Code von Commit {', '.join(f'`{c}`' for c in commits)}.{herkunft} {standorte} **Testdaten:** "
+             f"Docker): Messläufe mit dem Code von Commit {', '.join(f'`{c}`' for c in commits)}"
+             + "".join(f", {n} auf `{c}`" for n, _, c in spaeter)
+             + f".{herkunft} {standorte} **Testdaten:** "
              "offene OpenSlide-Testdateien (CC0) und synthetische Fälle und Dateien; nichts davon betrifft echte Personen. "
              f"**Simuliert:** {simuliert}. Jede Zahl stammt aus der genannten Ergebnisdatei in diesem Ordner; erzeugt mit "
              "`werkzeuge/protokoll.py`.")
