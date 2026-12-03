@@ -30,7 +30,7 @@
 - **Nichts Neues zu betreiben:** EMPAIA und DSF bleiben unverändert; alles ist offen (MIT) und in zwei Minuten selbst
   prüfbar.
 
-**Prototyp:** zeigt den Weg mit den echten Bausteinen und Testdaten; ein Auftrag baut daraus den Betrieb an den
+**Prototyp:** zeigt den Weg mit den echten Bausteinen und Testdaten; ein Auftrag baut daraus den Einsatz an den
 Standorten: echtes Datenmodell, Deployment je Standort, echter Pseudonymdienst, DICOM WSI direkt aus dem Archiv,
 Sicherheit und Übergabe.
 
