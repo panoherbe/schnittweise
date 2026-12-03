@@ -5,7 +5,36 @@
   </picture>
 </p>
 
-<p align="center"><b>Gewebeschnitt-Bilder für die Forschung weitergeben: Fälle aus FHIR wählen, in der EMPAIA-Workbench auswerten, pseudonymisiert und doppelt geprüft in Teilen über das Data Sharing Framework senden, ohne Kopie vorab.</b></p>
+<p align="center"><b>Gewebeschnitt-Bilder einer Forschungskohorte sicher an einen zweiten Standort geben: in der EMPAIA-Workbench auswerten, pseudonymisieren, doppelt prüfen und über das Data Sharing Framework senden.</b></p>
+
+<table align="center">
+<tr>
+<td align="center" width="33%"><b>Von EMPAIA übernommen</b><br><sub>5 Korrekturen an WSI-Anon, seit Plattform 3.10.0 (<a href="https://gitlab.com/empaia/platform/-/merge_requests/17">Merge Request !17</a>)</sub></td>
+<td align="center" width="33%"><b>62,4 GB</b><br><sub>über zwei echte DSF-Server, kein Teil doppelt, trotz fünf Störungen (Netzstrecke und Störungen simuliert)</sub></td>
+<td align="center" width="33%"><b>6 von 6</b><br><sub>Präparaten in der EMPAIA-Workbench, eine KI-App lief darauf</sub></td>
+</tr>
+</table>
+
+<p align="center"><a href="https://www.panoherbe.com/projekte/schnittweise#rundgang"><b>▶ Rundgang ansehen (2 Minuten)</b></a> · <a href="#in-zwei-minuten-selbst-prüfen">Selbst prüfen</a></p>
+
+![Rundgang in sechs Szenen: Anmelden über Keycloak, eine Kohorte über 10.000 synthetische Patientinnen und Patienten und dann die sechs Fälle mit offenen Testbildern, einfrieren, die Fälle mit Label, dieselben Fälle in der EMPAIA-Workbench mit Viewer und dem Ergebnis einer KI-App, Freigabe nur mit der Rolle dafür, Pseudonymisieren und Senden in Teilen über zwei DSF-Server, Gegenprobe am Ziel, vorher und nachher](medien/rundgang.gif)
+
+<sub>130 Sekunden, ohne Ton, aufgenommen am 03.12.2026 am laufenden Prototyp; Testbilder offen (CC0), Fälle synthetisch, keine echten Personen. [Video (MP4, 4,4 MB)](https://github.com/panoherbe/schnittweise/raw/main/medien/rundgang.mp4) · [Text des Rundgangs](#text-des-rundgangs)</sub>
+
+**Was es Forschungsverbünden bringt**
+
+- **Fälle finden und festhalten:** mit der Anmeldung des Standorts aus dem FHIR-Server, eingefroren und wiederholbar;
+  dieselben Fälle stehen in der EMPAIA-Workbench, KI-Apps laufen darauf.
+- **Bilder sicher weitergeben:** pseudonymisiert ohne Kopie vorab, zweimal geprüft, verschlüsselt in Teilen über das
+  Data Sharing Framework; Abbrüche stören nicht.
+- **Nichts Neues zu betreiben:** EMPAIA und DSF bleiben unverändert; alles ist offen (MIT) und in zwei Minuten selbst
+  prüfbar.
+
+**Prototyp:** zeigt den Weg mit den echten Bausteinen und Testdaten; ein Auftrag baut daraus den Betrieb an den
+Standorten: echtes Datenmodell, Deployment je Standort, echter Pseudonymdienst, DICOM WSI direkt aus dem Archiv,
+Sicherheit und Übergabe.
+
+---
 
 <p align="center">
   <a href="https://github.com/panoherbe/schnittweise/actions/workflows/tests.yml"><img alt="Tests" src="https://github.com/panoherbe/schnittweise/actions/workflows/tests.yml/badge.svg"></a>
@@ -22,38 +51,6 @@
   <a href="#wörter-kurz-erklärt">Wörter</a> ·
   <a href="https://www.panoherbe.com/projekte/schnittweise">Projektseite mit Video</a>
 </p>
-
-![Rundgang in sechs Szenen: Anmelden über Keycloak, eine Kohorte über 10.000 synthetische Patientinnen und Patienten und dann die sechs Fälle mit offenen Testbildern, einfrieren, die Fälle mit Label, dieselben Fälle in der EMPAIA-Workbench mit Viewer und dem Ergebnis einer KI-App, Freigabe nur mit der Rolle dafür, Pseudonymisieren und Senden in Teilen über zwei DSF-Server, Gegenprobe am Ziel, vorher und nachher](medien/rundgang.gif)
-
-<sub>Rundgang: 130 Sekunden, sechs Szenen, ohne Ton; aufgenommen am 03.12.2026 am laufenden Prototyp mit den echten DSF-Servern und der EMPAIA-Plattform, beide Standorte auf einem Rechner, Pseudonymdienst simuliert. Im Video sind die Wartezeiten (App-Lauf, Transfer) gekürzt; die Zeiten im Bild stammen aus dieser Aufnahme, die Zahlen unten aus den Messläufen. Testbilder offen (OpenSlide, CC0), Fälle synthetisch: **keine echten Personen**. Bewegtes Bild oben: 4,9 MB. [Video herunterladen (MP4, 4,4 MB)](https://github.com/panoherbe/schnittweise/raw/main/medien/rundgang.mp4) · [Text des Rundgangs](#text-des-rundgangs)</sub>
-
-<p align="center">
-  <img src="medien/2-vorschau.jpg" width="49%" alt="Kohorte zusammenstellen: Brustkrebs (C50), Färbung HE, Befunddatum 01.01.2024 bis 31.10.2026; die Vorschau zeigt 1.449 Patientinnen und Patienten und 4.346 Objektträger aus 10.000 synthetischen Patientinnen und Patienten (ohne Bilddateien, daher „0 davon mit Bild“) und die Zeit der Suche im FHIR-Server">
-  <img src="medien/3-faelle.jpg" width="49%" alt="Fälle in der Kohorte: Karten mit Vorschaubild des Gewebeschnitts, Färbung HE, Befunddatum und Diagnose; rechts je das Label des Objektträgers mit dem Hinweis „bleibt am Standort“">
-  <img src="medien/4-workbench-faelle.jpg" width="49%" alt="Die sechs Fälle der eingefrorenen Kohorte in der Fallliste des EMPAIA Workbench Client 3.0: je ein Slide, Gewebe Breast, Beschreibung mit Kohorte und Befund aus FHIR">
-  <img src="medien/4-workbench-app.jpg" width="49%" alt="EMPAIA-Workbench: das Präparat CMU-1 im Viewer, links die Beispiel-App TA03, rechts der fertige Job mit Häkchen und die Eingaberechtecke der App (orange im Bild)">
-  <img src="medien/5-ziel.jpg" width="49%" alt="Freigabe und Transfer: freigegeben von freigabe.test; drei Stufen „Pseudonymisieren und prüfen“, „In Teilen senden“ mit 37 von 37 bestätigten Teilen und „Zielablage“ mit sechs Pseudonymen, jeweils „freigegeben, Gegenprobe 2 ohne Rest“">
-  <img src="medien/6-vorher-nachher.jpg" width="49%" alt="Vorher und nachher: links das Original an Standort A mit seinem Label, rechts dasselbe Bild an Standort B unter einem Pseudonym, ohne Label; Bilanz „Alle 6 Präparate: Label entfernt, Bild unverändert“">
-</p>
-
-<sub>Bilder aus dem Rundgang: Testbilder aus den offenen OpenSlide-Testdaten (CC0), Fälle synthetisch.</sub>
-
-## In 30 Sekunden
-
-**Kurz:** Ein offener Prototyp, der heute läuft, mit den echten Bausteinen eines Forschungsverbunds.
-
-- **Was:** Eine Forscherin wählt Fälle aus dem FHIR-Server ihres Standorts und friert die Auswahl ein. Die Fälle
-  erscheinen in der **Workbench der EMPAIA-Plattform**, wo KI-Apps darauf laufen. Nach der Freigabe gehen die Bilder
-  **pseudonymisiert** und in **verschlüsselten Teilen** über zwei **DSF-Server** an einen zweiten Standort, ohne dass
-  vorher eine Kopie entsteht. Zwei Gegenproben geben ein Bild erst frei, wenn sie keine Kennung mehr finden.
-- **Für wen:** Pathologien, Kliniken und Forschungsverbünde, die ganze Objektträger-Scans (Whole Slide Images, WSI)
-  an andere Standorte geben: Dateien von mehreren Gigabyte, manche Formate aus Dutzenden Dateien, und auf dem Glas ein
-  Label mit Name oder Fallnummer.
-- **Wie:** Keycloak, FHIR-Server, EMPAIA-Plattform 3.9.5 und Data Sharing Framework 2.1.3 laufen **unverändert** aus
-  ihren offiziellen Images bzw. dem offenen Repository. Neu ist, was dazwischen fehlt: Kohorten, Änderungsplan,
-  Gegenproben, Transfer in Teilen.
-- **Stand:** gemessen am 03.12.2026 auf einem Rechner mit beiden Standorten; die Netzstrecke dazwischen ist simuliert.
-  Fälle synthetisch, Bilder offene Testdateien (CC0): **keine echten Personen**.
 
 ## So greift es ineinander
 
@@ -83,6 +80,17 @@ bestätigt die Empfängerin einzeln.
   DSF-Server. Jeder Teil wird quittiert und danach endgültig gelöscht. Nach einem Abbruch geht es beim ersten nicht
   quittierten Teil weiter.
 
+<p align="center">
+  <img src="medien/2-vorschau.jpg" width="49%" alt="Kohorte zusammenstellen: Brustkrebs (C50), Färbung HE, Befunddatum 01.01.2024 bis 31.10.2026; die Vorschau zeigt 1.449 Patientinnen und Patienten und 4.346 Objektträger aus 10.000 synthetischen Patientinnen und Patienten (ohne Bilddateien, daher „0 davon mit Bild“) und die Zeit der Suche im FHIR-Server">
+  <img src="medien/3-faelle.jpg" width="49%" alt="Fälle in der Kohorte: Karten mit Vorschaubild des Gewebeschnitts, Färbung HE, Befunddatum und Diagnose; rechts je das Label des Objektträgers mit dem Hinweis „bleibt am Standort“">
+  <img src="medien/4-workbench-faelle.jpg" width="49%" alt="Die sechs Fälle der eingefrorenen Kohorte in der Fallliste des EMPAIA Workbench Client 3.0: je ein Slide, Gewebe Breast, Beschreibung mit Kohorte und Befund aus FHIR">
+  <img src="medien/4-workbench-app.jpg" width="49%" alt="EMPAIA-Workbench: das Präparat CMU-1 im Viewer, links die Beispiel-App TA03, rechts der fertige Job mit Häkchen und die Eingaberechtecke der App (orange im Bild)">
+  <img src="medien/5-ziel.jpg" width="49%" alt="Freigabe und Transfer: freigegeben von freigabe.test; drei Stufen „Pseudonymisieren und prüfen“, „In Teilen senden“ mit 37 von 37 bestätigten Teilen und „Zielablage“ mit sechs Pseudonymen, jeweils „freigegeben, Gegenprobe 2 ohne Rest“">
+  <img src="medien/6-vorher-nachher.jpg" width="49%" alt="Vorher und nachher: links das Original an Standort A mit seinem Label, rechts dasselbe Bild an Standort B unter einem Pseudonym, ohne Label; Bilanz „Alle 6 Präparate: Label entfernt, Bild unverändert“">
+</p>
+
+<sub>Bilder aus dem Rundgang: Testbilder aus den offenen OpenSlide-Testdaten (CC0), Fälle synthetisch.</sub>
+
 ## Was Sie brauchen → läuft hier schon
 
 **Kurz:** Zu jedem Bedarf ein Messwert vom 03.12.2026, mit Ergebnisdatei im
@@ -93,7 +101,7 @@ bestätigt die Empfängerin einzeln.
 | **Fälle finden, nur mit Anmeldung und passender Rolle** | Anmeldung über Keycloak. Ohne gültige Anmeldung lehnen Kohortendienst und FHIR-Server ab (Fehler 401), ohne die Rolle „transfer-freigabe“ gibt es keine Freigabe (Fehler 403). Der FHIR-Server nimmt nur Anmeldungen an, die für ihn ausgestellt sind. |
 | **Kohorten, die gleich bleiben** | 10.000 synthetische Patientinnen und Patienten mit 47.908 Objektträgern: vier Kohorten ohne jede Abweichung zur bekannten Wahrheit; die Vorschau dauert im Median höchstens 0,38 s. Eine eingefrorene Kohorte bleibt gleich, auch wenn 50 neue passende Fälle dazukommen. |
 | **In der Workbench auswerten** | Die eingefrorene Kohorte erscheint in der EMPAIA-Workbench 3.9.5: 6 Fälle mit 6 Präparaten in 3,7 s angelegt, die Abmessungen aller 6 Bilder gleich, ob die Plattform sie liest oder schnittweise; ein Bildstück über die Workbench im Median in 0,027 s. Eine Beispiel-App der Plattform lief unverändert auf einem Präparat der Kohorte, fertig nach 2,1 s. |
-| **Anmeldung auch an der Workbench** | Mit einem Integrationsmodul nach der Schnittstelle der Plattform nimmt der Workbench Service nur Tokens des Keycloak an (ohne, gefälschtes oder fremdes Token: 401) und zeigt jeder Person nur die Fälle ihrer Kohorten: forschung.test sieht genau ihre 6 Fälle, fremde Fälle und Slides antworten mit 403. 10 von 11 Prüfungen wie erwartet; die elfte fand einen Fehler im Workbench Service (leere Fallliste ergibt 500 statt einer leeren Liste), ein Befund für das EMPAIA-Team. |
+| **Anmeldung auch an der Workbench** | Mit einem Integrationsmodul nach der Schnittstelle der Plattform nimmt der Workbench Service nur Tokens des Keycloak an (ohne, gefälschtes oder fremdes Token: 401) und zeigt jeder Person nur die Fälle ihrer Kohorten: forschung.test sieht genau ihre 6 Fälle, fremde Fälle und Slides antworten mit 403. 10 von 11 Prüfungen wie erwartet; die elfte fand einen Fehler im Workbench Service (leere Fallliste ergibt 500 statt einer leeren Liste). Gemeldet mit Korrektur als [Merge Request !18](https://gitlab.com/empaia/platform/-/merge_requests/18); mit ihr 11 von 11. |
 | **Große Dateien ohne Kopie vorab** | Für eine Datei mit 42,7 GB (simuliert) las das System 11 MB, um den Änderungsplan zu schreiben; für Hamamatsu-1.ndpi mit 6,9 GB (offen) lasen WSI-Anon, Katalog-Ergänzung und Fingerabdruck zusammen 14,7 MB. Gesendet wird direkt aus Original und Plan. |
 | **Über echte DSF-Server** | Zwei DSF-Server 2.1.3 aus den offiziellen Images, je Standort mit eigenem Zertifikat: 11 von 11 Prüfungen der Schnittstellen wie erwartet (ein Teil ist nur für die Empfängerin lesbar, Abruf in Bereichen, Quittung nur mit Prozessberechtigung, fremdes Löschen abgewiesen, endgültiges Löschen). |
 | **Abbrüche überstehen** | 62,4 GB in 299 Teilen (davon 55,5 GB synthetische Großdateien) über eine simulierte Netzstrecke mit 250 Mbit/s, trotz fünf eingespielter Störungen je Lauf (Sender zweimal, Empfängerin, Netz 15 s weg, Neustart der FHIR-App des DSF-Servers; simuliert): 0 Teile ein zweites Mal hochgeladen, jeder Teil einmal geladen (wiederholte Meldungen erkennt die Empfängerin und quittiert nur), höchstens 2 Teile gleichzeitig auf dem Server, Speicher höchstens 102 MiB (im kleineren Lauf mit 0,7 GB 236 MiB). |
@@ -127,6 +135,11 @@ Lesen jeder MIRAX-Datei. Die fünf Korrekturen gingen auf Bitte des EMPAIA-Teams
 [Merge Request !17](https://gitlab.com/empaia/platform/-/merge_requests/17) an die Plattform, ein Commit je Korrektur,
 und sind seit dem 03.12.2026 übernommen: Die **EMPAIA-Plattform 3.10.0** enthält sie. Hier liegen sie weiter als
 dokumentierte Patches ([`fremd/wsi-anon/`](fremd/wsi-anon/HERKUNFT.md)), bis der nächste Messlauf WSI-Anon 3.10.0 nutzt.
+
+Ein zweiter Befund kam aus der Messung „Anmeldung an der Workbench“: Lässt der Fall-Filter einer Person keinen Fall
+übrig, antwortete der Workbench Service mit einem Fehler statt einer leeren Liste. Die Korrektur ging am 03.12.2026 als
+[Merge Request !18](https://gitlab.com/empaia/platform/-/merge_requests/18) an die Plattform; mit ihr bestehen alle 11
+Prüfungen (`nachweis/2026-12-03/workbench-anmeldung-mit-korrektur.json`).
 
 ## Was der Prototyp noch nicht ist
 

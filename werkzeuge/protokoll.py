@@ -318,7 +318,8 @@ def auf_einen_blick(transfers: list[tuple[str, dict]], kohorten: list[tuple[str,
             an = lesen(ordner / "workbench-anmeldung.json")["pruefungen"]
             z.append(f"- **Anmeldung an der Workbench** (`workbench-anmeldung.json`): {sum(p['wie_erwartet'] for p in an)} von "
                      f"{len(an)} Prüfungen wie erwartet (Tokens des Keycloak, Fall-Filter je Person)"
-                     + ("; die übrige fand einen Fehler im Workbench Service, siehe unten." if not all(p['wie_erwartet'] for p in an) else "."))
+                     + ("; die übrige fand einen Fehler im Workbench Service (gemeldet mit Korrektur, Merge Request !18; mit ihr "
+                        "11 von 11), siehe unten." if not all(p['wie_erwartet'] for p in an) else "."))
         if ordner and (ordner / "durchgang.json").exists():
             dg = lesen(ordner / "durchgang.json")
             ok = dg["reihenfolge"] and dg["ziel"]["freigegeben"] == dg["ziel"]["praeparate"] and dg["app"]["status"] == "COMPLETED"
@@ -348,7 +349,8 @@ LEERE_FALLLISTE = ("**Befund für das EMPAIA-Team:** Lässt der Fall-Filter eine
                    "Workbench Service mit 500 statt mit einer leeren Liste. Ursache im Code der Plattform (3.9.5, in 3.10.0 "
                    "gleich): `es_connector.fetch_raw_examinations` behandelt eine leere Fallliste wie „kein Filter“ "
                    "(`if cases:`) und holt alle Untersuchungen; `cds_connector._compile_cases` findet deren Fälle dann nicht "
-                   "(KeyError). Einzelne Fälle und Slides sind davon nicht betroffen (403 wie erwartet).")
+                   "(KeyError). Einzelne Fälle und Slides sind davon nicht betroffen (403 wie erwartet). Gemeldet mit "
+                   "Korrektur am 03.12.2026: [Merge Request !18](https://gitlab.com/empaia/platform/-/merge_requests/18).")
 
 
 def anmeldung_abschnitt(ordner: Path) -> list[str]:
@@ -373,6 +375,13 @@ def anmeldung_abschnitt(ordner: Path) -> list[str]:
     z.append("")
     if any(p["pruefung"].endswith("Fallliste") and p["ist"] == 500 for p in e["pruefungen"]):
         z += [LEERE_FALLLISTE, ""]
+    k = ordner / "workbench-anmeldung-mit-korrektur.json"
+    if k.exists():
+        m = lesen(k)
+        z += [f"**Mit der Korrektur** (`workbench-anmeldung-mit-korrektur.json`, Lauf {zeit(m['datum'])}, Commit "
+              f"`{commit(m)}`): {sum(p['wie_erwartet'] for p in m['pruefungen'])} von {len(m['pruefungen'])} Prüfungen wie "
+              "erwartet; der Workbench Service lief dafür mit der Korrektur aus Merge Request !18 (im Container gepatcht, "
+              "danach wieder im Original).", ""]
     return z
 
 
