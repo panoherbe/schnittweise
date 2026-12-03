@@ -1,0 +1,146 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Init-Bundle eines Standorts: beide Organisationen mit ihrem Zertifikat-Fingerabdruck und ihre Endpunkte.
+     Platzhalter {{…}} füllt betrieb/dsf-echt/einrichten.py. Vorbild: dsf-docker-dev-setup-3dic-ttp (DSF 2.1.3, Apache 2.0). -->
+<Bundle xmlns="http://hl7.org/fhir">
+   <type value="transaction"/>
+   <entry>
+      <fullUrl value="urn:uuid:3f1d6a0e-6a52-4c2e-9d0b-0a1e5c7a0001"/>
+      <resource>
+         <Organization xmlns="http://hl7.org/fhir">
+            <meta>
+               <profile value="http://dsf.dev/fhir/StructureDefinition/organization"/>
+               <tag>
+                  <system value="http://dsf.dev/fhir/CodeSystem/read-access-tag"/>
+                  <code value="ALL"/>
+               </tag>
+            </meta>
+            <extension url="http://dsf.dev/fhir/StructureDefinition/extension-certificate-thumbprint">
+               <valueString value="{{ABDRUCK_A}}"/>
+            </extension>
+            <identifier>
+               <system value="http://dsf.dev/sid/organization-identifier"/>
+               <value value="{{ORG_A}}"/>
+            </identifier>
+            <active value="true"/>
+            <endpoint>
+               <reference value="urn:uuid:3f1d6a0e-6a52-4c2e-9d0b-0a1e5c7a0011"/>
+               <type value="Endpoint"/>
+            </endpoint>
+         </Organization>
+      </resource>
+      <request>
+         <method value="PUT"/>
+         <url value="Organization?identifier=http://dsf.dev/sid/organization-identifier|{{ORG_A}}"/>
+      </request>
+   </entry>
+   <entry>
+      <fullUrl value="urn:uuid:3f1d6a0e-6a52-4c2e-9d0b-0a1e5c7a0002"/>
+      <resource>
+         <Organization xmlns="http://hl7.org/fhir">
+            <meta>
+               <profile value="http://dsf.dev/fhir/StructureDefinition/organization"/>
+               <tag>
+                  <system value="http://dsf.dev/fhir/CodeSystem/read-access-tag"/>
+                  <code value="ALL"/>
+               </tag>
+            </meta>
+            <extension url="http://dsf.dev/fhir/StructureDefinition/extension-certificate-thumbprint">
+               <valueString value="{{ABDRUCK_B}}"/>
+            </extension>
+            <identifier>
+               <system value="http://dsf.dev/sid/organization-identifier"/>
+               <value value="{{ORG_B}}"/>
+            </identifier>
+            <active value="true"/>
+            <endpoint>
+               <reference value="urn:uuid:3f1d6a0e-6a52-4c2e-9d0b-0a1e5c7a0012"/>
+               <type value="Endpoint"/>
+            </endpoint>
+         </Organization>
+      </resource>
+      <request>
+         <method value="PUT"/>
+         <url value="Organization?identifier=http://dsf.dev/sid/organization-identifier|{{ORG_B}}"/>
+      </request>
+   </entry>
+   <entry>
+      <fullUrl value="urn:uuid:3f1d6a0e-6a52-4c2e-9d0b-0a1e5c7a0011"/>
+      <resource>
+         <Endpoint xmlns="http://hl7.org/fhir">
+            <meta>
+               <profile value="http://dsf.dev/fhir/StructureDefinition/endpoint"/>
+               <tag>
+                  <system value="http://dsf.dev/fhir/CodeSystem/read-access-tag"/>
+                  <code value="ALL"/>
+               </tag>
+            </meta>
+            <identifier>
+               <system value="http://dsf.dev/sid/endpoint-identifier"/>
+               <value value="{{HOST_A}}"/>
+            </identifier>
+            <status value="active"/>
+            <connectionType>
+               <system value="http://terminology.hl7.org/CodeSystem/endpoint-connection-type"/>
+               <code value="hl7-fhir-rest"/>
+            </connectionType>
+            <managingOrganization>
+               <reference value="urn:uuid:3f1d6a0e-6a52-4c2e-9d0b-0a1e5c7a0001"/>
+               <type value="Organization"/>
+            </managingOrganization>
+            <payloadType>
+               <coding>
+                  <system value="http://hl7.org/fhir/resource-types"/>
+                  <code value="Task"/>
+               </coding>
+            </payloadType>
+            <payloadMimeType value="application/fhir+json"/>
+            <payloadMimeType value="application/fhir+xml"/>
+            <address value="https://{{HOST_A}}/fhir"/>
+         </Endpoint>
+      </resource>
+      <request>
+         <method value="PUT"/>
+         <url value="Endpoint?identifier=http://dsf.dev/sid/endpoint-identifier|{{HOST_A}}"/>
+      </request>
+   </entry>
+   <entry>
+      <fullUrl value="urn:uuid:3f1d6a0e-6a52-4c2e-9d0b-0a1e5c7a0012"/>
+      <resource>
+         <Endpoint xmlns="http://hl7.org/fhir">
+            <meta>
+               <profile value="http://dsf.dev/fhir/StructureDefinition/endpoint"/>
+               <tag>
+                  <system value="http://dsf.dev/fhir/CodeSystem/read-access-tag"/>
+                  <code value="ALL"/>
+               </tag>
+            </meta>
+            <identifier>
+               <system value="http://dsf.dev/sid/endpoint-identifier"/>
+               <value value="{{HOST_B}}"/>
+            </identifier>
+            <status value="active"/>
+            <connectionType>
+               <system value="http://terminology.hl7.org/CodeSystem/endpoint-connection-type"/>
+               <code value="hl7-fhir-rest"/>
+            </connectionType>
+            <managingOrganization>
+               <reference value="urn:uuid:3f1d6a0e-6a52-4c2e-9d0b-0a1e5c7a0002"/>
+               <type value="Organization"/>
+            </managingOrganization>
+            <payloadType>
+               <coding>
+                  <system value="http://hl7.org/fhir/resource-types"/>
+                  <code value="Task"/>
+               </coding>
+            </payloadType>
+            <payloadMimeType value="application/fhir+json"/>
+            <payloadMimeType value="application/fhir+xml"/>
+            <address value="https://{{HOST_B}}/fhir"/>
+         </Endpoint>
+      </resource>
+      <request>
+         <method value="PUT"/>
+         <url value="Endpoint?identifier=http://dsf.dev/sid/endpoint-identifier|{{HOST_B}}"/>
+      </request>
+   </entry>
+</Bundle>

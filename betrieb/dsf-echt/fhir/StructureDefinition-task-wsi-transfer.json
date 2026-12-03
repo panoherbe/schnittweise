@@ -1,0 +1,35 @@
+{
+ "resourceType": "StructureDefinition",
+ "meta": {
+  "profile": [
+   "http://dsf.dev/fhir/StructureDefinition/structure-definition"
+  ],
+  "tag": [
+   {
+    "system": "http://dsf.dev/fhir/CodeSystem/read-access-tag",
+    "code": "ALL"
+   }
+  ]
+ },
+ "url": "http://panoherbe.com/fhir/StructureDefinition/task-wsi-transfer",
+ "version": "0.1",
+ "name": "TaskWsiTransfer",
+ "status": "active",
+ "experimental": false,
+ "date": "2026-12-03",
+ "fhirVersion": "4.0.1",
+ "kind": "resource",
+ "abstract": false,
+ "type": "Task",
+ "baseDefinition": "http://dsf.dev/fhir/StructureDefinition/task",
+ "derivation": "constraint",
+ "differential": {
+  "element": [
+   {
+    "id": "Task.instantiatesCanonical",
+    "path": "Task.instantiatesCanonical",
+    "fixedCanonical": "http://panoherbe.com/bpe/Process/wsiTransfer|0.1"
+   }
+  ]
+ }
+}

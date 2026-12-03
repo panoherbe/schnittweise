@@ -1,0 +1,163 @@
+# Echtes Data Sharing Framework 2.1.3 für zwei Standorte auf einem Rechner (Test): je Standort FHIR-Proxy (mTLS),
+# FHIR-App und Postgres aus den offiziellen Images. Beide Proxys hängen an einem gemeinsamen Netz „wan“; ihr Ausgang
+# dorthin läuft über eine simulierte Netzstrecke (tc netem im Beiwagen „netem-*“). Kein BPE: Die Nachrichten
+# (Task) und Teile (Binary) legt schnittweise selbst über die FHIR-Schnittstelle an, so wie es ein Prozess-Plug-in täte.
+# Vorher: python betrieb/dsf-echt/einrichten.py; Start:
+#   docker compose -f compose.dsf.yaml --env-file arbeit/dsf-echt/dsf.env up -d
+# Clients (Sender, Empfängerin, Messung) treten dem Netz schnittweise-dsf_wan bei und erreichen
+# https://dsf.standort-a.test/fhir und https://dsf.standort-b.test/fhir mit ihrem Zertifikat.
+name: schnittweise-dsf
+
+x-db: &db
+  image: postgres:18
+  restart: on-failure
+  healthcheck:
+    test: ["CMD-SHELL", "pg_isready -U liquibase_user -d fhir"]
+    interval: 5s
+    timeout: 5s
+    retries: 30
+
+x-app: &app
+  image: ghcr.io/datasharingframework/fhir:2.1.3
+  restart: on-failure
+
+x-proxy: &proxy
+  image: ghcr.io/datasharingframework/fhir_proxy:2.1.3
+  restart: on-failure
+
+x-netem: &netem
+  build: betrieb/dsf-echt/netem
+  image: schnittweise-netem:0.1
+  cap_add: [NET_ADMIN]
+  restart: on-failure
+
+services:
+  db-a:
+    <<: *db
+    environment: {TZ: Europe/Berlin, POSTGRES_USER: liquibase_user, POSTGRES_DB: fhir, POSTGRES_PASSWORD_FILE: /run/secrets/a_db_liquibase}
+    secrets: [a_db_liquibase]
+    volumes: [pg-a:/var/lib/postgresql]
+    networks: [intern-a]
+
+  app-a:
+    <<: *app
+    secrets: [a_db_liquibase, a_db_user, a_db_user_permanent_delete, a_zertifikat, a_schluessel, ca]
+    environment:
+      TZ: Europe/Berlin
+      DEV_DSF_FHIR_DB_URL: jdbc:postgresql://db-a/fhir
+      DEV_DSF_FHIR_DB_LIQUIBASE_PASSWORD_FILE: /run/secrets/a_db_liquibase
+      DEV_DSF_FHIR_DB_USER_PASSWORD_FILE: /run/secrets/a_db_user
+      DEV_DSF_FHIR_DB_USER_PERMANENT_DELETE_PASSWORD_FILE: /run/secrets/a_db_user_permanent_delete
+      DEV_DSF_FHIR_CLIENT_CERTIFICATE: /run/secrets/a_zertifikat
+      DEV_DSF_FHIR_CLIENT_CERTIFICATE_PRIVATE_KEY: /run/secrets/a_schluessel
+      DEV_DSF_FHIR_CLIENT_TRUST_SERVER_CERTIFICATE_CAS: /run/secrets/ca
+      DEV_DSF_SERVER_AUTH_TRUST_CLIENT_CERTIFICATE_CAS: /run/secrets/ca
+      DEV_DSF_FHIR_SERVER_ORGANIZATION_IDENTIFIER_VALUE: standort-a.test
+      DEV_DSF_FHIR_SERVER_BASE_URL: https://dsf.standort-a.test/fhir
+      DEV_DSF_FHIR_SERVER_INIT_BUNDLE: /opt/fhir/conf/bundle-schnittweise.xml
+    volumes: ["${DSF_ARBEIT:?}/a/bundle.xml:/opt/fhir/conf/bundle-schnittweise.xml:ro"]
+    networks: [intern-a]
+    depends_on:
+      db-a: {condition: service_healthy}
+
+  proxy-a:
+    <<: *proxy
+    secrets: [a_zertifikat, a_schluessel, ca]
+    environment:
+      TZ: Europe/Berlin
+      APP_SERVER_IP: app-a
+      HTTPS_SERVER_NAME_PORT: dsf.standort-a.test:443
+      SSL_CERTIFICATE_FILE: /run/secrets/a_zertifikat
+      SSL_CERTIFICATE_KEY_FILE: /run/secrets/a_schluessel
+      SSL_CA_CERTIFICATE_FILE: /run/secrets/ca
+      SSL_CA_DN_REQUEST_FILE: /run/secrets/ca
+      SSL_EXPECTED_CLIENT_I_DN_CN_VALUES: "'schnittweise Test CA'"
+      PROXY_PASS_TIMEOUT_HTTP: "600"
+    networks:
+      intern-a: {}
+      wan: {ipv4_address: 10.77.0.10, aliases: [dsf.standort-a.test]}
+    depends_on: [app-a]
+
+  netem-a:
+    <<: *netem
+    network_mode: service:proxy-a
+    environment: {NAME: a, WAN_PRAEFIX: "10.77.0.", NETEM: "${NETEM:-delay 20ms rate 250mbit loss 0.05% limit 20000}"}
+    volumes: ["${DSF_ARBEIT:?}/stoerung:/stoerung"]
+    depends_on: [proxy-a]
+
+  db-b:
+    <<: *db
+    environment: {TZ: Europe/Berlin, POSTGRES_USER: liquibase_user, POSTGRES_DB: fhir, POSTGRES_PASSWORD_FILE: /run/secrets/b_db_liquibase}
+    secrets: [b_db_liquibase]
+    volumes: [pg-b:/var/lib/postgresql]
+    networks: [intern-b]
+
+  app-b:
+    <<: *app
+    secrets: [b_db_liquibase, b_db_user, b_db_user_permanent_delete, b_zertifikat, b_schluessel, ca]
+    environment:
+      TZ: Europe/Berlin
+      DEV_DSF_FHIR_DB_URL: jdbc:postgresql://db-b/fhir
+      DEV_DSF_FHIR_DB_LIQUIBASE_PASSWORD_FILE: /run/secrets/b_db_liquibase
+      DEV_DSF_FHIR_DB_USER_PASSWORD_FILE: /run/secrets/b_db_user
+      DEV_DSF_FHIR_DB_USER_PERMANENT_DELETE_PASSWORD_FILE: /run/secrets/b_db_user_permanent_delete
+      DEV_DSF_FHIR_CLIENT_CERTIFICATE: /run/secrets/b_zertifikat
+      DEV_DSF_FHIR_CLIENT_CERTIFICATE_PRIVATE_KEY: /run/secrets/b_schluessel
+      DEV_DSF_FHIR_CLIENT_TRUST_SERVER_CERTIFICATE_CAS: /run/secrets/ca
+      DEV_DSF_SERVER_AUTH_TRUST_CLIENT_CERTIFICATE_CAS: /run/secrets/ca
+      DEV_DSF_FHIR_SERVER_ORGANIZATION_IDENTIFIER_VALUE: standort-b.test
+      DEV_DSF_FHIR_SERVER_BASE_URL: https://dsf.standort-b.test/fhir
+      DEV_DSF_FHIR_SERVER_INIT_BUNDLE: /opt/fhir/conf/bundle-schnittweise.xml
+    volumes: ["${DSF_ARBEIT:?}/b/bundle.xml:/opt/fhir/conf/bundle-schnittweise.xml:ro"]
+    networks: [intern-b]
+    depends_on:
+      db-b: {condition: service_healthy}
+
+  proxy-b:
+    <<: *proxy
+    secrets: [b_zertifikat, b_schluessel, ca]
+    environment:
+      TZ: Europe/Berlin
+      APP_SERVER_IP: app-b
+      HTTPS_SERVER_NAME_PORT: dsf.standort-b.test:443
+      SSL_CERTIFICATE_FILE: /run/secrets/b_zertifikat
+      SSL_CERTIFICATE_KEY_FILE: /run/secrets/b_schluessel
+      SSL_CA_CERTIFICATE_FILE: /run/secrets/ca
+      SSL_CA_DN_REQUEST_FILE: /run/secrets/ca
+      SSL_EXPECTED_CLIENT_I_DN_CN_VALUES: "'schnittweise Test CA'"
+      PROXY_PASS_TIMEOUT_HTTP: "600"
+    networks:
+      intern-b: {}
+      wan: {ipv4_address: 10.77.0.20, aliases: [dsf.standort-b.test]}
+    depends_on: [app-b]
+
+  netem-b:
+    <<: *netem
+    network_mode: service:proxy-b
+    environment: {NAME: b, WAN_PRAEFIX: "10.77.0.", NETEM: "${NETEM:-delay 20ms rate 250mbit loss 0.05% limit 20000}"}
+    volumes: ["${DSF_ARBEIT:?}/stoerung:/stoerung"]
+    depends_on: [proxy-b]
+
+secrets:
+  ca: {file: "${DSF_ARBEIT:?}/ca.pem"}
+  a_zertifikat: {file: "${DSF_ARBEIT:?}/a/zertifikat.pem"}
+  a_schluessel: {file: "${DSF_ARBEIT:?}/a/schluessel.pem"}
+  a_db_liquibase: {file: "${DSF_ARBEIT:?}/a/db_liquibase.password"}
+  a_db_user: {file: "${DSF_ARBEIT:?}/a/db_user.password"}
+  a_db_user_permanent_delete: {file: "${DSF_ARBEIT:?}/a/db_user_permanent_delete.password"}
+  b_zertifikat: {file: "${DSF_ARBEIT:?}/b/zertifikat.pem"}
+  b_schluessel: {file: "${DSF_ARBEIT:?}/b/schluessel.pem"}
+  b_db_liquibase: {file: "${DSF_ARBEIT:?}/b/db_liquibase.password"}
+  b_db_user: {file: "${DSF_ARBEIT:?}/b/db_user.password"}
+  b_db_user_permanent_delete: {file: "${DSF_ARBEIT:?}/b/db_user_permanent_delete.password"}
+
+volumes:
+  pg-a:
+  pg-b:
+
+networks:
+  intern-a: {internal: true}
+  intern-b: {internal: true}
+  wan:
+    ipam:
+      config: [{subnet: 10.77.0.0/24}]

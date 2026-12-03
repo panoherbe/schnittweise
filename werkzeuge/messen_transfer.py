@@ -11,7 +11,10 @@ Gemessen je Lauf (Ergebnisdatei mit Datum, Rechner und Versionen):
 - Transfer: Dauer, Durchsatz, Spitzen-Speicher von Sender und Empfängerin, höchstens gleichzeitig liegende Teile auf
   dem Server des Senders, erneut hochgeladene Teile, Wiederholungen beim Laden;
 - Abbrüche (mit --abbrueche, simuliert): Sender zweimal hart beendet (SIGKILL) und fortgesetzt, Empfängerin einmal,
-  der Server des Senders einmal für einige Sekunden gestoppt;
+  der Server des Senders einmal für einige Sekunden gestoppt; mit --dsf-echt statt dessen die FHIR-App des echten
+  DSF-Servers A neu gestartet (Datei für `betrieb/dsf-echt/stoerer.sh`) und dazu die Netzstrecke 15 s unterbrochen;
+- Gegenstelle: mit --dsf-echt <arbeit> zwei echte DSF-Server 2.1.x (compose.dsf.yaml, mTLS, Zertifikate aus
+  betrieb/dsf-echt/einrichten.py), sonst der Stellvertreter-Server;
 - Ziel: Gegenprobe 2, SHA-256 der empfangenen Dateien gegen die aus Original und Plan berechnete Ausgabe, Stichproben
   von Bildbereichen bitgleich zum Original (OpenSlide), vom Messwerkzeug geprüft, das beide Seiten sieht.
 """
@@ -39,6 +42,7 @@ import numpy as np
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
 from schnittweise import __version__, gegenprobe, krypto  # noqa: E402
+from schnittweise.dsf import DsfKlient, Standort  # noqa: E402
 from schnittweise.formate import dicom as fdicom  # noqa: E402
 from schnittweise.formate import tiff as ftiff  # noqa: E402
 from schnittweise.formate import wsianon  # noqa: E402
@@ -216,6 +220,8 @@ def main() -> None:
     ap.add_argument("--teilgroesse-mib", type=int, default=200)
     ap.add_argument("--bezeichnung", default="")
     ap.add_argument("--zeitlimit", type=float, default=3600, help="Sekunden bis zum Abbruch des Messlaufs")
+    ap.add_argument("--dsf-echt", type=Path, help="Arbeitsordner von betrieb/dsf-echt/einrichten.py: echte DSF-Server statt Stellvertreter")
+    ap.add_argument("--netzstrecke", default="", help="Beschreibung der simulierten Netzstrecke (für die Ergebnisdatei)")
     a = ap.parse_args()
 
     arbeit = a.arbeit.resolve()
@@ -238,13 +244,30 @@ def main() -> None:
     praeparate = planen(a.eingang, dienst, arbeit / "plaene")
     zu_senden = [p for p in praeparate if p["gegenprobe1"]["bestanden"]]
 
-    pa, pb = frei(), frei()
-    srv_a = Stellvertreter(arbeit, "a", "standort-a.test", pa, orgs, log)
-    srv_b = Stellvertreter(arbeit, "b", "standort-b.test", pb, orgs, log)
-    srv_a.start()
-    srv_b.start()
-    st_a = {"organisation": "standort-a.test", "basis": f"http://127.0.0.1:{pa}/fhir", "schluessel_umgebung": "SW_SCHLUESSEL_A"}
-    st_b = {"organisation": "standort-b.test", "basis": f"http://127.0.0.1:{pb}/fhir", "schluessel_umgebung": "SW_SCHLUESSEL_B"}
+    dsf_software = None
+    if a.dsf_echt:
+        d = a.dsf_echt.resolve()
+
+        def echt(org: str, kurz: str) -> dict:
+            return {
+                "organisation": org, "basis": f"https://dsf.{org}/fhir", "pruefen": str(d / "ca.pem"),
+                "zertifikat": [str(d / kurz / "zertifikat.pem"), str(d / kurz / "schluessel.pem")],
+            }
+
+        st_a, st_b = echt("standort-a.test", "a"), echt("standort-b.test", "b")
+        srv_a = srv_b = None
+        sa = Standort(st_a["organisation"], st_a["basis"], zertifikat=tuple(st_a["zertifikat"]), pruefen=st_a["pruefen"])
+        zaehler_a = DsfKlient(sa, sa)
+        meta = zaehler_a._http.get(st_a["basis"] + "/metadata").json()
+        dsf_software = {"name": meta.get("software", {}).get("name"), "version": meta.get("software", {}).get("version")}
+    else:
+        pa, pb = frei(), frei()
+        srv_a = Stellvertreter(arbeit, "a", "standort-a.test", pa, orgs, log)
+        srv_b = Stellvertreter(arbeit, "b", "standort-b.test", pb, orgs, log)
+        srv_a.start()
+        srv_b.start()
+        st_a = {"organisation": "standort-a.test", "basis": f"http://127.0.0.1:{pa}/fhir", "schluessel_umgebung": "SW_SCHLUESSEL_A"}
+        st_b = {"organisation": "standort-b.test", "basis": f"http://127.0.0.1:{pb}/fhir", "schluessel_umgebung": "SW_SCHLUESSEL_B"}
     cfg_s = {
         "ich": st_a, "gegenueber": st_b, "zustand": str(arbeit / "zustand-a"),
         "teilgroesse_mib": a.teilgroesse_mib, "fenster": 2, "erneut_melden_s": 20,
@@ -262,7 +285,18 @@ def main() -> None:
     zustand_a.mkdir()
     zustand_b.mkdir()
 
-    hoechst = {"sender_kib": 0, "empfaenger_kib": 0}
+    hoechst = {"sender_kib": 0, "empfaenger_kib": 0, "binaries_auf_a": 0}
+    gezaehlt = {"zeit": 0.0}
+
+    def server_zaehlen() -> None:
+        """Echter DSF: wie viele Binary liegen gerade auf dem Server des Senders (höchstens einmal je Sekunde)."""
+        if not a.dsf_echt or time.time() - gezaehlt["zeit"] < 1.0:
+            return
+        gezaehlt["zeit"] = time.time()
+        try:
+            hoechst["binaries_auf_a"] = max(hoechst["binaries_auf_a"], zaehler_a.binaries_zaehlen())
+        except httpx.HTTPError:
+            pass  # Server startet gerade neu
 
     def puls_lesen() -> None:
         for rolle, ordner in (("sender", zustand_a), ("empfaenger", zustand_b)):
@@ -294,7 +328,15 @@ def main() -> None:
 
     gesamt_teile = len(json.loads((zustand_a / f"sender-{transfer}.json").read_text())["teile"])
     plan_abbruch = []
-    if a.abbrueche and gesamt_teile >= 6:
+    if a.abbrueche and a.dsf_echt and gesamt_teile >= 8:
+        plan_abbruch = [
+            ("sender", max(1, gesamt_teile // 6)),
+            ("empfaenger", max(2, (2 * gesamt_teile) // 6)),
+            ("netz_a", max(3, (3 * gesamt_teile) // 6)),
+            ("server_a", max(4, (4 * gesamt_teile) // 6)),
+            ("sender", max(5, (5 * gesamt_teile) // 6)),
+        ]
+    elif a.abbrueche and gesamt_teile >= 6:
         plan_abbruch = [
             ("sender", max(1, gesamt_teile // 5)),
             ("empfaenger", max(2, (2 * gesamt_teile) // 5)),
@@ -303,11 +345,13 @@ def main() -> None:
         ]
     while True:
         puls_lesen()
+        server_zaehlen()
         if time.perf_counter() - t0 > a.zeitlimit:
             send.kill()
             empf.kill()
-            srv_a.stopp()
-            srv_b.stopp()
+            if srv_a:
+                srv_a.stopp()
+                srv_b.stopp()
             raise TimeoutError(f"Messlauf nach {a.zeitlimit:.0f} s abgebrochen; Zustand in {arbeit}")
         if plan_abbruch and quittiert() >= plan_abbruch[0][1]:
             art, bei = plan_abbruch.pop(0)
@@ -319,6 +363,16 @@ def main() -> None:
                 empf.send_signal(signal.SIGKILL)
                 empf.wait()
                 empf = starte("empfaenger")
+            elif art == "netz_a":
+                (a.dsf_echt / "stoerung" / "netz-a").write_text("15")  # netem-a: Netzstrecke 15 s weg
+            elif a.dsf_echt:
+                marke = a.dsf_echt / "stoerung" / "neustart-a"  # stoerer.sh startet die FHIR-App von A neu
+                marke.write_text("1")
+                ende = time.time() + 180
+                while marke.exists() and time.time() < ende:
+                    time.sleep(0.5)
+                if marke.exists():
+                    raise RuntimeError("Neustart von Server A nicht ausgeführt: läuft betrieb/dsf-echt/stoerer.sh?")
             else:
                 srv_a.stopp()
                 time.sleep(5)
@@ -333,9 +387,12 @@ def main() -> None:
     puls_lesen()
     empf.terminate()
     empf.wait(10)
-    stand_a = httpx.get(srv_a.basis + "/stand").json()
-    srv_a.stopp()
-    srv_b.stopp()
+    if a.dsf_echt:
+        stand_a = {"binary_max_gleichzeitig": hoechst["binaries_auf_a"], "binaries_jetzt": zaehler_a.binaries_zaehlen()}
+    else:
+        stand_a = httpx.get(srv_a.basis + "/stand").json()
+        srv_a.stopp()
+        srv_b.stopp()
 
     zs = json.loads((zustand_a / f"sender-{transfer}.json").read_text())
     ze = json.loads((zustand_b / f"empfaenger-{transfer}.json").read_text())
@@ -363,6 +420,7 @@ def main() -> None:
         "commit": os.environ.get("SCHNITTWEISE_COMMIT", "unbekannt"),
         "teilgroesse_mib": a.teilgroesse_mib,
         "fenster": 2,
+        "gegenstelle": {"art": "DSF (echt)", "software": dsf_software, "netzstrecke_simuliert": a.netzstrecke} if a.dsf_echt else {"art": "Stellvertreter"},
         "praeparate": praeparate,
         "transfer": {
             "dateien": len(zs["manifest"]["dateien"]),

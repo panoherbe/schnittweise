@@ -593,5 +593,10 @@ class Empfaenger:
 
     def laufen(self, takt: float = 0.2, bis: Callable[[], bool] | None = None) -> None:
         while not (bis and bis()):
-            if self.schritt() == 0:
-                time.sleep(takt)
+            try:
+                if self.schritt() == 0:
+                    time.sleep(takt)
+            except httpx.HTTPError as e:
+                # eigener Server oder Netz kurz weg: Nachrichten bleiben offen und kommen im nächsten Durchlauf
+                log.warning("Netzfehler beim Abholen (%s); neuer Versuch in 2 s", type(e).__name__)
+                time.sleep(2.0)

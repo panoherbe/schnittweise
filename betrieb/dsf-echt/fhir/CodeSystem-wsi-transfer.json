@@ -1,0 +1,84 @@
+{
+ "resourceType": "CodeSystem",
+ "meta": {
+  "profile": [
+   "http://dsf.dev/fhir/StructureDefinition/code-system"
+  ],
+  "tag": [
+   {
+    "system": "http://dsf.dev/fhir/CodeSystem/read-access-tag",
+    "code": "ALL"
+   }
+  ]
+ },
+ "url": "http://panoherbe.com/fhir/CodeSystem/wsi-transfer",
+ "version": "0.1",
+ "name": "WsiTransfer",
+ "title": "schnittweise WSI-Transfer",
+ "status": "active",
+ "experimental": false,
+ "date": "2026-12-03",
+ "publisher": "schnittweise",
+ "description": "Eingaben der Nachrichten des WSI-Transfers in Teilen (Prototyp schnittweise)",
+ "caseSensitive": true,
+ "hierarchyMeaning": "grouped-by",
+ "versionNeeded": false,
+ "content": "complete",
+ "concept": [
+  {
+   "code": "manifest",
+   "display": "manifest",
+   "definition": "Dateien eines Transfers mit Größe und Beziehung (JSON)"
+  },
+  {
+   "code": "kapsel",
+   "display": "kapsel",
+   "definition": "für die Empfängerin gekapselter Inhaltsschlüssel (JSON)"
+  },
+  {
+   "code": "datei",
+   "display": "datei",
+   "definition": "Schlüssel der Datei im Manifest"
+  },
+  {
+   "code": "teil",
+   "display": "teil",
+   "definition": "Nummer des Teils"
+  },
+  {
+   "code": "ab",
+   "display": "ab",
+   "definition": "erstes Byte des Teils in der Ausgabedatei"
+  },
+  {
+   "code": "bis",
+   "display": "bis",
+   "definition": "letztes Byte des Teils in der Ausgabedatei"
+  },
+  {
+   "code": "sha256",
+   "display": "sha256",
+   "definition": "Prüfsumme des Klartexts des Teils"
+  },
+  {
+   "code": "umschlag",
+   "display": "umschlag",
+   "definition": "Größe des verschlüsselten Teils in Byte"
+  },
+  {
+   "code": "binary",
+   "display": "binary",
+   "definition": "Adresse des Binary mit dem verschlüsselten Teil"
+  },
+  {
+   "code": "liste",
+   "display": "liste",
+   "definition": "Prüfsummen je Datei zum Abschluss (JSON)"
+  },
+  {
+   "code": "ergebnis",
+   "display": "ergebnis",
+   "definition": "Ergebnis der Zielablage je Präparat (JSON)"
+  }
+ ]
+}

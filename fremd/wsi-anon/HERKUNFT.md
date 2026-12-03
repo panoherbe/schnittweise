@@ -25,4 +25,10 @@ geändert hat): TIFF-Standardfelder `DateTime` (→ `1900:01:01 00:00:00`), `Doc
 65449: Erstell- und Änderungsdatum, Seriennummern) und die Felder 65427/65442.
 
 `wsianon_plan/bauen.sh` wendet die Korrekturen an (`korrekturen/anwenden.py`) und bricht ab, wenn eine nicht greift.
-Die Patches unter `korrekturen/` sind zum Einreichen bei EMPAIA gedacht.
+
+## Zurück an den Ursprung
+
+Die fünf Korrekturen liegen dem EMPAIA-Team seit dem 03.12.2026 als Merge Request vor, auf seine Bitte und mit je
+einem Commit pro Korrektur: [gitlab.com/empaia/platform/-/merge_requests/17](https://gitlab.com/empaia/platform/-/merge_requests/17)
+(Basis: EMPAIA-Plattform 3.9.5). Die dort beschriebene Prüfung: `make tests` ohne Warnung, 32 von 32 Unit-Tests von
+WSI-Anon bestanden, wie ohne die Korrekturen. Übernimmt EMPAIA sie, entfallen sie hier.

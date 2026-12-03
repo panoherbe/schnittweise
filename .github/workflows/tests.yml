@@ -1,4 +1,5 @@
-# Bei jedem Push: WSI-Anon mit den dokumentierten Korrekturen bauen, die Tests ausführen (ohne Daten, ohne Netz) und
+# Bei jedem Push: WSI-Anon mit den dokumentierten Korrekturen bauen, die Tests ausführen (ohne Daten, ohne Netz; die
+# Kohortensuche gegen einen leeren FHIR-Server Blaze als Dienstcontainer) und
 # die Schnellprobe laufen lassen (zwei synthetische Präparate, Transfer mit vier eingespielten Abbrüchen).
 name: Tests
 on: [push, pull_request]
@@ -8,9 +9,19 @@ jobs:
   tests:
     runs-on: ubuntu-24.04
     timeout-minutes: 20
+    services:
+      # leerer FHIR-Server für den Vertragstest der Kohortensuche (tests/test_kohorten.py)
+      blaze:
+        image: samply/blaze:1.13.0
+        ports: ["8080:8080"]
+        env:
+          JAVA_TOOL_OPTIONS: -Xmx1g
+        options: >-
+          --health-cmd "wget -q -O /dev/null http://127.0.0.1:8080/health" --health-interval 5s --health-retries 40
     env:
       SCHNITTWEISE_WSIANON: ${{ github.workspace }}/wsianon_plan/libwsianon-plan.so
       PYTHONPATH: ${{ github.workspace }}
+      FHIR_TEST_BASIS: http://localhost:8080/fhir
     steps:
       - uses: actions/checkout@v7
       - uses: actions/setup-python@v7

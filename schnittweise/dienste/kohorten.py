@@ -8,6 +8,8 @@
   (`actual = true`, Mitglieder = Patienten) plus `List` (Modus `snapshot`, `subject` = Group, Einträge = Objektträger).
   R4-`Group` kennt keine Specimen-Mitglieder, deshalb die Liste.
 - Fallliste in der Form der Medical Data API v3 von EMPAIA (Case mit ClinicalSlide: tissue, stain, block, main_path).
+- An die Workbench geben (wenn `EMPAIA_MDS` gesetzt ist): die eingefrorene Kohorte als Cases und Slides in eine
+  laufende EMPAIA-Plattform (`schnittweise/empaia.py`), ohne Änderung an EMPAIA.
 - Bild: Ort aus FHIR (`Media` → Datei in der nur lesbaren Ablage, `ImagingStudy` → DICOMweb), Kachel über OpenSlide
   bzw. wsidicom.
 
@@ -61,6 +63,7 @@ class Einstellungen:
     ablage: Path
     seitengroesse: int = 200
     transfer: dict | None = None  # Einstellungen für den Transfer (Standort A → B), sonst kein Transfer
+    empaia: dict | None = None  # laufende EMPAIA-Plattform für „An die Workbench geben“, sonst aus
 
     @classmethod
     def aus_umgebung(cls) -> Einstellungen:
@@ -80,7 +83,18 @@ class Einstellungen:
                 "ziel": os.environ["DSF_ZIEL_BASIS"], "ziel_org": os.environ.get("DSF_ZIEL_ORG", "standort-b.test"),
                 "empfaenger_schluessel": os.environ.get("EMPFAENGER_SCHLUESSEL", "/schluessel/b-oeffentlich.pem"),
                 "pseudonym_schluessel": os.environ["PSEUDONYM_SCHLUESSEL"],
+                # echter DSF (compose.dsf.yaml): Zertifikat des Standorts statt Zugriffsschlüssel
+                "zertifikat": (os.environ["DSF_ZERTIFIKAT"], os.environ["DSF_ZERTIFIKAT_SCHLUESSEL"]) if os.environ.get("DSF_ZERTIFIKAT") else None,
+                "ca": os.environ.get("DSF_CA", True),
             } if os.environ.get("DSF_ICH_BASIS") else None,
+            empaia={
+                "mds": os.environ["EMPAIA_MDS"],
+                "idm": os.environ.get("EMPAIA_IDM", "http://id-mapper-service:8000"),
+                "mds_intern": os.environ.get("EMPAIA_MDS_INTERN", "http://medical-data-service:8000"),
+                "organisation": os.environ.get("EMPAIA_ORGANISATION", "dummy_org"),
+                "nutzer": os.environ.get("EMPAIA_NUTZER", "pathologist"),
+                "workbench": os.environ.get("EMPAIA_WORKBENCH", ""),
+            } if os.environ.get("EMPAIA_MDS") else None,
         )
 
     @property
@@ -310,7 +324,7 @@ def app_erzeugen(e: Einstellungen) -> FastAPI:
         transferdienst = Transferdienst(
             e.ablage,
             Path(t["zustand"]),
-            Standort(t["ich_org"], t["ich"], t["ich_schluessel"]),
+            Standort(t["ich_org"], t["ich"], t["ich_schluessel"], zertifikat=t.get("zertifikat"), pruefen=t.get("ca", True)),
             Standort(t["ziel_org"], t["ziel"]),
             Path(t["empfaenger_schluessel"]),
             Pseudonymdienst(bytes.fromhex(t["pseudonym_schluessel"]), Path(t["zustand"]) / "pseudonymdienst"),
@@ -506,6 +520,28 @@ def app_erzeugen(e: Einstellungen) -> FastAPI:
             transferdienst.starten(kohorte, mitglieder)
             antwort["transfer"] = f"/v1/cohorts/{kohorte}/transfer"
         return antwort
+
+    @app.post("/v1/cohorts/{kohorte}/workbench")
+    def an_workbench(kohorte: str, claims: dict = Depends(forschung)) -> dict:
+        """Eingefrorene Kohorte als Cases und Slides an die EMPAIA-Workbench geben (einmal je Kohorte)."""
+        if not e.empaia:
+            raise HTTPException(501, "keine EMPAIA-Plattform eingerichtet (EMPAIA_MDS)")
+        import json
+
+        from ..empaia import Bruecke
+
+        zustand = Path((e.transfer or {}).get("zustand", "/zustand")) / f"workbench-{kohorte}.json"
+        if zustand.exists():
+            return json.loads(zustand.read_text(encoding="utf-8"))
+        g, liste = _eingefroren(kohorte)
+        ids = {x["item"]["reference"].split("/")[-1] for x in liste.get("entry", [])}
+        mitglieder = [o for o in auswerten(fhir, _kriterien_von(g))["objekttraeger"] if o["id"] in ids]
+        x = e.empaia
+        erg = Bruecke(x["mds"], x["idm"], x["mds_intern"], x["organisation"], x["nutzer"]).uebergeben(mitglieder, e.ablage, kohorte)
+        erg.update(durch=claims.get("preferred_username"), am=_jetzt(), workbench=x["workbench"])
+        zustand.parent.mkdir(parents=True, exist_ok=True)
+        zustand.write_text(json.dumps(erg, ensure_ascii=False, indent=1), encoding="utf-8")
+        return erg
 
     @app.get("/v1/cohorts/{kohorte}/transfer")
     def transfer_stand(kohorte: str, claims: dict = Depends(forschung)) -> dict:

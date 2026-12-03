@@ -1,0 +1,16 @@
+# Zusatz: Kohortendienst an eine laufende EMPAIA-Plattform (deren docker compose, Projekt „empaia“, Netz empaia_default).
+# Start: docker compose -f compose.yaml -f compose.empaia.yaml up -d kohorten
+# „An die Workbench geben“ legt die eingefrorene Kohorte als Cases und Slides über den Medical Data Service an; die
+# WSI liest EMPAIA aus demselben Ordner (EMPAIA_WSI_DIR der Plattform = ./daten/wsi), nur lesend.
+services:
+  kohorten:
+    environment:
+      EMPAIA_MDS: http://medical-data-service:8000
+      EMPAIA_IDM: http://id-mapper-service:8000
+      EMPAIA_WORKBENCH: ${EMPAIA_WORKBENCH:-http://localhost:27057}
+    networks: [default, empaia]
+
+networks:
+  empaia:
+    external: true
+    name: empaia_default

@@ -1,0 +1,189 @@
+{
+ "resourceType": "ActivityDefinition",
+ "meta": {
+  "profile": [
+   "http://dsf.dev/fhir/StructureDefinition/activity-definition"
+  ],
+  "tag": [
+   {
+    "system": "http://dsf.dev/fhir/CodeSystem/read-access-tag",
+    "code": "ALL"
+   }
+  ]
+ },
+ "extension": [
+  {
+   "url": "http://dsf.dev/fhir/StructureDefinition/extension-process-authorization",
+   "extension": [
+    {
+     "url": "message-name",
+     "valueString": "transferStart"
+    },
+    {
+     "url": "task-profile",
+     "valueCanonical": "http://panoherbe.com/fhir/StructureDefinition/task-wsi-transfer|0.1"
+    },
+    {
+     "url": "requester",
+     "valueCoding": {
+      "system": "http://dsf.dev/fhir/CodeSystem/process-authorization",
+      "code": "REMOTE_ALL"
+     }
+    },
+    {
+     "url": "recipient",
+     "valueCoding": {
+      "system": "http://dsf.dev/fhir/CodeSystem/process-authorization",
+      "code": "LOCAL_ALL"
+     }
+    }
+   ]
+  },
+  {
+   "url": "http://dsf.dev/fhir/StructureDefinition/extension-process-authorization",
+   "extension": [
+    {
+     "url": "message-name",
+     "valueString": "teilBereit"
+    },
+    {
+     "url": "task-profile",
+     "valueCanonical": "http://panoherbe.com/fhir/StructureDefinition/task-wsi-transfer|0.1"
+    },
+    {
+     "url": "requester",
+     "valueCoding": {
+      "system": "http://dsf.dev/fhir/CodeSystem/process-authorization",
+      "code": "REMOTE_ALL"
+     }
+    },
+    {
+     "url": "recipient",
+     "valueCoding": {
+      "system": "http://dsf.dev/fhir/CodeSystem/process-authorization",
+      "code": "LOCAL_ALL"
+     }
+    }
+   ]
+  },
+  {
+   "url": "http://dsf.dev/fhir/StructureDefinition/extension-process-authorization",
+   "extension": [
+    {
+     "url": "message-name",
+     "valueString": "transferFertig"
+    },
+    {
+     "url": "task-profile",
+     "valueCanonical": "http://panoherbe.com/fhir/StructureDefinition/task-wsi-transfer|0.1"
+    },
+    {
+     "url": "requester",
+     "valueCoding": {
+      "system": "http://dsf.dev/fhir/CodeSystem/process-authorization",
+      "code": "REMOTE_ALL"
+     }
+    },
+    {
+     "url": "recipient",
+     "valueCoding": {
+      "system": "http://dsf.dev/fhir/CodeSystem/process-authorization",
+      "code": "LOCAL_ALL"
+     }
+    }
+   ]
+  },
+  {
+   "url": "http://dsf.dev/fhir/StructureDefinition/extension-process-authorization",
+   "extension": [
+    {
+     "url": "message-name",
+     "valueString": "transferAbbruch"
+    },
+    {
+     "url": "task-profile",
+     "valueCanonical": "http://panoherbe.com/fhir/StructureDefinition/task-wsi-transfer|0.1"
+    },
+    {
+     "url": "requester",
+     "valueCoding": {
+      "system": "http://dsf.dev/fhir/CodeSystem/process-authorization",
+      "code": "REMOTE_ALL"
+     }
+    },
+    {
+     "url": "recipient",
+     "valueCoding": {
+      "system": "http://dsf.dev/fhir/CodeSystem/process-authorization",
+      "code": "LOCAL_ALL"
+     }
+    }
+   ]
+  },
+  {
+   "url": "http://dsf.dev/fhir/StructureDefinition/extension-process-authorization",
+   "extension": [
+    {
+     "url": "message-name",
+     "valueString": "teilQuittung"
+    },
+    {
+     "url": "task-profile",
+     "valueCanonical": "http://panoherbe.com/fhir/StructureDefinition/task-wsi-transfer|0.1"
+    },
+    {
+     "url": "requester",
+     "valueCoding": {
+      "system": "http://dsf.dev/fhir/CodeSystem/process-authorization",
+      "code": "REMOTE_ALL"
+     }
+    },
+    {
+     "url": "recipient",
+     "valueCoding": {
+      "system": "http://dsf.dev/fhir/CodeSystem/process-authorization",
+      "code": "LOCAL_ALL"
+     }
+    }
+   ]
+  },
+  {
+   "url": "http://dsf.dev/fhir/StructureDefinition/extension-process-authorization",
+   "extension": [
+    {
+     "url": "message-name",
+     "valueString": "transferErgebnis"
+    },
+    {
+     "url": "task-profile",
+     "valueCanonical": "http://panoherbe.com/fhir/StructureDefinition/task-wsi-transfer|0.1"
+    },
+    {
+     "url": "requester",
+     "valueCoding": {
+      "system": "http://dsf.dev/fhir/CodeSystem/process-authorization",
+      "code": "REMOTE_ALL"
+     }
+    },
+    {
+     "url": "recipient",
+     "valueCoding": {
+      "system": "http://dsf.dev/fhir/CodeSystem/process-authorization",
+      "code": "LOCAL_ALL"
+     }
+    }
+   ]
+  }
+ ],
+ "url": "http://panoherbe.com/bpe/Process/wsiTransfer",
+ "version": "0.1",
+ "name": "WsiTransfer",
+ "title": "WSI-Transfer in Teilen",
+ "subtitle": "Pseudonymisierte Gewebeschnitt-Bilder in verschlüsselten Teilen senden und quittieren",
+ "status": "active",
+ "experimental": false,
+ "date": "2026-12-03",
+ "publisher": "schnittweise",
+ "description": "Prozess des Prototyps schnittweise: Teile als Binary beim Sender, Nachrichten und Quittungen als Task.",
+ "kind": "Task"
+}
