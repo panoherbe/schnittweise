@@ -1,0 +1,9 @@
+Commit e0f3936af207390d431940aaf65a79601f7ea3d6, 2026-12-03T16:11:12Z
+EMPAIA-Plattform: 66cb228 2026-12-03 Merge branch 'mr-15-scope-job-mode' into 'main': EMPAIA platform 3.9.5 (MR !15)
+ghcr.io/datasharingframework/fhir:2.1.3 sha256:dd9efa7a1c612d4d23ca34d86506ef1feab73d321e74a8040935fba096d6f1a3
+ghcr.io/datasharingframework/fhir_proxy:2.1.3 sha256:d1b8706b58d8894299ab793c7157dc4a43e81edf523f8892a5e88ba7fd07cbe5
+postgres:18 sha256:71351f08f4be0e8675d0c8c35c7613b37a8e247e1a346e87ae06592cfa6e2b63
+samply/blaze:1.13.0 sha256:bdd3f6c2da2716e6d1c90accae06f6847c15d75c122f3e4148310a51318139b4
+quay.io/keycloak/keycloak:26.8.2 sha256:1ac63e04fe5d895e189df88efd4a097609b54b602ddbf1866a8ef21ef3d097af
+orthancteam/orthanc:26.11.1 sha256:4b36a41c7604375393b32af8ae23b336ec6755f38b70941257ac6cbd5732c0ca
+schnittweise-netem:0.1 sha256:ea0df2cbfd5851856e2c08d71365a2c543c38479c167037641805b4b9b5beae4

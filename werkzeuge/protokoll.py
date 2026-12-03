@@ -133,6 +133,10 @@ def transfer_abschnitt(name: str, e: dict) -> list[str]:
              f"{t['teile_am_ende_auf_server']} |")
     z.append(f"| Hochgeladen, davon erneut | {zs['hochgeladen']}, {zs['erneut_hochgeladen']} (verwaiste Teile beim Neustart "
              f"gelöscht: {zs.get('verwaist_geloescht', 0)}) |")
+    ze = t.get("zaehler_empfaenger", {})
+    if "doppelt" in ze:
+        z.append(f"| Am Ziel geladen | {mb(ze['bytes_geladen'])} MB in {ze['teile']} Teilen; Meldungen für schon gesicherte Teile: "
+                 f"{ze['doppelt']} (nur erneut quittiert, nicht erneut geladen) |")
     z.append(f"| Eingespielte Störungen (simuliert) | {abbr} |")
     z.append(f"| Zielablage | {status.count('freigegeben')} von {len(status)} Präparaten freigegeben (Gegenprobe 2) |")
     z.append(f"| SHA-256 empfangen = aus Original und Plan berechnet | {sum(a['sha256_gleich'] for a in ab)} von {len(ab)} Dateien |")
@@ -271,11 +275,14 @@ def auf_einen_blick(transfers: list[tuple[str, dict]], kohorten: list[tuple[str,
         groesste = max(g["praeparate"], key=lambda p: p["groesse_bytes"])
         ab = g["ziel"]["abgleich"]
         stich = [a["stichproben"] for a in ab if a.get("stichproben")]
-        z.append(f"- **Große Dateien** (`{n}`): {gb(t['nutzdaten_bytes'])} GB in {t['teile']} Teilen, {de(t['durchsatz_mb_s'], 0)} MB/s "
-                 f"trotz {len(t['abbrueche_simuliert'])} eingespielter Abbrüche (simuliert); Speicher höchstens "
+        echt = g.get("gegenstelle", {}).get("art") == "DSF (echt)"
+        wie = (f"über zwei echte DSF-Server und die simulierte Netzstrecke, {de(t['durchsatz_mb_s'], 1)} MB/s, trotz "
+               f"{len(t['abbrueche_simuliert'])} eingespielter Störungen" if echt else
+               f"{de(t['durchsatz_mb_s'], 0)} MB/s trotz {len(t['abbrueche_simuliert'])} eingespielter Abbrüche")
+        z.append(f"- **Große Dateien** (`{n}`): {gb(t['nutzdaten_bytes'])} GB in {t['teile']} Teilen {wie} (simuliert); Speicher höchstens "
                  f"{de(max(t['sender_spitzenspeicher_mib'], t['empfaenger_spitzenspeicher_mib']), 0)} MiB; höchstens "
                  f"{t['teile_max_gleichzeitig_auf_server']} Teile gleichzeitig auf dem Server; {t['zaehler_sender']['erneut_hochgeladen']} "
-                 f"quittierte Teile erneut gesendet; Prüfsummen {sum(a['sha256_gleich'] for a in ab)} von {len(ab)} gleich, "
+                 f"Teile erneut hochgeladen; Prüfsummen {sum(a['sha256_gleich'] for a in ab)} von {len(ab)} gleich, "
                  f"Bildbereiche {sum(x['bitgleich'] for x in stich)} von {sum(x['geprueft'] for x in stich)} bitgleich.")
         z.append(f"- **Keine Kopie vorab:** Für die größte Datei ({groesste['eingang']}, {gb(groesste['groesse_bytes'])} GB, "
                  f"{planer(groesste)}) las der Planer {mb(groesste['planen']['gelesen_bytes'])} MB in "
@@ -289,6 +296,24 @@ def auf_einen_blick(transfers: list[tuple[str, dict]], kohorten: list[tuple[str,
         formate = sorted({p["format"] for p in alle})
         z.append(f"- **Gegenprobe 1** ohne Rest bei {sum(p['gegenprobe1']['bestanden'] for p in alle)} von {len(alle)} Präparaten "
                  f"({', '.join(formate)}).")
+        ordner = ZUSATZ.get("ordner")
+        if ordner and (ordner / "abgleich-geladen.json").exists():
+            gl = lesen(ordner / "abgleich-geladen.json")["laeufe"]
+            if all(v["jeder_teil_einmal_geladen"] for v in gl.values()):
+                z.append(f"- **Jeder Teil einmal geladen** (`abgleich-geladen.json`): geladene Bytes am Ziel = Summe der Teile in "
+                         f"{len(gl)} von {len(gl)} Läufen; wiederholte Meldungen für schon gesicherte Teile "
+                         f"({sum(v['meldungen_fuer_schon_gesicherte_teile'] for v in gl.values())}) erkannt und nur quittiert.")
+        if ordner and (ordner / "dsf-probe.json").exists():
+            pr = lesen(ordner / "dsf-probe.json")["pruefungen"]
+            z.append(f"- **DSF-Schnittstellen** (`dsf-probe.json`): {sum(p['wie_erwartet'] for p in pr)} von {len(pr)} Prüfungen am "
+                     "echten Server wie erwartet.")
+        if ordner and (ordner / "empaia.json").exists():
+            w = lesen(ordner / "empaia.json")
+            zw = w["zusammenfassung"]
+            app = lesen(ordner / "empaia-app.json") if (ordner / "empaia-app.json").exists() else None
+            z.append(f"- **EMPAIA-Workbench** (`empaia.json`): {zw['slides_in_workbench']} von {len(w['faelle'])} Präparaten der Kohorte "
+                     f"in der Workbench, Abmessungen {zw['abmessungen_gleich']} von {len(w['faelle'])} gleich"
+                     + (f"; Beispiel-App {app['status']} nach {s(app['sekunden_run_bis_completed'])} s." if app else "."))
     if kohorten:
         n, k = kohorten[-1]
         abw = sum(x["fehlend"] + x["zuviel"] for x in k["kohorten"].values())
@@ -386,7 +411,11 @@ def umgebung_abschnitt(ordner: Path) -> list[str]:
 
 # --- Gesamt ---------------------------------------------------------------------------------------------------------
 
+ZUSATZ: dict = {}
+
+
 def main(ordner: Path) -> Path:
+    ZUSATZ["ordner"] = ordner
     transfers = [(d.name, lesen(d)) for d in sorted(ordner.glob("transfer-*.json"))]
     kohorten = sorted(((d.name, lesen(d)) for d in ordner.glob("kohorten-*.json")),
                       key=lambda x: x[1]["daten"]["patienten"])

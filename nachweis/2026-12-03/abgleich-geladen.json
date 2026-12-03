@@ -1,0 +1,20 @@
+{
+ "erzeugt": "2026-12-03T19:02:57+0100",
+ "zweck": "Wurde jeder Teil am Ziel genau einmal geladen? Summe der Umschlaggrößen aller Teile (Senderzustand) gegen die geladenen Bytes der Empfängerin (Empfängerzustand), je Transferlauf des Messtags.",
+ "laeufe": {
+  "transfer-dsf-offen.json": {
+   "teile": 37,
+   "umschlag_summe_bytes": 706865348,
+   "geladen_bytes": 706865348,
+   "jeder_teil_einmal_geladen": true,
+   "meldungen_fuer_schon_gesicherte_teile": 1
+  },
+  "transfer-dsf-gross.json": {
+   "teile": 299,
+   "umschlag_summe_bytes": 62380596753,
+   "geladen_bytes": 62380596753,
+   "jeder_teil_einmal_geladen": true,
+   "meldungen_fuer_schon_gesicherte_teile": 336
+  }
+ }
+}

@@ -28,7 +28,9 @@ geändert hat): TIFF-Standardfelder `DateTime` (→ `1900:01:01 00:00:00`), `Doc
 
 ## Zurück an den Ursprung
 
-Die fünf Korrekturen liegen dem EMPAIA-Team seit dem 03.12.2026 als Merge Request vor, auf seine Bitte und mit je
-einem Commit pro Korrektur: [gitlab.com/empaia/platform/-/merge_requests/17](https://gitlab.com/empaia/platform/-/merge_requests/17)
-(Basis: EMPAIA-Plattform 3.9.5). Die dort beschriebene Prüfung: `make tests` ohne Warnung, 32 von 32 Unit-Tests von
-WSI-Anon bestanden, wie ohne die Korrekturen. Übernimmt EMPAIA sie, entfallen sie hier.
+Das EMPAIA-Team hat die fünf Korrekturen übernommen: [Merge Request !17](https://gitlab.com/empaia/platform/-/merge_requests/17),
+eingereicht auf seine Bitte am 03.12.2026 mit je einem Commit pro Korrektur (Basis: EMPAIA-Plattform 3.9.5), gemergt am
+03.12.2026. Seit der **EMPAIA-Plattform 3.10.0** (03.12.2026) sind sie Teil von WSI-Anon, ergänzt um eigene Tests des
+EMPAIA-Teams. Die im Merge Request beschriebene Prüfung: `make tests` ohne Warnung, 32 von 32 Unit-Tests von WSI-Anon
+bestanden, wie ohne die Korrekturen. Der Messstand dieses Repositorys baut weiter auf WSI-Anon 3.9.0 mit den Patches
+auf; mit dem nächsten Messlauf übernimmt schnittweise WSI-Anon aus 3.10.0, dann entfallen die Patches hier.

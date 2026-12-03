@@ -34,12 +34,23 @@ from platform_testlib.workbench_service import utils as wbs_utils  # noqa: E402
 
 def main() -> int:
     ap = argparse.ArgumentParser()
-    ap.add_argument("--empaia-ergebnis", type=Path, required=True, help="Ergebnis von werkzeuge/messen_empaia.py")
+    quelle = ap.add_mutually_exclusive_group(required=True)
+    quelle.add_argument("--empaia-ergebnis", type=Path, help="Ergebnis von werkzeuge/messen_empaia.py")
+    quelle.add_argument("--uebergabe", type=Path, help="Übergabe des Kohortendienstes (workbench-<Kohorte>.json)")
+    ap.add_argument("--pfad-endet", default="aperio/CMU-1.svs", help="mit --uebergabe: Präparat nach dem Ende seines Pfads")
     ap.add_argument("--ergebnis", type=Path, required=True)
     a = ap.parse_args()
-    vorher = json.loads(a.empaia_ergebnis.read_text(encoding="utf-8"))
-    # das größte Präparat der Kohorte: die Eingabe-Rechtecke der App liegen bis 10.900 × 9.900 Pixel
-    groesstes = max(vorher["faelle"], key=lambda f: (f["empaia_abmessungen"][0] or 0) * (f["empaia_abmessungen"][1] or 0))
+    if a.uebergabe:
+        u = json.loads(a.uebergabe.read_text(encoding="utf-8"))
+        treffer = [(f["case"], s) for f in u["faelle"] for s in f["slides"] if (s.get("main_path") or "").endswith(a.pfad_endet)]
+        if not treffer:
+            raise SystemExit(f"kein Präparat mit Pfad …{a.pfad_endet} in {a.uebergabe}")
+        case_id, sl = treffer[0]
+        groesstes = {"case": case_id, "slide": sl["slide"], "objekttraeger": sl["objekttraeger"], "empaia_abmessungen": [None, None]}
+    else:
+        vorher = json.loads(a.empaia_ergebnis.read_text(encoding="utf-8"))
+        # das größte Präparat der Kohorte: die Eingabe-Rechtecke der App liegen bis 10.900 × 9.900 Pixel
+        groesstes = max(vorher["faelle"], key=lambda f: (f["empaia_abmessungen"][0] or 0) * (f["empaia_abmessungen"][1] or 0))
     case_id, slide_id = groesstes["case"], groesstes["slide"]
 
     app = sample_app("tutorial/_TA03_annotation_results")

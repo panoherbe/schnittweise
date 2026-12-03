@@ -1,0 +1,24 @@
+{
+ "datum": "2026-12-03T18:00:34+0000",
+ "app": "org.empaia.vendor_name.tutorial_app_03.v3.0",
+ "case": "9c00d4e1-cd20-4984-86e7-dffb106ff187",
+ "slide": "b5570123-5095-409f-9997-409c0b7d3014",
+ "objekttraeger": "DIR5BXNNPXARDQM2",
+ "praeparat_abmessungen": [
+  46000,
+  32914
+ ],
+ "examination": "26bedacc-9f35-48d6-acb2-11edb899cabc",
+ "scope": "542ae434-f2d4-4266-ad15-065d44556224",
+ "job": "a14615e0-f990-4d4b-84f0-346ed86ad27c",
+ "status": "COMPLETED",
+ "eingaben": [
+  "my_rectangles",
+  "my_wsi"
+ ],
+ "ausgaben": [
+  "my_cells"
+ ],
+ "sekunden_run_bis_completed": 2.1,
+ "ausgaben_geprueft": true
+}

@@ -1,0 +1,76 @@
+{
+ "datum": "2026-12-03T16:11:45+0000",
+ "rechner": {
+  "system": "Linux-7.0.0-31-generic-x86_64-with-glibc2.41",
+  "python": "3.13.18"
+ },
+ "version": "0.1.0",
+ "commit": "e0f3936af207390d431940aaf65a79601f7ea3d6",
+ "dsf": {
+  "software": {
+   "name": "Data Sharing Framework",
+   "version": "2.1.3 (v2.1.3/e1bedf2)"
+  },
+  "fhirVersion": "4.0.1"
+ },
+ "pruefungen": [
+  {
+   "pruefung": "A legt Binary mit Sicherheitskontext für B an",
+   "wie_erwartet": true,
+   "url": "https://dsf.standort-a.test/fhir/Binary/07528c45-79ed-4daf-ad49-4e3c006ef00b#DocumentReference/2a5de60a-ac01-4e0e-a70c-6c2070c8a0f5",
+   "sekunden": 1.225
+  },
+  {
+   "pruefung": "B liest den Teil ganz",
+   "wie_erwartet": true,
+   "bytes": 8388608
+  },
+  {
+   "pruefung": "B liest bereichsweise (Range 1000000-1999999, 206)",
+   "wie_erwartet": true,
+   "bytes": 1000000
+  },
+  {
+   "pruefung": "Größe über Content-Range",
+   "wie_erwartet": true,
+   "groesse": 8388608
+  },
+  {
+   "pruefung": "ohne Client-Zertifikat abgewiesen",
+   "wie_erwartet": true,
+   "fehler": "ReadError"
+  },
+  {
+   "pruefung": "B quittiert per Task bei A, A sieht ihn",
+   "wie_erwartet": true,
+   "task": "d11a89cf-931c-43c9-a835-cad24ded8748"
+  },
+  {
+   "pruefung": "A setzt den Task auf in-progress und completed",
+   "wie_erwartet": true,
+   "status": "completed"
+  },
+  {
+   "pruefung": "Task mit unbekanntem Nachrichtennamen abgewiesen",
+   "wie_erwartet": true,
+   "status": 403
+  },
+  {
+   "pruefung": "B darf den Teil bei A nicht endgültig löschen",
+   "wie_erwartet": true,
+   "status": 403
+  },
+  {
+   "pruefung": "A löscht endgültig, danach ist der Teil weg",
+   "wie_erwartet": true,
+   "status": 404,
+   "binaries_vorher": 1,
+   "binaries_nachher": 0
+  },
+  {
+   "pruefung": "verwaiste Teile auffindbar (DocumentReference je Teil)",
+   "wie_erwartet": true
+  }
+ ],
+ "alle_wie_erwartet": true
+}
