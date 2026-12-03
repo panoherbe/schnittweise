@@ -15,7 +15,7 @@ Läufe gestartet am 03.12.2026 zwischen 17:11 und 20:36 Uhr (deutsche Zeit), nac
 - **Ein Durchgang Ende zu Ende** (`durchgang.json`): Kohorte → Workbench mit KI-App → DSF-Server → Zielablage ohne Unterbrechung, 6 von 6 Präparaten freigegeben.
 - **Kohorten** (`kohorten-10000.json`, 10.000 synthetische Patientinnen und Patienten): 4 Kohorten, Abweichung zur bekannten Wahrheit 0; Vorschau im Median höchstens 0,384 s; eingefrorene Kohorte bleibt gleich, wenn neue Fälle dazukommen.
 - **Anmeldung:** 6 von 6 Prüfungen wie erwartet (ohne Token 401, fremde Zielgruppe 401, fehlende Rolle 403, Dienst-Token 200).
-- **Tests** (`tests.txt`): 57 von 57 bestanden, 13,1 s.
+- **Tests** (`tests.txt`, Commit `a39baad`, 03.12.2026, 22:34 Uhr): 64 von 64 bestanden, 12,3 s.
 
 ## Transfer
 

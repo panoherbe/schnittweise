@@ -252,7 +252,7 @@ def vorlaeufe_abschnitt(ordner: Path) -> list[str]:
 # --- Auf einen Blick ------------------------------------------------------------------------------------------------
 
 def tests_zeile(ordner: Path) -> str | None:
-    """Ergebnis der Tests aus tests.txt (pytest -q, im selben Lauf wie die Messungen; erste Zeile nennt den Commit)."""
+    """Ergebnis der Tests aus tests.txt (pytest -q; die erste Zeile nennt Commit und Zeit des Laufs)."""
     datei = ordner / "tests.txt"
     if not datei.exists():
         return None
@@ -264,7 +264,9 @@ def tests_zeile(ordner: Path) -> str | None:
     fehl = int((re.search(r"(\d+) failed", ergebnis) or [0, 0])[1])
     dauer = re.search(r"in ([\d.]+)s", ergebnis)
     zeit_s = f", {de(float(dauer[1]), 1)} s" if dauer else ""
-    return f"- **Tests** (`tests.txt`): {ok} von {ok + fehl} bestanden{zeit_s}."
+    kopf = re.match(r"Commit ([0-9a-f]{7})[0-9a-f]*, (\S+)", zeilen[0])
+    lauf = f", Commit `{kopf[1]}`, {deutsche_zeit(kopf[2]):%d.%m.%Y, %H:%M} Uhr" if kopf else ""
+    return f"- **Tests** (`tests.txt`{lauf}): {ok} von {ok + fehl} bestanden{zeit_s}."
 
 
 def auf_einen_blick(transfers: list[tuple[str, dict]], kohorten: list[tuple[str, dict]]) -> list[str]:
