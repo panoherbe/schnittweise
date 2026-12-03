@@ -1,0 +1,92 @@
+{
+ "datum": "2026-12-03T19:36:27+00:00",
+ "commit": "9b51f17726544db2bc5889c93eafc2687453026b",
+ "bezeichnung": "Anmeldung an der EMPAIA-Workbench über das Keycloak des Standorts (Testinstanz, Testkonten), Integrationsmodul schnittweise_wbs:Anmeldung auf dem Modul der Plattform; Fälle synthetisch",
+ "token": {
+  "aussteller": "http://localhost:18180/realms/knoten-a",
+  "zielgruppe": [
+   "kohortendienst",
+   "workbench-service"
+  ],
+  "rollen": [
+   "forschung"
+  ]
+ },
+ "uebergabe_forschung": {
+  "faelle": 6,
+  "slides": 6
+ },
+ "pruefungen": [
+  {
+   "pruefung": "ohne Token",
+   "erwartet": 401,
+   "ist": 401,
+   "wie_erwartet": true
+  },
+  {
+   "pruefung": "gefälschtes Token",
+   "erwartet": 401,
+   "ist": 401,
+   "wie_erwartet": true
+  },
+  {
+   "pruefung": "Token mit fremder Zielgruppe (Dienst-Token des Kohortendienstes)",
+   "erwartet": 401,
+   "ist": 401,
+   "wie_erwartet": true
+  },
+  {
+   "pruefung": "Kopfzeile user-id passt nicht zum Token",
+   "erwartet": 412,
+   "ist": 412,
+   "wie_erwartet": true
+  },
+  {
+   "pruefung": "forschung.test: Fallliste",
+   "erwartet": 200,
+   "ist": 200,
+   "wie_erwartet": true,
+   "faelle": 6,
+   "genau_die_eigenen": true
+  },
+  {
+   "pruefung": "forschung.test: eigener Fall",
+   "erwartet": 200,
+   "ist": 200,
+   "wie_erwartet": true
+  },
+  {
+   "pruefung": "forschung.test: eigener Slide",
+   "erwartet": 200,
+   "ist": 200,
+   "wie_erwartet": true
+  },
+  {
+   "pruefung": "forschung.test: unbekannter Fall",
+   "erwartet": 403,
+   "ist": 403,
+   "wie_erwartet": true
+  },
+  {
+   "pruefung": "freigabe.test: Fallliste",
+   "erwartet": 200,
+   "ist": 500,
+   "wie_erwartet": false,
+   "faelle": 0,
+   "genau_die_eigenen": true
+  },
+  {
+   "pruefung": "freigabe.test: Fall einer fremden Kohorte",
+   "erwartet": 403,
+   "ist": 403,
+   "wie_erwartet": true
+  },
+  {
+   "pruefung": "freigabe.test: Slide einer fremden Kohorte",
+   "erwartet": 403,
+   "ist": 403,
+   "wie_erwartet": true
+  }
+ ],
+ "alle_wie_erwartet": false
+}

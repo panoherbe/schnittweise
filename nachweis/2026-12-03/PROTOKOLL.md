@@ -10,6 +10,7 @@ Läufe gestartet am 03.12.2026 zwischen 17:11 und 19:00 Uhr (deutsche Zeit), nac
 - **Jeder Teil einmal geladen** (`abgleich-geladen.json`): geladene Bytes am Ziel = Summe der Teile in 2 von 2 Läufen; wiederholte Meldungen für schon gesicherte Teile (337) erkannt und nur quittiert.
 - **DSF-Schnittstellen** (`dsf-probe.json`): 11 von 11 Prüfungen am echten Server wie erwartet.
 - **EMPAIA-Workbench** (`empaia.json`): 6 von 6 Präparaten der Kohorte in der Workbench, Abmessungen 6 von 6 gleich; Beispiel-App COMPLETED nach 2,1 s.
+- **Anmeldung an der Workbench** (`workbench-anmeldung.json`): 10 von 11 Prüfungen wie erwartet (Tokens des Keycloak, Fall-Filter je Person); die übrige fand einen Fehler im Workbench Service, siehe unten.
 - **Ein Durchgang Ende zu Ende** (`durchgang.json`): Kohorte → Workbench mit KI-App → DSF-Server → Zielablage ohne Unterbrechung, 6 von 6 Präparaten freigegeben.
 - **Kohorten** (`kohorten-10000.json`, 10.000 synthetische Patientinnen und Patienten): 4 Kohorten, Abweichung zur bekannten Wahrheit 0; Vorschau im Median höchstens 0,384 s; eingefrorene Kohorte bleibt gleich, wenn neue Fälle dazukommen.
 - **Anmeldung:** 6 von 6 Prüfungen wie erwartet (ohne Token 401, fremde Zielgruppe 401, fehlende Rolle 403, Dienst-Token 200).
@@ -165,6 +166,26 @@ Lauf 03.12.2026, 19:00 Uhr · Commit `e0f3936` · Ergebnisdatei `empaia.json` ·
 | DIR5BXNNPXARDQNP | Brust, H&E | 23.374 × 22.079 | 3 | 0,070 |
 
 **App-Lauf** (`empaia-app.json`, 03.12.2026, 19:00 Uhr): Die Beispiel-App `org.empaia.vendor_name.tutorial_app_03.v3.0` der Plattform lief unverändert auf Objektträger DIR5BXNNPXARDQM2 (46.000 × 32.914 Pixel) aus der Kohorte, gestartet über den Workbench Service wie im Workbench-Client: Status COMPLETED nach 2,1 s; Eingaben my_rectangles, my_wsi, Ausgaben my_cells; die Ausgabeprüfung der Plattform für diese App bestanden: ja.
+
+## Anmeldung an der EMPAIA-Workbench
+
+Lauf 03.12.2026, 20:36 Uhr · Commit `9b51f17` · Ergebnisdatei `workbench-anmeldung.json` · Workbench Service der Plattform mit `betrieb/empaia/compose.anmeldung.yaml`: das Integrationsmodul `schnittweise_wbs:Anmeldung` baut auf dem Modul der Plattform auf und prüft Tokens des Keycloak des Standorts (Aussteller `http://localhost:18180/realms/knoten-a`, Zielgruppe `kohortendienst`, `workbench-service`); jede Person sieht die Fälle der Kohorten, die sie übergeben hat. Testkonten einer Testinstanz, Fälle synthetisch.
+
+| Prüfung | erwartet | gemessen |
+|---|---:|---:|
+| ohne Token | 401 | 401 |
+| gefälschtes Token | 401 | 401 |
+| Token mit fremder Zielgruppe (Dienst-Token des Kohortendienstes) | 401 | 401 |
+| Kopfzeile user-id passt nicht zum Token | 412 | 412 |
+| forschung.test: Fallliste | 200 | 200 (6 Fälle) |
+| forschung.test: eigener Fall | 200 | 200 |
+| forschung.test: eigener Slide | 200 | 200 |
+| forschung.test: unbekannter Fall | 403 | 403 |
+| freigabe.test: Fallliste | 200 | 500 ✗ |
+| freigabe.test: Fall einer fremden Kohorte | 403 | 403 |
+| freigabe.test: Slide einer fremden Kohorte | 403 | 403 |
+
+**Befund für das EMPAIA-Team:** Lässt der Fall-Filter einer Person keinen Fall übrig, antwortet der Workbench Service mit 500 statt mit einer leeren Liste. Ursache im Code der Plattform (3.9.5, in 3.10.0 gleich): `es_connector.fetch_raw_examinations` behandelt eine leere Fallliste wie „kein Filter“ (`if cases:`) und holt alle Untersuchungen; `cds_connector._compile_cases` findet deren Fälle dann nicht (KeyError). Einzelne Fälle und Slides sind davon nicht betroffen (403 wie erwartet).
 
 ## Ein Durchgang Ende zu Ende
 

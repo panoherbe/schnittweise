@@ -314,6 +314,11 @@ def auf_einen_blick(transfers: list[tuple[str, dict]], kohorten: list[tuple[str,
             z.append(f"- **EMPAIA-Workbench** (`empaia.json`): {zw['slides_in_workbench']} von {len(w['faelle'])} Präparaten der Kohorte "
                      f"in der Workbench, Abmessungen {zw['abmessungen_gleich']} von {len(w['faelle'])} gleich"
                      + (f"; Beispiel-App {app['status']} nach {s(app['sekunden_run_bis_completed'])} s." if app else "."))
+        if ordner and (ordner / "workbench-anmeldung.json").exists():
+            an = lesen(ordner / "workbench-anmeldung.json")["pruefungen"]
+            z.append(f"- **Anmeldung an der Workbench** (`workbench-anmeldung.json`): {sum(p['wie_erwartet'] for p in an)} von "
+                     f"{len(an)} Prüfungen wie erwartet (Tokens des Keycloak, Fall-Filter je Person)"
+                     + ("; die übrige fand einen Fehler im Workbench Service, siehe unten." if not all(p['wie_erwartet'] for p in an) else "."))
         if ordner and (ordner / "durchgang.json").exists():
             dg = lesen(ordner / "durchgang.json")
             ok = dg["reihenfolge"] and dg["ziel"]["freigegeben"] == dg["ziel"]["praeparate"] and dg["app"]["status"] == "COMPLETED"
@@ -338,6 +343,38 @@ def auf_einen_blick(transfers: list[tuple[str, dict]], kohorten: list[tuple[str,
 
 
 # --- DSF und EMPAIA -------------------------------------------------------------------------------------------------
+
+LEERE_FALLLISTE = ("**Befund für das EMPAIA-Team:** Lässt der Fall-Filter einer Person keinen Fall übrig, antwortet der "
+                   "Workbench Service mit 500 statt mit einer leeren Liste. Ursache im Code der Plattform (3.9.5, in 3.10.0 "
+                   "gleich): `es_connector.fetch_raw_examinations` behandelt eine leere Fallliste wie „kein Filter“ "
+                   "(`if cases:`) und holt alle Untersuchungen; `cds_connector._compile_cases` findet deren Fälle dann nicht "
+                   "(KeyError). Einzelne Fälle und Slides sind davon nicht betroffen (403 wie erwartet).")
+
+
+def anmeldung_abschnitt(ordner: Path) -> list[str]:
+    """Anmeldung an der EMPAIA-Workbench über das Keycloak (werkzeuge/messen_workbench_anmeldung.py)."""
+    d = ordner / "workbench-anmeldung.json"
+    if not d.exists():
+        return []
+    e = lesen(d)
+    tk = e["token"]
+    z = ["## Anmeldung an der EMPAIA-Workbench", ""]
+    z.append(f"Lauf {zeit(e['datum'])} · Commit `{commit(e)}` · Ergebnisdatei `workbench-anmeldung.json` · Workbench Service "
+             "der Plattform mit `betrieb/empaia/compose.anmeldung.yaml`: das Integrationsmodul `schnittweise_wbs:Anmeldung` "
+             "baut auf dem Modul der Plattform auf und prüft Tokens des Keycloak des Standorts (Aussteller "
+             f"`{tk['aussteller']}`, Zielgruppe {', '.join(f'`{x}`' for x in (tk['zielgruppe'] if isinstance(tk['zielgruppe'], list) else [tk['zielgruppe']]))}); "
+             "jede Person sieht die Fälle der Kohorten, die sie übergeben hat. Testkonten einer Testinstanz, Fälle synthetisch.")
+    z.append("")
+    z.append("| Prüfung | erwartet | gemessen |")
+    z.append("|---|---:|---:|")
+    for p in e["pruefungen"]:
+        mehr = f" ({p['faelle']} Fälle)" if "faelle" in p and p['ist'] == 200 else ""
+        z.append(f"| {p['pruefung']} | {p['erwartet']} | {p['ist']}{mehr}{'' if p['wie_erwartet'] else ' ✗'} |")
+    z.append("")
+    if any(p["pruefung"].endswith("Fallliste") and p["ist"] == 500 for p in e["pruefungen"]):
+        z += [LEERE_FALLLISTE, ""]
+    return z
+
 
 def durchgang_abschnitt(ordner: Path) -> list[str]:
     """Ein Durchgang der Vorführung Ende zu Ende (werkzeuge/durchgang_belegen.py), aufgenommen als Rundgang."""
@@ -508,6 +545,7 @@ def main(ordner: Path) -> Path:
     if kohorten:
         z += kohorten_abschnitt(kohorten, einrichten)
     z += empaia_abschnitt(ordner)
+    z += anmeldung_abschnitt(ordner)
     z += durchgang_abschnitt(ordner)
     z += umgebung_abschnitt(ordner)
     z += vorlaeufe_abschnitt(ordner)

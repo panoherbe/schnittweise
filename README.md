@@ -93,6 +93,7 @@ bestätigt die Empfängerin einzeln.
 | **Fälle finden, nur mit Anmeldung und passender Rolle** | Anmeldung über Keycloak. Ohne gültige Anmeldung lehnen Kohortendienst und FHIR-Server ab (Fehler 401), ohne die Rolle „transfer-freigabe“ gibt es keine Freigabe (Fehler 403). Der FHIR-Server nimmt nur Anmeldungen an, die für ihn ausgestellt sind. |
 | **Kohorten, die gleich bleiben** | 10.000 synthetische Patientinnen und Patienten mit 47.908 Objektträgern: vier Kohorten ohne jede Abweichung zur bekannten Wahrheit; die Vorschau dauert im Median höchstens 0,38 s. Eine eingefrorene Kohorte bleibt gleich, auch wenn 50 neue passende Fälle dazukommen. |
 | **In der Workbench auswerten** | Die eingefrorene Kohorte erscheint in der EMPAIA-Workbench 3.9.5: 6 Fälle mit 6 Präparaten in 3,7 s angelegt, die Abmessungen aller 6 Bilder gleich, ob die Plattform sie liest oder schnittweise; ein Bildstück über die Workbench im Median in 0,027 s. Eine Beispiel-App der Plattform lief unverändert auf einem Präparat der Kohorte, fertig nach 2,1 s. |
+| **Anmeldung auch an der Workbench** | Mit einem Integrationsmodul nach der Schnittstelle der Plattform nimmt der Workbench Service nur Tokens des Keycloak an (ohne, gefälschtes oder fremdes Token: 401) und zeigt jeder Person nur die Fälle ihrer Kohorten: forschung.test sieht genau ihre 6 Fälle, fremde Fälle und Slides antworten mit 403. 10 von 11 Prüfungen wie erwartet; die elfte fand einen Fehler im Workbench Service (leere Fallliste ergibt 500 statt einer leeren Liste), ein Befund für das EMPAIA-Team. |
 | **Große Dateien ohne Kopie vorab** | Für eine Datei mit 42,7 GB (simuliert) las das System 11 MB, um den Änderungsplan zu schreiben; für Hamamatsu-1.ndpi mit 6,9 GB (offen) lasen WSI-Anon, Katalog-Ergänzung und Fingerabdruck zusammen 14,7 MB. Gesendet wird direkt aus Original und Plan. |
 | **Über echte DSF-Server** | Zwei DSF-Server 2.1.3 aus den offiziellen Images, je Standort mit eigenem Zertifikat: 11 von 11 Prüfungen der Schnittstellen wie erwartet (ein Teil ist nur für die Empfängerin lesbar, Abruf in Bereichen, Quittung nur mit Prozessberechtigung, fremdes Löschen abgewiesen, endgültiges Löschen). |
 | **Abbrüche überstehen** | 62,4 GB in 299 Teilen (davon 55,5 GB synthetische Großdateien) über eine simulierte Netzstrecke mit 250 Mbit/s, trotz fünf eingespielter Störungen je Lauf (Sender zweimal, Empfängerin, Netz 15 s weg, Neustart der FHIR-App des DSF-Servers; simuliert): 0 Teile ein zweites Mal hochgeladen, jeder Teil einmal geladen (wiederholte Meldungen erkennt die Empfängerin und quittiert nur), höchstens 2 Teile gleichzeitig auf dem Server, Speicher höchstens 236 MiB. |
@@ -142,8 +143,9 @@ dokumentierte Patches ([`fremd/wsi-anon/`](fremd/wsi-anon/HERKUNFT.md)), bis der
 - **Pseudonymdienst simuliert** (HMAC mit einem Schlüssel des Standorts). Im Betrieb liefert ihn eine Treuhandstelle
   über dieselbe schmale Schnittstelle.
 - **Testinstanzen:** Keycloak, FHIR-Server, Bildarchive, EMPAIA-Plattform und DSF-Server laufen lokal. Die
-  EMPAIA-Workbench läuft in der lokalen Bereitstellung der Plattform ohne Anmeldung; die Anbindung an das Keycloak des
-  Standorts über das Integrationsmodul des Workbench Service folgt. Die Fälle sind **synthetisch**, angelehnt an das
+  EMPAIA-Workbench läuft im Rundgang in der lokalen Bereitstellung der Plattform ohne Anmeldung. Mit
+  `betrieb/empaia/compose.anmeldung.yaml` prüft der Workbench Service die Tokens des Keycloak und zeigt jeder Person nur
+  die Fälle ihrer Kohorten (gemessen); die Anmeldemaske des Workbench-Clients am Keycloak folgt. Die Fälle sind **synthetisch**, angelehnt an das
   Kerndatensatz-Modul Pathologie der Medizininformatik-Initiative, aber nicht gegen dessen Profile validiert; die
   Diagnosen der sechs Fälle mit Bild sind ebenfalls erfunden und passen nicht zu den Testbildern.
 - **Ein Rechner:** Beide Standorte laufen auf einem Rechner. Die Netzstrecke dazwischen (250 Mbit/s, 20 ms, 0,05 %
@@ -258,7 +260,13 @@ python3 scripts/build_sample_apps.py _TA03   # Beispiel-App; Eintragen im Marktp
 cd ../schnittweise && docker compose -f compose.yaml -f compose.empaia.yaml -f compose.dsf-anbindung.yaml up -d kohorten
 ```
 
-Die Workbench steht dann unter `http://localhost:27057`.
+Die Workbench steht dann unter `http://localhost:27057`. Mit Anmeldung über das Keycloak von schnittweise (Zielgruppe
+`workbench-service` im Realm, Fall-Filter je Person):
+
+```bash
+cd ../empaia-platform && SCHNITTWEISE=$PWD/../schnittweise docker compose -f compose.yaml \
+    -f ../schnittweise/betrieb/empaia/compose.anmeldung.yaml up -d workbench-service
+```
 
 ### Messen
 
@@ -268,7 +276,8 @@ Die Workbench steht dann unter `http://localhost:27057`.
   DSF-Server frisch starten (`docker compose -f compose.dsf.yaml … down -v`, dann `up` und `dsf_echt_laden.py`).
 - Schnittstellen der DSF-Server einzeln: `werkzeuge/dsf_echt_probe.py`
 - Kohorten und Ende zu Ende: `werkzeuge/demo_einrichten.py … --patienten 10000`, dann `werkzeuge/messen_kohorten.py`
-- Kohorte in der EMPAIA-Workbench: `werkzeuge/messen_empaia.py`, App-Lauf: `betrieb/empaia/app_lauf.py`
+- Kohorte in der EMPAIA-Workbench: `werkzeuge/messen_empaia.py`, App-Lauf: `betrieb/empaia/app_lauf.py`, Anmeldung an der
+  Workbench: `werkzeuge/messen_workbench_anmeldung.py`, ein ganzer Durchgang: `werkzeuge/durchgang_belegen.py`
 - Protokoll aus den Ergebnisdateien: `werkzeuge/protokoll.py nachweis/<Datum>`
 - In zwei Minuten ohne Download: `werkzeuge/schnellprobe.py` (zwei synthetische Präparate, vier Abbrüche)
 
