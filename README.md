@@ -1,37 +1,68 @@
-# schnittweise
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="medien/wortmarke-dunkel.svg">
+    <img src="medien/wortmarke-hell.svg" width="440" alt="schnittweise">
+  </picture>
+</p>
 
-**Fälle aus dem Forschungsdatenbestand eines Standorts auswählen und die Bilder der Gewebeschnitte pseudonymisiert,
-doppelt geprüft und in verschlüsselten Teilen an einen zweiten Standort senden, ohne vorher eine Kopie anzulegen.
-Der Prototyp läuft heute; die Messwerte unten stehen mit Datum und Ergebnisdatei im Messprotokoll.**
-
-![Rundgang in fünf Szenen: Anmelden über Keycloak, eine Kohorte über 10.000 synthetische Patientinnen und Patienten, dann die sechs Fälle mit offenen Testbildern, einfrieren, die Fälle mit Label, Freigabe nur mit der Rolle dafür, Pseudonymisieren und Senden in Teilen, Gegenprobe am Ziel, vorher und nachher](medien/rundgang.gif)
-
-<sub>Rundgang: 86 Sekunden, fünf Szenen, ohne Ton; aufgenommen am 19.11.2026 am laufenden Prototyp, beide Standorte auf einem Rechner. Im Video ist das Warten auf den Transfer gekürzt; die Zeiten im Bild stammen aus dieser Aufnahme, die Zahlen unten aus den Messläufen. Testbilder offen (OpenSlide, CC0), Fälle synthetisch: **keine echten Personen**. Bewegtes Bild oben: 4,5 MB. [Video herunterladen (MP4, 3,3 MB)](https://github.com/panoherbe/schnittweise/raw/main/medien/rundgang.mp4) · Text des Rundgangs weiter unten.</sub>
+<p align="center"><b>Gewebeschnitt-Bilder für die Forschung weitergeben: Fälle aus FHIR wählen, in der EMPAIA-Workbench auswerten, pseudonymisiert und doppelt geprüft in Teilen über das Data Sharing Framework senden, ohne Kopie vorab.</b></p>
 
 <p align="center">
-  <img src="medien/2-vorschau.jpg" width="49%" alt="Kohorte zusammenstellen: Brustkrebs (C50), Färbung HE, Befunddatum 01.01.2024 bis 31.10.2026; die Vorschau zeigt 1.449 Patientinnen und Patienten und 4.346 Objektträger aus 10.000 synthetischen Patientinnen und Patienten, dazu die Verteilung der Färbungen und die Zeit der Suche im FHIR-Server">
-  <img src="medien/3-faelle.jpg" width="49%" alt="Fälle in der Kohorte: sechs Karten mit Vorschaubild des Gewebeschnitts, Färbung HE, Befunddatum und Diagnose; rechts je das Label des Objektträgers mit dem Hinweis „bleibt am Standort“">
-  <img src="medien/4-ziel.jpg" width="49%" alt="Freigabe und Transfer: freigegeben von freigabe.test; drei Stufen „Pseudonymisieren und prüfen“, „In Teilen senden“ mit 37 von 37 bestätigten Teilen und „Zielablage“ mit sechs Pseudonymen, jeweils „freigegeben, Gegenprobe 2 ohne Rest“">
-  <img src="medien/5-vorher-nachher.jpg" width="49%" alt="Vorher und nachher: links das Original an Standort A mit seinem Label, rechts dasselbe Bild an Standort B unter einem Pseudonym, ohne Label; Bilanz „Alle 6 Präparate: Label entfernt, Bild unverändert“">
+  <a href="https://github.com/panoherbe/schnittweise/actions/workflows/tests.yml"><img alt="Tests" src="https://github.com/panoherbe/schnittweise/actions/workflows/tests.yml/badge.svg"></a>
+  <a href="LICENSE"><img alt="Lizenz: MIT" src="https://img.shields.io/badge/Lizenz-MIT-a8336b"></a>
+  <img alt="Echte Bausteine: DSF 2.1.3 und EMPAIA 3.9.5" src="https://img.shields.io/badge/echt-DSF%202.1.3%20%C2%B7%20EMPAIA%203.9.5-a8336b">
+  <img alt="Läuft mit Docker" src="https://img.shields.io/badge/l%C3%A4uft-mit%20Docker-a8336b">
+</p>
+
+<p align="center">
+  <a href="#in-zwei-minuten-selbst-prüfen">Selbst prüfen</a> ·
+  <a href="#was-sie-brauchen--läuft-hier-schon">Gemessen</a> ·
+  <a href="#so-greift-es-ineinander">Aufbau</a> ·
+  <a href="#zurück-an-empaia">Beitrag an EMPAIA</a> ·
+  <a href="#wörter-kurz-erklärt">Wörter</a> ·
+  <a href="https://www.panoherbe.com/projekte/schnittweise">Projektseite mit Video</a>
+</p>
+
+![Rundgang in sechs Szenen: Anmelden über Keycloak, eine Kohorte über 10.000 synthetische Patientinnen und Patienten und dann die sechs Fälle mit offenen Testbildern, einfrieren, die Fälle mit Label, dieselben Fälle in der EMPAIA-Workbench mit Viewer und dem Ergebnis einer KI-App, Freigabe nur mit der Rolle dafür, Pseudonymisieren und Senden in Teilen über zwei DSF-Server, Gegenprobe am Ziel, vorher und nachher](medien/rundgang.gif)
+
+<sub>Rundgang: 130 Sekunden, sechs Szenen, ohne Ton; aufgenommen am 03.12.2026 am laufenden Prototyp mit den echten DSF-Servern und der EMPAIA-Plattform, beide Standorte auf einem Rechner. Im Video sind die Wartezeiten (App-Lauf, Transfer) gekürzt; die Zeiten im Bild stammen aus dieser Aufnahme, die Zahlen unten aus den Messläufen. Testbilder offen (OpenSlide, CC0), Fälle synthetisch: **keine echten Personen**. Bewegtes Bild oben: 4,9 MB. [Video herunterladen (MP4, 4,4 MB)](https://github.com/panoherbe/schnittweise/raw/main/medien/rundgang.mp4) · [Text des Rundgangs](#text-des-rundgangs)</sub>
+
+<p align="center">
+  <img src="medien/2-vorschau.jpg" width="49%" alt="Kohorte zusammenstellen: Brustkrebs (C50), Färbung HE, Befunddatum 01.01.2024 bis 31.10.2026; die Vorschau zeigt 1.449 Patientinnen und Patienten und 4.346 Objektträger aus 10.000 synthetischen Patientinnen und Patienten (ohne Bilddateien, daher „0 davon mit Bild“) und die Zeit der Suche im FHIR-Server">
+  <img src="medien/3-faelle.jpg" width="49%" alt="Fälle in der Kohorte: Karten mit Vorschaubild des Gewebeschnitts, Färbung HE, Befunddatum und Diagnose; rechts je das Label des Objektträgers mit dem Hinweis „bleibt am Standort“">
+  <img src="medien/4-workbench-faelle.jpg" width="49%" alt="Die sechs Fälle der eingefrorenen Kohorte in der Fallliste des EMPAIA Workbench Client 3.0: je ein Slide, Gewebe Breast, Beschreibung mit Kohorte und Befund aus FHIR">
+  <img src="medien/4-workbench-app.jpg" width="49%" alt="EMPAIA-Workbench: das Präparat CMU-1 im Viewer, links die Beispiel-App TA03, rechts der fertige Job mit Häkchen und die Eingaberechtecke der App (orange im Bild)">
+  <img src="medien/5-ziel.jpg" width="49%" alt="Freigabe und Transfer: freigegeben von freigabe.test; drei Stufen „Pseudonymisieren und prüfen“, „In Teilen senden“ mit 37 von 37 bestätigten Teilen und „Zielablage“ mit sechs Pseudonymen, jeweils „freigegeben, Gegenprobe 2 ohne Rest“">
+  <img src="medien/6-vorher-nachher.jpg" width="49%" alt="Vorher und nachher: links das Original an Standort A mit seinem Label, rechts dasselbe Bild an Standort B unter einem Pseudonym, ohne Label; Bilanz „Alle 6 Präparate: Label entfernt, Bild unverändert“">
 </p>
 
 <sub>Bilder aus dem Rundgang: Testbilder aus den offenen OpenSlide-Testdaten (CC0), Fälle synthetisch.</sub>
 
-## Worum es geht
+## In 30 Sekunden
 
-**Kurz:** Die richtigen Fälle finden, die Kennungen entfernen, große Bilder sicher übertragen: drei Aufgaben in
-einem Ablauf.
+**Kurz:** Ein offener Prototyp, der heute läuft, mit den echten Bausteinen eines Forschungsverbunds.
 
-Ganze Objektträger-Scans (Whole Slide Images, WSI) sind oft mehrere Gigabyte groß, manche Formate bestehen aus Dutzenden
-Dateien, und auf dem Glas klebt ein Label mit Namen und Barcode, das der Scanner mit abfotografiert. Wer solche Bilder für
-ein Forschungsvorhaben an einen anderen Standort gibt, muss drei Dinge zugleich lösen:
+- **Was:** Eine Forscherin wählt Fälle aus dem FHIR-Server ihres Standorts und friert die Auswahl ein. Die Fälle
+  erscheinen in der **Workbench der EMPAIA-Plattform**, wo KI-Apps darauf laufen. Nach der Freigabe gehen die Bilder
+  **pseudonymisiert** und in **verschlüsselten Teilen** über zwei **DSF-Server** an einen zweiten Standort, ohne dass
+  vorher eine Kopie entsteht. Zwei Gegenproben geben ein Bild erst frei, wenn sie keine Kennung mehr finden.
+- **Für wen:** Pathologien, Kliniken und Forschungsverbünde, die ganze Objektträger-Scans (Whole Slide Images, WSI)
+  an andere Standorte geben: Dateien von mehreren Gigabyte, manche Formate aus Dutzenden Dateien, und auf dem Glas ein
+  Label mit Name oder Fallnummer.
+- **Wie:** Keycloak, FHIR-Server, EMPAIA-Plattform 3.9.5 und Data Sharing Framework 2.1.3 laufen **unverändert** aus
+  ihren offiziellen Images bzw. dem offenen Repository. Neu ist, was dazwischen fehlt: Kohorten, Änderungsplan,
+  Gegenproben, Transfer in Teilen.
+- **Stand:** gemessen am 03.12.2026 auf einem Rechner mit beiden Standorten; die Netzstrecke dazwischen ist simuliert.
+  Fälle synthetisch, Bilder offene Testdateien (CC0): **keine echten Personen**.
 
-1. **die richtigen Fälle finden**, mit der Anmeldung und den Rechten des Standorts, aus dessen FHIR-Server;
-2. **Kennungen entfernen**, ohne die Bilddaten anzufassen, und das nachweisbar;
-3. **große Dateien sicher übertragen**, auch wenn die Verbindung abreißt.
+## So greift es ineinander
 
-`schnittweise` zeigt den Weg Ende zu Ende: Anmelden → Kohorte auswählen und einfrieren → für den Transfer freigeben →
-pseudonymisieren und prüfen → in Teilen senden → in der Zielablage erneut prüfen und freigeben.
+**Kurz:** Was echt ist, trägt die Version; was dieser Prototyp beiträgt, ist farbig; gestrichelt ist simuliert.
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="medien/aufbau-dunkel.svg">
+  <img src="medien/aufbau-hell.svg" alt="Aufbau: Standort A mit Anmeldung (Keycloak), FHIR-Server, Kohortendienst, EMPAIA-Plattform, Pseudonymisieren und DSF-Server A; eine simulierte Netzstrecke; Standort B mit DSF-Server B, Empfängerin und Zielablage">
+</picture>
 
 ## So funktioniert es (ohne Technik)
 
@@ -40,42 +71,38 @@ bestätigt die Empfängerin einzeln.
 
 - **Kohorte:** Eine Forscherin wählt nach Diagnose, Färbung und Zeitraum. Das Ergebnis wird eingefroren: Kommen später
   neue Fälle dazu, bleibt die Auswertung wiederholbar.
+- **In der Workbench:** Ein Knopf gibt die eingefrorene Kohorte an die EMPAIA-Plattform. Dort sieht die Pathologin
+  dieselben Fälle und Bilder, und KI-Apps laufen unverändert darauf. An EMPAIA selbst ändert sich dafür nichts.
 - **Änderungsplan statt Kopie:** Statt jede Bilddatei erst zu kopieren und die Kopie zu bereinigen, schreibt das System
   einen Plan: „an dieser Stelle diese neuen Bytes“. Beim Senden entsteht jeder Teil aus dem Original und dem Plan; das
   Original bleibt unverändert, und am sendenden Standort entsteht nie eine bereinigte Vollkopie.
 - **Zwei Gegenproben:** Vor dem Versand prüft ein zweites Verfahren mit eigenen Listen und Regeln Kopf- und Metadaten
-  genau der Bytes, die gesendet würden (die Bildkacheln ändert der Plan nicht).
-  Am Ziel prüft die Empfängerin noch einmal, ohne die Klardaten zu kennen. Findet eine Probe etwas, bleibt das Präparat
-  gesperrt.
-- **Teile, Quittung, Wiederaufnahme:** Die Daten gehen verschlüsselt in Teilen (höchstens 200 MiB). Jeder Teil wird
-  quittiert und danach gelöscht. Nach einem Abbruch geht es beim ersten nicht quittierten Teil weiter.
+  genau der Bytes, die gesendet würden. Am Ziel prüft die Empfängerin noch einmal, ohne die Klardaten zu kennen. Findet
+  eine Probe etwas, bleibt das Präparat gesperrt.
+- **Teile, Quittung, Wiederaufnahme:** Die Daten gehen verschlüsselt in Teilen von höchstens 200 MiB über die
+  DSF-Server. Jeder Teil wird quittiert und danach endgültig gelöscht. Nach einem Abbruch geht es beim ersten nicht
+  quittierten Teil weiter.
 
 ## Was Sie brauchen → läuft hier schon
 
-**Kurz:** Zu jedem Bedarf ein Messwert aus den Läufen vom 19.11.2026.
-
-Gemessen am 19.11.2026 auf einem Rechner, beide Standorte dort, mit dem Code, der hier liegt
-([Herkunft](nachweis/2026-11-19/HERKUNFT.md)); Testdaten offen (CC0) oder synthetisch. Alle Zahlen mit Ergebnisdatei im
-[Messprotokoll](nachweis/2026-11-19/PROTOKOLL.md).
+**Kurz:** Zu jedem Bedarf ein Messwert vom 03.12.2026, mit Ergebnisdatei im
+[Messprotokoll](nachweis/2026-12-03/PROTOKOLL.md).
 
 | Was gebraucht wird | Was der Prototyp heute zeigt |
 |---|---|
 | **Fälle finden, nur mit Anmeldung und passender Rolle** | Anmeldung über Keycloak. Ohne gültige Anmeldung lehnen Kohortendienst und FHIR-Server ab (Fehler 401), ohne die Rolle „transfer-freigabe“ gibt es keine Freigabe (Fehler 403). Der FHIR-Server nimmt nur Anmeldungen an, die für ihn ausgestellt sind. |
-| **Kohorten, die gleich bleiben** | 10.000 synthetische Patientinnen und Patienten mit 47.908 Objektträgern: vier Kohorten ohne jede Abweichung zur bekannten Wahrheit; die Vorschau dauert typischerweise höchstens 0,36 s (Median). Eine eingefrorene Kohorte bleibt gleich, auch wenn 50 neue passende Fälle dazukommen. |
-| **Bilder ansehen, wo sie liegen** | Herstellerdatei direkt aus der Ablage (OpenSlide): öffnen höchstens 17 ms, erstes Bildstück höchstens 21 ms. DICOM aus dem Bildarchiv (DICOMweb): öffnen 0,3 bis 3,2 s, erstes Bildstück 0,03 bis 0,50 s. |
+| **Kohorten, die gleich bleiben** | 10.000 synthetische Patientinnen und Patienten mit 47.908 Objektträgern: vier Kohorten ohne jede Abweichung zur bekannten Wahrheit; die Vorschau dauert im Median höchstens 0,38 s. Eine eingefrorene Kohorte bleibt gleich, auch wenn 50 neue passende Fälle dazukommen. |
+| **In der Workbench auswerten** | Die eingefrorene Kohorte erscheint in der EMPAIA-Workbench 3.9.5: 6 Fälle mit 6 Präparaten in 3,7 s angelegt, die Abmessungen aller 6 Bilder gleich, ob die Plattform sie liest oder schnittweise; ein Bildstück über die Workbench im Median in 0,027 s. Eine Beispiel-App der Plattform lief unverändert auf einem Präparat der Kohorte, fertig nach 2,1 s. |
 | **Große Dateien ohne Kopie vorab** | Für eine Datei mit 42,7 GB (simuliert) las das System 11 MB, um den Änderungsplan zu schreiben; für Hamamatsu-1.ndpi mit 6,9 GB (offen) lasen WSI-Anon, Katalog-Ergänzung und Fingerabdruck zusammen 14,7 MB. Gesendet wird direkt aus Original und Plan. |
-| **Abbrüche überstehen** | 62,4 GB in 299 Teilen (davon 55,5 GB synthetische Großdateien) trotz vier eingespielter Abbrüche (simuliert): kein quittierter Teil ein zweites Mal gesendet, höchstens 2 Teile gleichzeitig auf dem Server, Speicher höchstens 119 MiB. |
-| **Nichts verfälscht** | Prüfsummen: 41 von 41 Dateien gleich. Bildbereiche der Aperio-, Hamamatsu- und MIRAX-Präparate: 96 von 96 bitgleich zum Original (36 davon aus den synthetischen Großdateien). |
+| **Über echte DSF-Server** | Zwei DSF-Server 2.1.3 aus den offiziellen Images, je Standort mit eigenem Zertifikat: 11 von 11 Prüfungen der Schnittstellen wie erwartet (ein Teil ist nur für die Empfängerin lesbar, Abruf in Bereichen, Quittung nur mit Prozessberechtigung, fremdes Löschen abgewiesen, endgültiges Löschen). |
+| **Abbrüche überstehen** | 62,4 GB in 299 Teilen (davon 55,5 GB synthetische Großdateien) über eine simulierte Netzstrecke mit 250 Mbit/s, trotz fünf eingespielter Störungen je Lauf (Sender zweimal, Empfängerin, Netz 15 s weg, Neustart des DSF-Servers; simuliert): 0 Teile ein zweites Mal hochgeladen, jeder Teil einmal geladen (wiederholte Meldungen erkennt die Empfängerin und quittiert nur), höchstens 2 Teile gleichzeitig auf dem Server, Speicher höchstens 236 MiB. |
+| **Nichts verfälscht** | Prüfsummen: 41 von 41 Dateien gleich. Bildbereiche der Aperio-, Hamamatsu- und MIRAX-Präparate: 96 von 96 bitgleich zum Original. |
 | **Keine Kennungen am Ziel** | Gegenprobe 1 ohne Rest an allen 10 Präparaten (Aperio, Hamamatsu, MIRAX, DICOM WSI); Gegenprobe 2 am Ziel: alle freigegeben. |
-| **Ende zu Ende** | Von der Freigabe bis zur geprüften Zielablage: sechs Präparate in 27 s; DICOM landet im Bildarchiv des Ziels. |
+| **Ende zu Ende in einem Durchgang** | Eine Kohorte ohne Unterbrechung durch alle Schritte: eingefroren, 6 Fälle in der EMPAIA-Workbench, dort eine KI-App der Plattform (COMPLETED), freigegeben, in 37 Teilen über die DSF-Server gesendet, am Ziel 6 von 6 Präparaten nach Gegenprobe 2 freigegeben; DICOM landet im Bildarchiv des Ziels. Derselbe Durchgang ist der Rundgang oben (`durchgang.json`). |
 
 ## In zwei Minuten selbst prüfen
 
 **Kurz:** Ein Befehl baut, ein zweiter schickt zwei erfundene Präparate durch den ganzen Ablauf, ohne Download.
-
-Zwei erfundene Präparate (mit Label, Übersichtsbild und erfundenen Kennungen) durchlaufen Planen, Gegenprobe 1, den
-Transfer in Teilen mit vier eingespielten Abbrüchen und Gegenprobe 2; am Ende werden Prüfsummen und Bildbereiche mit dem
-Original verglichen. Ohne Testdaten aus dem Netz:
 
 ```bash
 git clone https://github.com/panoherbe/schnittweise.git && cd schnittweise
@@ -83,33 +110,45 @@ docker build -t schnittweise .
 docker run --rm schnittweise python werkzeuge/schnellprobe.py
 ```
 
-Das erste Bauen lädt die Bibliotheken und dauert einige Minuten; danach läuft die Probe in Sekunden durch. Ihre
-Ergebnisdatei liegt im Container und verschwindet mit ihm. Die ganze Vorführung mit Anmeldung, Kohorten und Zielablage startet `docker compose` (unten unter „Starten“).
+Das erste Bauen lädt die Bibliotheken und dauert einige Minuten; danach läuft die Probe in Sekunden durch. Zwei
+erfundene Präparate (mit Label, Übersichtsbild und erfundenen Kennungen) durchlaufen Planen, Gegenprobe 1, den
+Transfer in Teilen mit vier eingespielten Abbrüchen und Gegenprobe 2; am Ende werden Prüfsummen und Bildbereiche mit
+dem Original verglichen. Die Tests: `docker run --rm schnittweise python -m pytest -q`. Die ganze Vorführung mit
+Anmeldung, Kohorten, EMPAIA-Workbench und echten DSF-Servern steht unten unter „Starten“.
 
-## Was Sie heute schon prüfen können
+## Zurück an EMPAIA
 
-**Kurz:** Tests, Messprotokoll und die Korrekturen an WSI-Anon liegen offen im Repository.
+**Kurz:** Fehler, die die Gegenprobe in WSI-Anon fand, sind an ihren Ursprung zurückgegangen und dort übernommen.
 
-- **Die Tests** laufen ohne Daten und ohne Netz, bei jeder Änderung auch auf GitHub: `docker run --rm schnittweise python -m pytest -q`.
-- **Das Messprotokoll** in `nachweis/` mit allen Ergebnisdateien.
-- **Die Korrekturen an WSI-Anon** in `fremd/wsi-anon/korrekturen/`: fünf Korrekturen (vier Fehler und eine
-  Katalog-Ergänzung), gefunden mit der Gegenprobe und mit einer Speicherprüfung (AddressSanitizer) an offenen Testdateien, jeweils mit Begründung
-  (`fremd/wsi-anon/HERKUNFT.md`).
+Die Gegenprobe und eine Speicherprüfung (AddressSanitizer) fanden in WSI-Anon, der Anonymisierungs-Bibliothek der
+EMPAIA-Plattform, vier Fehler und eine Lücke im Katalog der Kennungsfelder, darunter einen Speicherüberlauf beim
+Lesen jeder MIRAX-Datei. Die fünf Korrekturen gingen auf Bitte des EMPAIA-Teams als
+[Merge Request !17](https://gitlab.com/empaia/platform/-/merge_requests/17) an die Plattform, ein Commit je Korrektur,
+und sind seit dem 03.12.2026 übernommen: Die **EMPAIA-Plattform 3.10.0** enthält sie. Hier liegen sie weiter als
+dokumentierte Patches ([`fremd/wsi-anon/`](fremd/wsi-anon/HERKUNFT.md)), bis der nächste Messlauf WSI-Anon 3.10.0 nutzt.
 
 ## Was der Prototyp noch nicht ist
 
 **Kurz:** Ein Prototyp auf einem Rechner mit Testinstanzen; diese Punkte kommen für den Betrieb dazu.
 
-- Der Transfer folgt dem Muster des Data Sharing Framework (DSF): Nachrichten als `Task`, Daten als `Binary`, Abruf auch
-  bereichsweise. Im Prototyp steht dafür ein **Stellvertreter-Server**, der genau diese Schnittstellen nachbildet; das
-  Prozess-Plug-in für einen echten DSF-Betrieb ist der nächste Schritt.
-- Der **Pseudonymdienst ist simuliert** (HMAC mit einem Schlüssel des Standorts). Im Betrieb liefert ihn eine
-  Treuhandstelle über dieselbe schmale Schnittstelle.
-- Keycloak, FHIR-Server (Blaze) und DICOM-Archive (Orthanc) laufen als **lokale Testinstanzen**; die Fälle sind
-  **synthetisch** und an den Aufbau des Kerndatensatz-Moduls Pathologie der Medizininformatik-Initiative angelehnt, aber
-  nicht gegen dessen Profile validiert.
-- Beide Standorte laufen auf **einem Rechner**; Durchsätze ohne Netzstrecke. Abbrüche und große Dateien von 2,1, 10,7 und
-  42,7 GB sind **simuliert**; echt ist dabei Hamamatsu-1.ndpi mit 6,9 GB (CC0).
+- **Kein BPE-Prozess-Plug-in:** Die Nachrichten (`Task`) und Teile (`Binary`) legt schnittweise selbst über die
+  FHIR-Schnittstelle der DSF-Server an, so wie es ein Prozess-Plug-in täte, mit Prozessbeschreibung, Task-Profil und
+  Berechtigung je Nachricht. Das Plug-in für den BPE des DSF (Java, Process Plugin API v2) ist der nächste Schritt;
+  verschlüsselt wird bis dahin mit AES-256-GCM und einem für die Empfängerin gekapselten Schlüssel, noch nicht über den
+  Verschlüsselungsdienst des BPE.
+- **Eigene Oberfläche nur für die Vorführung:** Kohorte, Freigabe und Vorher/Nachher zeigt der Prototyp in einer
+  eigenen schlichten Oberfläche. Im Betrieb gehört diese Bedienung in die Workbench der Plattform, ohne zweite
+  Oberfläche und zweite Benutzerverwaltung; die Fälle stehen schon heute dort.
+- **Pseudonymdienst simuliert** (HMAC mit einem Schlüssel des Standorts). Im Betrieb liefert ihn eine Treuhandstelle
+  über dieselbe schmale Schnittstelle.
+- **Testinstanzen:** Keycloak, FHIR-Server, Bildarchive, EMPAIA-Plattform und DSF-Server laufen lokal. Die
+  EMPAIA-Workbench läuft in der lokalen Bereitstellung der Plattform ohne Anmeldung; die Anbindung an das Keycloak des
+  Standorts über das Integrationsmodul des Workbench Service folgt. Die Fälle sind **synthetisch**, angelehnt an das
+  Kerndatensatz-Modul Pathologie der Medizininformatik-Initiative, aber nicht gegen dessen Profile validiert; die
+  Diagnosen der sechs Fälle mit Bild sind ebenfalls erfunden und passen nicht zu den Testbildern.
+- **Ein Rechner:** Beide Standorte laufen auf einem Rechner. Die Netzstrecke dazwischen (250 Mbit/s, 20 ms, 0,05 %
+  Paketverlust) und die Störungen sind **simuliert**, ebenso die großen Dateien von 2,1, 10,7 und 42,7 GB; echt ist
+  Hamamatsu-1.ndpi mit 6,9 GB (CC0).
 - DICOM WSI sendet der Prototyp aus einem Spiegel der Instanzen im Dateisystem, nicht direkt aus dem DICOMweb-Archiv
   des Standorts; gelesen und angezeigt wird über DICOMweb.
 - Gegenprobe 1 prüft bei MIRAX bisher die Textdateien (Slidedat.ini, Index.dat); dass Label und Übersicht entfernt
@@ -118,25 +157,44 @@ Ergebnisdatei liegt im Container und verschwindet mit ihm. Die ganze Vorführung
 
 ## Text des Rundgangs
 
-<details><summary>Untertitel und Karten zum Nachlesen (86 Sekunden)</summary>
+<details><summary>Untertitel und Karten zum Nachlesen (130 Sekunden)</summary>
 
 | Zeit | Text |
 |---:|---|
-| 0:00 | *Titelkarte:* schnittweise · Prototyp 0.1.0. „Gewebeschnitte für die Forschung weitergeben.“ Fälle aus FHIR wählen, Bilder pseudonymisieren, doppelt prüfen und verschlüsselt in Teilen senden, ohne Kopie vorab. Rundgang ohne Ton, aufgenommen am 19.11.2026; Panagiotis Herbe, panoherbe.com |
-| 0:04 | Anmelden über Keycloak des Standorts. (Testkonto mit der Rolle „Forschung“, Testinstanz auf diesem Rechner.) |
-| 0:14 | Kohorte wählen: Diagnose, Färbung, Zeitraum. (Die Vorschau fragt den FHIR-Server: 10.000 synthetische Patientinnen und Patienten.) |
-| 0:21 | Für den Rundgang: die sechs Fälle mit Bild. (Die synthetischen Fälle haben keine Bilddateien; Bilder haben die sechs Fälle mit offenen Testdateien (CC0).) |
-| 0:28 | Einfrieren: Die Kohorte bleibt, wie sie ist. (Gespeichert als FHIR Group und List; neue Fälle ändern sie nicht.) |
-| 0:34 | Die Fälle mit ihren Bildern, direkt aus der Ablage. (Das Label auf dem Glas, oft mit Name oder Fallnummer, bleibt am Standort.) |
-| 0:41 | Freigeben darf nur, wer die Rolle dafür hat. (Die Forscherin hat sie nicht: Der Dienst antwortet mit 403.) |
-| 0:47 | Anmelden als freigabe.test. (Testkonto mit der Rolle „Freigabe für den Transfer“; die eingefrorene Kohorte bleibt.) |
-| 0:53 | Pseudonymisieren, prüfen, in Teilen senden. (Ohne Kopie vorab; verschlüsselt; Standort B bestätigt jeden Teil.) |
-| 0:58 | Am Ziel: Gegenprobe 2, dann freigegeben. (DICOM geht per STOW-RS ins Archiv des Ziels; die Zeit im Bild stammt aus dieser Aufnahme.) |
-| 1:05 | Vorher und nachher: Label entfernt, Bild unverändert. (Links Standort A, rechts das Pseudonym an Standort B.) |
-| 1:11 | *Messkarte:* Gemessen am 19.11.2026. 62,4 GB in 299 Teilen trotz 4 eingespielter Abbrüche (simuliert); 0 bestätigte Teile doppelt gesendet. 96 von 96 Bildbereiche bitgleich zum Original; Prüfsummen 41 von 41 Dateien gleich. 0 Fehler in 4 Kohorten über 10.000 synthetische Patientinnen und Patienten, gegen die bekannte Wahrheit. 5 Korrekturen an WSI-Anon, gefunden mit Gegenprobe und Speicherprüfung, offen im Repository. Ein Rechner, zwei Standorte simuliert; Testbilder CC0, Fälle synthetisch; Messprotokoll im Repository |
-| 1:20 | *Schlusskarte:* Selbst ausprobieren: github.com/panoherbe/schnittweise. docker build, dann die Schnellprobe; die ganze Vorführung mit docker compose. Code MIT; WSI-Anon (EMPAIA, MIT) mit dokumentierten Korrekturen; Testbilder OpenSlide (CC0); Fälle und große Dateien synthetisch; Panagiotis Herbe |
+| 0:00 | *Titelkarte:* schnittweise · Prototyp 0.1.0. „Gewebeschnitte für die Forschung weitergeben.“ Fälle aus FHIR wählen, in der EMPAIA-Workbench auswerten, pseudonymisieren, doppelt prüfen und über das Data Sharing Framework in Teilen senden, ohne Kopie vorab. Rundgang ohne Ton, aufgenommen am 03.12.2026; Panagiotis Herbe, panoherbe.com |
+| 0:05 | Anmelden über Keycloak des Standorts. (Testkonto mit der Rolle „Forschung“, Testinstanz auf diesem Rechner.) |
+| 0:19 | Kohorte wählen: Diagnose, Färbung, Zeitraum. (Die Vorschau fragt den FHIR-Server: 10.000 synthetische Patientinnen und Patienten.) |
+| 0:28 | Für den Rundgang: die sechs Fälle mit Bild. (Die synthetischen Fälle haben keine Bilddateien; Bilder haben die sechs Fälle mit offenen Testdateien (CC0).) |
+| 0:36 | Einfrieren: Die Kohorte bleibt, wie sie ist. (Gespeichert als FHIR Group und List; neue Fälle ändern sie nicht.) |
+| 0:43 | Die Fälle mit ihren Bildern, direkt aus der Ablage. (Das Label auf dem Glas, oft mit Name oder Fallnummer, bleibt am Standort.) |
+| 0:50 | Dieselben Fälle in die EMPAIA-Workbench geben. (Der Kohortendienst legt sie als Cases und Slides an, wie der Datenimport der Plattform.) |
+| 0:57 | In der Workbench der EMPAIA-Plattform 3.9.5. (Client und Dienste der Plattform unverändert; Gewebe und Beschreibung kommen aus FHIR.) |
+| 1:03 | Das Präparat im Viewer der Workbench. (Die Plattform liest das Bild selbst aus der Ablage, nur lesend; Kacheln über den Workbench Service.) |
+| 1:10 | Eine KI-App der Plattform hat es ausgewertet. (Beispiel-App TA03, unverändert, gestartet über die Schnittstelle der Workbench.) |
+| 1:18 | Freigeben darf nur, wer die Rolle dafür hat. (Die Forscherin hat sie nicht: Der Dienst antwortet mit 403.) |
+| 1:25 | Anmelden als freigabe.test. (Testkonto mit der Rolle „Freigabe für den Transfer“; die eingefrorene Kohorte bleibt.) |
+| 1:32 | Pseudonymisieren, prüfen, in Teilen senden. (Über zwei echte DSF-Server, verschlüsselt, ohne Kopie vorab; Standort B bestätigt jeden Teil.) |
+| 1:38 | Am Ziel: Gegenprobe 2, dann freigegeben. (DICOM geht per STOW-RS ins Archiv des Ziels; die Zeit im Bild stammt aus dieser Aufnahme.) |
+| 1:47 | Vorher und nachher: Label entfernt, Bild unverändert. (Links Standort A, rechts das Pseudonym an Standort B.) |
+| 1:53 | *Messkarte:* Gemessen am 03.12.2026. 62,4 GB in 299 Teilen über zwei echte DSF-Server (2.1.3), trotz 5 eingespielter Störungen (simuliert); 0 Teile doppelt übertragen. 96 von 96 Bildbereichen bitgleich zum Original; Prüfsummen 41 von 41 Dateien gleich. 6 von 6 Präparaten in der EMPAIA-Workbench 3.9.5, Abmessungen gleich; Beispiel-App fertig nach 2,1 s. 0 Fehler in 4 Kohorten über 10.000 synthetische Patientinnen und Patienten, gegen die bekannte Wahrheit. Ein Rechner, beide Standorte; Netzstrecke und Störungen simuliert; Testbilder CC0, Fälle synthetisch; Messprotokoll im Repository |
+| 2:02 | *Schlusskarte:* Selbst ausprobieren: github.com/panoherbe/schnittweise. docker build, dann die Schnellprobe; die ganze Vorführung mit docker compose. Code MIT · EMPAIA 3.9.5 und DSF 2.1.3 unverändert · 5 Korrekturen an WSI-Anon, von EMPAIA übernommen (3.10.0) · Testbilder OpenSlide (CC0) · Fälle und große Dateien synthetisch; Panagiotis Herbe |
 
 </details>
+
+## Wörter kurz erklärt
+
+| Wort | Bedeutung |
+|---|---|
+| WSI (Whole Slide Image) | der ganze Objektträger als Bild, oft mehrere Gigabyte, in Herstellerformaten oder als DICOM |
+| Label | das Etikett auf dem Glas, oft mit Name, Barcode oder Fallnummer; der Scanner fotografiert es mit |
+| FHIR | internationaler Standard für Gesundheitsdaten; hier: Befunde, Proben und Objektträger der Fälle |
+| Kohorte | eine gespeicherte Auswahl von Fällen; eingefroren bleibt sie gleich, auch wenn neue Fälle dazukommen |
+| EMPAIA-Plattform | offene Plattform (MIT) für KI in der Pathologie: Workbench, Clinical Data Service, KI-Apps |
+| DSF (Data Sharing Framework) | offene Software (Apache 2.0), mit der Standorte Daten über FHIR austauschen; jeder Standort hat seinen Server |
+| Pseudonym | Ersatzkennung; die Zuordnung zur echten Kennung bleibt beim Pseudonymisierungsdienst des Standorts |
+| Änderungsplan | „an dieser Stelle diese Bytes“: daraus entstehen die gesendeten Teile, ohne bereinigte Kopie vorab |
+| Gegenprobe | eine zweite, unabhängige Suche nach Kennungen in genau dem, was gesendet bzw. empfangen wurde |
+| mTLS | beide Seiten weisen sich mit einem Zertifikat aus; so erkennt der DSF-Server die Organisation |
 
 ## Kontakt
 
@@ -152,14 +210,20 @@ Panagiotis Herbe · [panoherbe.com](https://www.panoherbe.com) · kontakt@panohe
 |---|---|---|
 | Keycloak 26.8.2 | Anmeldung (OpenID Connect), Rollen „forschung“ und „transfer-freigabe“ | `betrieb/keycloak/` |
 | Blaze 1.13.0 | FHIR-Server mit Token-Prüfung (Aussteller, Zielgruppe „fhir“) | `compose.yaml` |
-| Kohortendienst | Kohorte anlegen, Vorschau, einfrieren (`Group` + `List`), Fallliste in der Form der Medical Data API v3 von EMPAIA, Bild über OpenSlide bzw. DICOMweb | `schnittweise/dienste/kohorten.py` |
+| Kohortendienst | Kohorte anlegen, Vorschau, einfrieren (`Group` + `List`), Fallliste in der Form der Medical Data API v3, Bild über OpenSlide bzw. DICOMweb, Freigabe, „An die Workbench geben“ | `schnittweise/dienste/kohorten.py`, `schnittweise/empaia.py` |
+| EMPAIA-Plattform 3.9.5 | Workbench, Medical Data Service, Clinical Data Service mit seinen Datei-Plug-ins, KI-Apps über die App API v3; unverändert aus [gitlab.com/empaia/platform](https://gitlab.com/empaia/platform) | `compose.empaia.yaml`, `betrieb/empaia/` |
 | Planer | Änderungsplan je Datei: Herstellerformate über WSI-Anon mit aufzeichnender Dateischicht, DICOM WSI über eigenen Planer (PS3.15 Basisprofil, Auszug) | `schnittweise/formate/`, `wsianon_plan/` |
 | Gegenproben | vor dem Versand gegen die Spuren des Originals, am Ziel nach Regeln | `schnittweise/gegenprobe.py` |
-| Transfer | Teile ≤ 200 MiB, AES-256-GCM mit für die Empfängerin gekapseltem Schlüssel, Quittung, Löschen, Wiederaufnahme, Aufräumen nach 24 h | `schnittweise/transfer.py`, `schnittweise/krypto.py` |
-| DSF-Stellvertreter | `Binary` (roh, Range, Löschen) und `Task` je Standort | `schnittweise/dienste/dsf_stellvertreter.py` |
+| Transfer | Teile ≤ 200 MiB, AES-256-GCM mit für die Empfängerin gekapseltem Schlüssel, Quittung, endgültiges Löschen, Wiederaufnahme, Aufräumen nach 24 h | `schnittweise/transfer.py`, `schnittweise/krypto.py` |
+| DSF 2.1.3 | je Standort FHIR-Proxy (mTLS), FHIR-App und PostgreSQL 18 aus den offiziellen Images; Prozessbeschreibung, Task-Profil und Codesystem des Transfers | `compose.dsf.yaml`, `betrieb/dsf-echt/` |
+| DSF-Anbindung | DocumentReference mit Lese-Tags als Sicherheitskontext, `Binary` roh mit `X-Security-Context` und `Prefer: return=minimal`, Abruf per HTTP-Range, Task `requested` → `in-progress` → `completed`, `$permanent-delete`; ganze Zahlen über 2^31 − 1 als `decimal` | `schnittweise/dsf.py` |
+| Netzstrecke, Störungen | tc netem am WAN-Ausgang beider DSF-Proxys; Netz für einige Sekunden weg, Neustart einer FHIR-App (simuliert) | `betrieb/dsf-echt/netem/`, `betrieb/dsf-echt/stoerer.sh` |
 | Zielablage | Gegenprobe 2, DICOM per STOW-RS ins Archiv, Herstellerformate in die Objektablage | `schnittweise/lauf.py` |
+| DSF-Stellvertreter | dieselben Wege ohne Server, für Tests und Schnellprobe | `schnittweise/dienste/dsf_stellvertreter.py` |
 
 ### Starten
+
+Grundstapel (Anmeldung, FHIR-Server, Bildarchive, Kohortendienst, Empfängerin):
 
 ```bash
 python3 werkzeuge/einrichten.py           # Geheimnisse in .env, Realm, Schlüssel (nichts davon im Repo); braucht cryptography
@@ -171,14 +235,40 @@ docker compose --profile werkzeug run --rm werkzeug python werkzeuge/demo_einric
 ```
 
 Danach `http://localhost:18090` öffnen. Testkonten: `forschung.test` (Rolle Forschung) und `freigabe.test` (dazu die
-Rolle Freigabe für den Transfer); ihre Passwörter stehen in `.env`. `einrichten.py` braucht Python 3.12 oder neuer
-mit dem Paket `cryptography` (`pip install cryptography`). Für den Großdatei-Lauf lädt `testdaten_laden.py … --mit-gross`
-zusätzlich Hamamatsu-1.ndpi (6,9 GB).
+Rolle Freigabe für den Transfer); ihre Passwörter stehen in `.env`.
+
+Zwei echte DSF-Server statt der Stellvertreter:
+
+```bash
+python3 betrieb/dsf-echt/einrichten.py    # Test-CA, Zertifikate, Init-Bundles in arbeit/dsf-echt (nie im Repo)
+docker compose -f compose.dsf.yaml --env-file arbeit/dsf-echt/dsf.env up -d --wait
+docker run --rm --network schnittweise-dsf_wan -v "$PWD/arbeit:/arbeit" schnittweise \
+    python werkzeuge/dsf_echt_laden.py --arbeit /arbeit/dsf-echt
+docker compose -f compose.yaml -f compose.dsf-anbindung.yaml up -d kohorten empfaenger-b
+```
+
+Die EMPAIA-Plattform (eigenes Repository, nach ihrer Anleitung; `EMPAIA_WSI_DIR` auf `./daten/wsi` dieses
+Repositorys, Port-Präfix 27):
+
+```bash
+git clone https://gitlab.com/empaia/platform.git empaia-platform && cd empaia-platform
+cp sample.env .env    # EMPAIA_WSI_DIR=<schnittweise>/daten/wsi, EMPAIA_PORT_PREFIX=27
+docker compose build && docker compose up -d --wait
+python3 scripts/build_sample_apps.py _TA03   # Beispiel-App; Eintragen im Marktplatz wie scripts/import_test_data.py
+cd ../schnittweise && docker compose -f compose.yaml -f compose.empaia.yaml -f compose.dsf-anbindung.yaml up -d kohorten
+```
+
+Die Workbench steht dann unter `http://localhost:27057`.
 
 ### Messen
 
-- Transfer: `werkzeuge/messen_transfer.py --eingang … --abbrueche` (große Testdateien: `werkzeuge/grosse_testdatei.py`)
+- Transfer über echte DSF-Server: `werkzeuge/messen_transfer.py --eingang … --abbrueche --dsf-echt arbeit/dsf-echt`
+  (Neustart-Störungen führt `betrieb/dsf-echt/stoerer.sh` daneben aus; große Testdateien: `werkzeuge/grosse_testdatei.py`).
+  Je Standort genau eine Empfängerin: die Demo-Empfängerin vorher stoppen (`docker compose stop empfaenger-b`), die
+  DSF-Server frisch starten (`docker compose -f compose.dsf.yaml … down -v`, dann `up` und `dsf_echt_laden.py`).
+- Schnittstellen der DSF-Server einzeln: `werkzeuge/dsf_echt_probe.py`
 - Kohorten und Ende zu Ende: `werkzeuge/demo_einrichten.py … --patienten 10000`, dann `werkzeuge/messen_kohorten.py`
+- Kohorte in der EMPAIA-Workbench: `werkzeuge/messen_empaia.py`, App-Lauf: `betrieb/empaia/app_lauf.py`
 - Protokoll aus den Ergebnisdateien: `werkzeuge/protokoll.py nachweis/<Datum>`
 - In zwei Minuten ohne Download: `werkzeuge/schnellprobe.py` (zwei synthetische Präparate, vier Abbrüche)
 
@@ -191,6 +281,7 @@ zusätzlich Hamamatsu-1.ndpi (6,9 GB).
 - WSI-Anon (EMPAIA, MIT) liegt unverändert unter `fremd/wsi-anon/`; Korrekturen werden beim Bau angewandt.
 - OpenSlide (LGPL 2.1) über `openslide-bin`, unverändert und dynamisch geladen; wsidicom (Apache 2.0), pydicom (MIT),
   tifffile (BSD).
-- Schrift der Oberfläche: Albert Sans (SIL Open Font License 1.1, `schnittweise/dienste/schrift/OFL.txt`).
-- Container-Images unverändert aus ihren Registries, nicht Teil dieses Repositorys: Keycloak und Blaze (Apache 2.0),
-  Orthanc (GPL 3.0, DICOMweb-Plug-in AGPL 3.0).
+- Schrift der Oberfläche und der Wortmarke: Albert Sans (SIL Open Font License 1.1, `schnittweise/dienste/schrift/OFL.txt`).
+- Container-Images unverändert aus ihren Registries, nicht Teil dieses Repositorys: Keycloak, Blaze und DSF (Apache
+  2.0), PostgreSQL (PostgreSQL License), Orthanc (GPL 3.0, DICOMweb-Plug-in AGPL 3.0). Die EMPAIA-Plattform (MIT) baut
+  man aus ihrem eigenen Repository.

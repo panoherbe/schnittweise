@@ -96,11 +96,11 @@ def transfer_abschnitt(name: str, e: dict) -> list[str]:
     z.append("| Präparat | Format | Planer | Dateien | Größe (MB) | beim Planen gelesen (MB) | Anteil | Planen (s) | Gegenprobe 1 |")
     z.append("|---|---|---|---:|---:|---:|---:|---:|---|")
     for p in e["praeparate"]:
-        g = p["gegenprobe1"]
+        gp = p["gegenprobe1"]
         anteil = p["planen"]["gelesen_bytes"] / p["groesse_bytes"] * 100
         z.append(f"| {p['eingang']} | {p['format']} | {planer(p)} | {p['dateien']} | {mb(p['groesse_bytes'])} | "
                  f"{mb(p['planen']['gelesen_bytes'])} | {de(anteil, 2 if anteil < 1 else 0)} % | {s(p['planen']['sekunden'])} | "
-                 f"{'ohne Rest' if g['bestanden'] else 'gesperrt: ' + '; '.join(g['befunde'][:2])} |")
+                 f"{'ohne Rest' if gp['bestanden'] else 'gesperrt: ' + '; '.join(gp['befunde'][:2])} |")
     z.append("")
     ueber = [p for p in e["praeparate"] if p["planen"]["gelesen_bytes"] > p["groesse_bytes"]]
     if ueber:
@@ -314,6 +314,12 @@ def auf_einen_blick(transfers: list[tuple[str, dict]], kohorten: list[tuple[str,
             z.append(f"- **EMPAIA-Workbench** (`empaia.json`): {zw['slides_in_workbench']} von {len(w['faelle'])} Präparaten der Kohorte "
                      f"in der Workbench, Abmessungen {zw['abmessungen_gleich']} von {len(w['faelle'])} gleich"
                      + (f"; Beispiel-App {app['status']} nach {s(app['sekunden_run_bis_completed'])} s." if app else "."))
+        if ordner and (ordner / "durchgang.json").exists():
+            dg = lesen(ordner / "durchgang.json")
+            ok = dg["reihenfolge"] and dg["ziel"]["freigegeben"] == dg["ziel"]["praeparate"] and dg["app"]["status"] == "COMPLETED"
+            z.append(f"- **Ein Durchgang Ende zu Ende** (`durchgang.json`): Kohorte → Workbench mit KI-App → DSF-Server → "
+                     f"Zielablage ohne Unterbrechung, {dg['ziel']['freigegeben']} von {dg['ziel']['praeparate']} Präparaten "
+                     f"freigegeben" + ("." if ok else "; ABWEICHUNG, siehe unten."))
     if kohorten:
         n, k = kohorten[-1]
         abw = sum(x["fehlend"] + x["zuviel"] for x in k["kohorten"].values())
@@ -332,6 +338,39 @@ def auf_einen_blick(transfers: list[tuple[str, dict]], kohorten: list[tuple[str,
 
 
 # --- DSF und EMPAIA -------------------------------------------------------------------------------------------------
+
+def durchgang_abschnitt(ordner: Path) -> list[str]:
+    """Ein Durchgang der Vorführung Ende zu Ende (werkzeuge/durchgang_belegen.py), aufgenommen als Rundgang."""
+    d = ordner / "durchgang.json"
+    if not d.exists():
+        return []
+    e = lesen(d)
+    w, a, t, zl = e["workbench"], e["app"], e["transfer"], e["ziel"]
+    zs = t["zaehler"]
+    z = ["## Ein Durchgang Ende zu Ende", ""]
+    z.append(f"Lauf {zeit(w['am'])} · Commit `{commit(e)}` · Ergebnisdatei `durchgang.json` · derselbe Durchgang ist der "
+             "Rundgang im Video. Eine Kohorte geht ohne Unterbrechung durch alle Schritte: eingefroren, an die "
+             "EMPAIA-Workbench übergeben, dort von einer KI-App der Plattform ausgewertet, freigegeben, über die DSF-Server "
+             "gesendet und am Ziel geprüft. Fälle synthetisch, Testbilder CC0; **simuliert:** Pseudonymdienst, zweiter "
+             "Standort auf demselben Rechner. Diesen Lauf störte nichts.")
+    z.append("")
+    z.append("| Schritt | Ergebnis |")
+    z.append("|---|---|")
+    z.append(f"| Kohorte an die Workbench | {w['cases']} Cases mit {w['slides']} Slides in {s(w['sekunden'])} s angelegt |")
+    z.append(f"| KI-App der Plattform | `{a['app']}` {a['status']} nach {s(a['sekunden_run_bis_completed'])} s auf einem Präparat "
+             f"der Übergabe ({'ja' if a.get('slide_aus_der_uebergabe') else 'NEIN'}); Ausgabeprüfung der Plattform "
+             f"{'bestanden' if a.get('ausgaben_geprueft') else 'nicht bestanden'} |")
+    z.append(f"| Transfer über die DSF-Server | {t['praeparate']} Präparate, {t['dateien']} Dateien in {zs['hochgeladen']} Teilen, "
+             f"{s(t['sekunden'])} s; erneut hochgeladen {zs['erneut_hochgeladen']}, höchstens {zs['max_auf_server']} Teile "
+             f"gleichzeitig auf dem Server; Server des Senders: {', '.join(t['dsf_server_des_senders'])} |")
+    z.append(f"| Zielablage | {zl['freigegeben']} von {zl['praeparate']} Präparaten freigegeben, Gegenprobe 2 "
+             f"{zl['gegenprobe2_bestanden']} von {zl['praeparate']} ohne Rest; Prüfsummenliste {zl['dateien_liste_stimmt']} "
+             f"von {zl['dateien']} Dateien |")
+    z.append(f"| Reihenfolge | Übergabe vor App-Lauf vor Transfer: {'ja' if e['reihenfolge'] else 'NEIN'} |")
+    z.append("")
+    return z
+
+
 
 def dsf_abschnitt(ordner: Path) -> list[str]:
     datei = ordner / "dsf-probe.json"
@@ -460,6 +499,7 @@ def main(ordner: Path) -> Path:
     if kohorten:
         z += kohorten_abschnitt(kohorten, einrichten)
     z += empaia_abschnitt(ordner)
+    z += durchgang_abschnitt(ordner)
     z += umgebung_abschnitt(ordner)
     z += vorlaeufe_abschnitt(ordner)
     ziel = ordner / "PROTOKOLL.md"

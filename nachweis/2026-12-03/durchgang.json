@@ -1,0 +1,54 @@
+{
+ "datum": "2026-12-03T18:58:01+00:00",
+ "commit": "8a406f33376d9e363cfd66f6a87e2214ed54c30c",
+ "bezeichnung": "ein Durchgang der Vorführung (Rundgang): Kohorte, Workbench mit KI-App, Transfer über die DSF-Server, Zielablage; Fälle synthetisch, Testbilder CC0, Pseudonymdienst und zweiter Standort auf demselben Rechner simuliert",
+ "kohorte": "DIR5IEEYKUZJEQFN",
+ "workbench": {
+  "am": "2026-12-03T18:53:50Z",
+  "cases": 6,
+  "slides": 6,
+  "sekunden": 2.888
+ },
+ "app": {
+  "datum": "2026-12-03T18:53:56+0000",
+  "app": "org.empaia.vendor_name.tutorial_app_03.v3.0",
+  "status": "COMPLETED",
+  "eingaben": [
+   "my_rectangles",
+   "my_wsi"
+  ],
+  "ausgaben": [
+   "my_cells"
+  ],
+  "sekunden_run_bis_completed": 1.1,
+  "ausgaben_geprueft": true,
+  "slide_aus_der_uebergabe": true
+ },
+ "transfer": {
+  "start": "2026-12-03T18:56:00+00:00",
+  "ende": "2026-12-03T18:57:30+00:00",
+  "sekunden": 89.8,
+  "status": "fertig",
+  "zaehler": {
+   "hochgeladen": 37,
+   "erneut_hochgeladen": 0,
+   "quittiert": 37,
+   "max_auf_server": 2
+  },
+  "praeparate": 6,
+  "dateien": 37,
+  "dsf_server_des_senders": [
+   "https://dsf.standort-a.test"
+  ]
+ },
+ "ziel": {
+  "teile_empfangen": 37,
+  "doppelt_gemeldet": 0,
+  "dateien_liste_stimmt": 37,
+  "dateien": 37,
+  "gegenprobe2_bestanden": 6,
+  "freigegeben": 6,
+  "praeparate": 6
+ },
+ "reihenfolge": true
+}

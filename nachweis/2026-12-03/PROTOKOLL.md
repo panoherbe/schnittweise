@@ -10,6 +10,7 @@ Läufe gestartet am 03.12.2026 zwischen 17:11 und 19:00 Uhr (deutsche Zeit), nac
 - **Jeder Teil einmal geladen** (`abgleich-geladen.json`): geladene Bytes am Ziel = Summe der Teile in 2 von 2 Läufen; wiederholte Meldungen für schon gesicherte Teile (337) erkannt und nur quittiert.
 - **DSF-Schnittstellen** (`dsf-probe.json`): 11 von 11 Prüfungen am echten Server wie erwartet.
 - **EMPAIA-Workbench** (`empaia.json`): 6 von 6 Präparaten der Kohorte in der Workbench, Abmessungen 6 von 6 gleich; Beispiel-App COMPLETED nach 2,1 s.
+- **Ein Durchgang Ende zu Ende** (`durchgang.json`): Kohorte → Workbench mit KI-App → DSF-Server → Zielablage ohne Unterbrechung, 6 von 6 Präparaten freigegeben.
 - **Kohorten** (`kohorten-10000.json`, 10.000 synthetische Patientinnen und Patienten): 4 Kohorten, Abweichung zur bekannten Wahrheit 0; Vorschau im Median höchstens 0,384 s; eingefrorene Kohorte bleibt gleich, wenn neue Fälle dazukommen.
 - **Anmeldung:** 6 von 6 Prüfungen wie erwartet (ohne Token 401, fremde Zielgruppe 401, fehlende Rolle 403, Dienst-Token 200).
 - **Tests** (`tests.txt`): 57 von 57 bestanden, 13,1 s.
@@ -33,7 +34,7 @@ Gegenstelle: zwei echte DSF-Server (Data Sharing Framework 2.1.3 (v2.1.3/e1bedf2
 |---|---|
 | Dateien, Teile | 4, 299 |
 | Nutzdaten | 62.381 MB |
-| Dauer, Durchsatz | 5.878 s, 10,6 MB/s (beide Standorte auf einem Rechner, ohne Netzstrecke; Störungen und Wiederanlauf eingerechnet) |
+| Dauer, Durchsatz | 5.878 s, 10,6 MB/s (über die simulierte Netzstrecke; Störungen und Wiederanlauf eingerechnet) |
 | Spitzen-Speicher Sender / Empfängerin | 102 / 101 MiB |
 | Teile gleichzeitig auf dem Server (höchstens; am Ende) | 2; 0 |
 | Hochgeladen, davon erneut | 299, 0 (verwaiste Teile beim Neustart gelöscht: 0) |
@@ -64,7 +65,7 @@ Gelesen heißt nicht kopiert: Der Planer liest Köpfe und Kennungsfelder, der Fi
 |---|---|
 | Dateien, Teile | 37, 37 |
 | Nutzdaten | 707 MB |
-| Dauer, Durchsatz | 97,5 s, 7,3 MB/s (beide Standorte auf einem Rechner, ohne Netzstrecke; Störungen und Wiederanlauf eingerechnet) |
+| Dauer, Durchsatz | 97,5 s, 7,3 MB/s (über die simulierte Netzstrecke; Störungen und Wiederanlauf eingerechnet) |
 | Spitzen-Speicher Sender / Empfängerin | 236 / 180 MiB |
 | Teile gleichzeitig auf dem Server (höchstens; am Ende) | 2; 0 |
 | Hochgeladen, davon erneut | 37, 0 (verwaiste Teile beim Neustart gelöscht: 0) |
@@ -164,6 +165,18 @@ Lauf 03.12.2026, 19:00 Uhr · Commit `e0f3936` · Ergebnisdatei `empaia.json` ·
 | DIR5BXNNPXARDQNP | {'tag': 'BREAST', 'mappings': {'EN': 'Breast', 'DE': 'Brust'}}, {'tag': 'H_AND_E', 'mappings': {'EN': 'H&E', 'DE': 'H&E'}} | 23.374 × 22.079 | 3 | 0,070 |
 
 **App-Lauf** (`empaia-app.json`, 03.12.2026, 19:00 Uhr): Die Beispiel-App `org.empaia.vendor_name.tutorial_app_03.v3.0` der Plattform lief unverändert auf Objektträger DIR5BXNNPXARDQM2 (46.000 × 32.914 Pixel) aus der Kohorte, gestartet über den Workbench Service wie im Workbench-Client: Status COMPLETED nach 2,1 s; Eingaben my_rectangles, my_wsi, Ausgaben my_cells; die Ausgabeprüfung der Plattform für diese App bestanden: ja.
+
+## Ein Durchgang Ende zu Ende
+
+Lauf 03.12.2026, 19:53 Uhr · Commit `8a406f3` · Ergebnisdatei `durchgang.json` · derselbe Durchgang ist der Rundgang im Video. Eine Kohorte geht ohne Unterbrechung durch alle Schritte: eingefroren, an die EMPAIA-Workbench übergeben, dort von einer KI-App der Plattform ausgewertet, freigegeben, über die DSF-Server gesendet und am Ziel geprüft. Fälle synthetisch, Testbilder CC0; **simuliert:** Pseudonymdienst, zweiter Standort auf demselben Rechner. Diesen Lauf störte nichts.
+
+| Schritt | Ergebnis |
+|---|---|
+| Kohorte an die Workbench | 6 Cases mit 6 Slides in 2,9 s angelegt |
+| KI-App der Plattform | `org.empaia.vendor_name.tutorial_app_03.v3.0` COMPLETED nach 1,1 s auf einem Präparat der Übergabe (ja); Ausgabeprüfung der Plattform bestanden |
+| Transfer über die DSF-Server | 6 Präparate, 37 Dateien in 37 Teilen, 89,8 s; erneut hochgeladen 0, höchstens 2 Teile gleichzeitig auf dem Server; Server des Senders: https://dsf.standort-a.test |
+| Zielablage | 6 von 6 Präparaten freigegeben, Gegenprobe 2 6 von 6 ohne Rest; Prüfsummenliste 37 von 37 Dateien |
+| Reihenfolge | Übergabe vor App-Lauf vor Transfer: ja |
 
 ## Umgebung
 
