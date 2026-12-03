@@ -546,6 +546,16 @@ def main(ordner: Path) -> Path:
     if (ordner / "workbench-anmeldung.json").exists():
         d = lesen(ordner / "workbench-anmeldung.json")
         spaeter.append(("Anmeldung an der Workbench", d["datum"], commit(d)))
+    for name, titel in (("workbench-anmeldung-mit-korrektur.json", "Anmeldung mit der Korrektur aus MR !18"),
+                        ("workbench-client-anmeldung.json", "Anmeldung am Workbench-Client")):
+        if (ordner / name).exists():
+            d = lesen(ordner / name)
+            spaeter.append((titel, d["datum"], commit(d)))
+    if (ordner / "tests.txt").exists():
+        kopf = re.match(r"Commit ([0-9a-f]{7})[0-9a-f]*, (\S+)",
+                        (ordner / "tests.txt").read_text(encoding="utf-8").splitlines()[0])
+        if kopf:
+            spaeter.append(("Tests", kopf[2], kopf[1]))
     zeiten = sorted(zeiten + [deutsche_zeit(x[1]) for x in spaeter])
     if zeiten[0].date() == zeiten[-1].date():
         spanne = f"am {zeiten[0]:%d.%m.%Y} zwischen {zeiten[0]:%H:%M} und {zeiten[-1]:%H:%M} Uhr"

@@ -18,6 +18,7 @@ Start: `uvicorn --factory schnittweise.dienste.kohorten:aus_umgebung`.
 
 from __future__ import annotations
 
+from schnittweise import __version__
 import hashlib
 import io
 import os
@@ -309,7 +310,7 @@ def _merkmale(k: Kriterien) -> list[dict]:
 def app_erzeugen(e: Einstellungen) -> FastAPI:
     app = FastAPI(
         title="Kohortendienst (schnittweise)",
-        version="0.1.0",
+        version=__version__,
         description="Kohorten aus dem FHIR-Service, eingefroren als Group und List, Fallliste in der Form der Medical Data API v3.",
     )
     fhir = Fhir(e)

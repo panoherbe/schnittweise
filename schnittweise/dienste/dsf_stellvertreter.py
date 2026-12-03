@@ -18,6 +18,7 @@ DSF_ORGANISATION und DSF_ORGANISATIONEN („kennung=schluessel,…“).
 
 from __future__ import annotations
 
+from schnittweise import __version__
 import json
 import os
 import re
@@ -36,7 +37,7 @@ KENNUNG = re.compile(r"[0-9a-f]{32}")
 
 def app_erzeugen(ablage: Path, basis: str, eigene: str, organisationen: dict[str, str]) -> FastAPI:
     basis = basis.rstrip("/")
-    app = FastAPI(title=f"DSF-Stellvertreter {eigene}", version="0.1.0")
+    app = FastAPI(title=f"DSF-Stellvertreter {eigene}", version=__version__)
     sperre = threading.Lock()
     zaehler = {"binary_max_gleichzeitig": 0, "binary_angelegt": 0, "binary_geloescht": 0}
     binaries = ablage / "Binary"
