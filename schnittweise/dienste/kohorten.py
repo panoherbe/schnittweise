@@ -623,7 +623,11 @@ def app_erzeugen(e: Einstellungen) -> FastAPI:
     @app.get("/v1/config")
     def konfiguration() -> dict:
         """Öffentliche Angaben für die Anmeldung in der Oberfläche (OpenID Connect, Autorisierungscode mit PKCE)."""
-        return {"aussteller": e.aussteller, "client": os.environ.get("KC_OBERFLAECHE_CLIENT", "workbench")}
+        return {
+            "aussteller": e.aussteller,
+            "client": os.environ.get("KC_OBERFLAECHE_CLIENT", "workbench"),
+            "workbench": (e.empaia or {}).get("workbench") or None,  # Adresse der EMPAIA-Workbench, wenn eingerichtet
+        }
 
     @app.get("/v1/me")
     def ich(claims: dict = Depends(nutzer)) -> dict:

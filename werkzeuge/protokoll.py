@@ -3,8 +3,9 @@
     python werkzeuge/protokoll.py nachweis/2026-11-18
 
 Jede Zahl im Protokoll stammt aus einer Ergebnisdatei desselben Ordners (`transfer-*.json`, `kohorten-*.json`,
-`einrichten-*.json`, `vorlaeufe/*.json`). Simulierte Bestandteile (große Testdateien, Abbrüche, zweiter Standort auf
-demselben Rechner, Pseudonymdienst) sind als simuliert benannt. Zeiten in deutscher Zeit.
+`einrichten-*.json`, `dsf-probe.json`, `empaia*.json`, `vorlaeufe/*.json`, `tests.txt`, `umgebung.txt`). Simulierte
+Bestandteile (große Testdateien, Abbrüche und Störungen, Netzstrecke, zweiter Standort auf demselben Rechner,
+Pseudonymdienst) sind als simuliert benannt. Zeiten in deutscher Zeit.
 """
 
 from __future__ import annotations
@@ -83,8 +84,14 @@ def transfer_abschnitt(name: str, e: dict) -> list[str]:
     t = e["transfer"]
     titel = e.get("bezeichnung") or name
     z = [f"### {titel[0].upper() + titel[1:]}", ""]
+    g = e.get("gegenstelle", {"art": "Stellvertreter"})
+    echt = g.get("art") == "DSF (echt)"
     z.append(f"Lauf {zeit(e['datum'])} · Commit `{commit(e)}` · Ergebnisdatei `{name}` · Teile zu {e['teilgroesse_mib']} MiB, "
              f"höchstens {e['fenster']} gleichzeitig auf dem Server des Senders")
+    if echt:
+        z.append("")
+        z.append(f"Gegenstelle: zwei echte DSF-Server ({g['software']['name']} {g['software']['version']}, je Proxy mit mTLS, "
+                 f"FHIR-App und Datenbank). Netzstrecke (simuliert): {g.get('netzstrecke_simuliert') or 'keine'}.")
     z.append("")
     z.append("| Präparat | Format | Planer | Dateien | Größe (MB) | beim Planen gelesen (MB) | Anteil | Planen (s) | Gegenprobe 1 |")
     z.append("|---|---|---|---:|---:|---:|---:|---:|---|")
@@ -107,21 +114,26 @@ def transfer_abschnitt(name: str, e: dict) -> list[str]:
     stich = [a["stichproben"] for a in ab if a.get("stichproben")]
     status = [v["status"] for v in e["ziel"]["praeparate"].values()]
     zs = t["zaehler_sender"]
-    abbr = ", ".join(f"{ {'sender': 'Sender', 'empfaenger': 'Empfängerin', 'server_a': 'Server des Senders'}.get(a['art'], a['art']) } "
-                     f"nach {a['bei_quittiert']} quittierten Teilen" for a in t["abbrueche_simuliert"]) or "keine"
+    arten = {"sender": "Sender hart beendet", "empfaenger": "Empfängerin hart beendet",
+             "server_a": "DSF-Server des Senders neu gestartet" if echt else "Server des Senders gestoppt",
+             "netz_a": "Netzstrecke 15 s unterbrochen"}
+    abbr = ", ".join(f"{arten.get(a['art'], a['art'])} nach {a['bei_quittiert']} quittierten Teilen"
+                     for a in t["abbrueche_simuliert"]) or "keine"
     z.append("| Messgröße | Wert |")
     z.append("|---|---|")
     z.append(f"| Dateien, Teile | {t['dateien']}, {t['teile']} |")
     z.append(f"| Nutzdaten | {mb(t['nutzdaten_bytes'])} MB |")
-    z.append(f"| Dauer, Durchsatz | {s(t['sekunden'])} s, {de(t['durchsatz_mb_s'], 1)} MB/s (beide Standorte auf einem Rechner, "
-             f"ohne Netzstrecke; Abbrüche und Wiederanlauf eingerechnet) |")
+    wo = ("über die simulierte Netzstrecke" if echt and g.get("netzstrecke_simuliert")
+          else "beide Standorte auf einem Rechner, ohne Netzstrecke")
+    z.append(f"| Dauer, Durchsatz | {s(t['sekunden'])} s, {de(t['durchsatz_mb_s'], 1)} MB/s ({wo}; Störungen und Wiederanlauf "
+             f"eingerechnet) |")
     z.append(f"| Spitzen-Speicher Sender / Empfängerin | {de(t['sender_spitzenspeicher_mib'], 0)} / "
              f"{de(t['empfaenger_spitzenspeicher_mib'], 0)} MiB |")
     z.append(f"| Teile gleichzeitig auf dem Server (höchstens; am Ende) | {t['teile_max_gleichzeitig_auf_server']}; "
              f"{t['teile_am_ende_auf_server']} |")
     z.append(f"| Hochgeladen, davon erneut | {zs['hochgeladen']}, {zs['erneut_hochgeladen']} (verwaiste Teile beim Neustart "
              f"gelöscht: {zs.get('verwaist_geloescht', 0)}) |")
-    z.append(f"| Eingespielte Abbrüche (simuliert) | {abbr} |")
+    z.append(f"| Eingespielte Störungen (simuliert) | {abbr} |")
     z.append(f"| Zielablage | {status.count('freigegeben')} von {len(status)} Präparaten freigegeben (Gegenprobe 2) |")
     z.append(f"| SHA-256 empfangen = aus Original und Plan berechnet | {sum(a['sha256_gleich'] for a in ab)} von {len(ab)} Dateien |")
     if stich:
@@ -293,6 +305,85 @@ def auf_einen_blick(transfers: list[tuple[str, dict]], kohorten: list[tuple[str,
     return z
 
 
+
+# --- DSF und EMPAIA -------------------------------------------------------------------------------------------------
+
+def dsf_abschnitt(ordner: Path) -> list[str]:
+    datei = ordner / "dsf-probe.json"
+    if not datei.exists():
+        return []
+    e = lesen(datei)
+    sw = e.get("dsf", {}).get("software", {})
+    z = ["## Probe gegen zwei echte DSF-Server", ""]
+    z.append(f"Lauf {zeit(e['datum'])} · Commit `{commit(e)}` · Ergebnisdatei `dsf-probe.json` · {sw.get('name', 'DSF')} "
+             f"{sw.get('version', '')}, FHIR {e.get('dsf', {}).get('fhirVersion', '')}; Standort A sendet, Standort B empfängt, "
+             "jeder mit seinem eigenen Zertifikat.")
+    z.append("")
+    z.append("| Prüfung | wie erwartet |")
+    z.append("|---|---|")
+    for p in e["pruefungen"]:
+        z.append(f"| {p['pruefung']} | {'ja' if p['wie_erwartet'] else 'NEIN'} |")
+    z.append("")
+    return z
+
+
+def empaia_abschnitt(ordner: Path) -> list[str]:
+    datei = ordner / "empaia.json"
+    if not datei.exists():
+        return []
+    e = lesen(datei)
+    u, zs = e["uebergabe"], e["zusammenfassung"]
+    z = ["## Kohorte in der EMPAIA-Workbench", ""]
+    z.append(f"Lauf {zeit(e['datum'])} · Commit `{commit(e)}` · Ergebnisdatei `empaia.json` · EMPAIA-Plattform {e.get('empaia')} "
+             "(lokale Bereitstellung aus dem öffentlichen Repository, unverändert). Die eingefrorene Kohorte "
+             f"({e['kohorte']['eingefroren']['patienten']} Patientinnen und Patienten, {e['kohorte']['eingefroren']['objekttraeger']} "
+             "Objektträger mit offenen Testbildern) geht über die private Schnittstelle des Medical Data Service und den ID-Mapper "
+             "an die Plattform; gelesen wird danach über den Workbench Service, so wie der Workbench-Client liest.")
+    z.append("")
+    z.append("| Messgröße | Wert |")
+    z.append("|---|---|")
+    z.append(f"| Angelegt | {u['cases']} Cases, {u['slides']} Slides in {s(u['sekunden'])} s; zweiter Aufruf legt nichts doppelt an: "
+             f"{'ja' if e['zweiter_aufruf_gleich'] else 'NEIN'} |")
+    z.append(f"| In der Workbench sichtbar | {zs['slides_in_workbench']} von {len(e['faelle'])} Slides |")
+    z.append(f"| Abmessungen (EMPAIA-Plug-in) = eigene Lesung (OpenSlide bzw. wsidicom) | {zs['abmessungen_gleich']} von "
+             f"{len(e['faelle'])} |")
+    z.append(f"| Kachel der Ebene 0 über den Workbench Service | {zs['kacheln_200']} von {len(e['faelle'])} mit Status 200, "
+             f"Median {s(zs['kachel_median_s'])} s |")
+    z.append("")
+    z.append("| Slide | Gewebe, Färbung | Abmessungen | Ebenen | Kachel (s) |")
+    z.append("|---|---|---|---:|---:|")
+    for f in e["faelle"]:
+        b, h = f["empaia_abmessungen"]
+        z.append(f"| {f['objekttraeger']} | {f['gewebe']}, {f['faerbung']} | {de(b)} × {de(h)} | {f['empaia_ebenen']} | {s(f['kachel_s'])} |")
+    z.append("")
+    app = ordner / "empaia-app.json"
+    if app.exists():
+        a = lesen(app)
+        b, h = a["praeparat_abmessungen"]
+        z.append(f"**App-Lauf** (`empaia-app.json`, {zeit(a['datum'])}): Die Beispiel-App `{a['app']}` der Plattform lief unverändert "
+                 f"auf Objektträger {a['objekttraeger']} ({de(b)} × {de(h)} Pixel) aus der Kohorte, gestartet über den Workbench "
+                 f"Service wie im Workbench-Client: Status {a['status']} nach {s(a['sekunden_run_bis_completed'])} s; Eingaben "
+                 f"{', '.join(a['eingaben'])}, Ausgaben {', '.join(a['ausgaben'])}; die Ausgabeprüfung der Plattform für diese App "
+                 f"bestanden: {'ja' if a['ausgaben_geprueft'] else 'NEIN'}.")
+        z.append("")
+    return z
+
+
+def umgebung_abschnitt(ordner: Path) -> list[str]:
+    datei = ordner / "umgebung.txt"
+    if not datei.exists():
+        return []
+    zeilen = datei.read_text(encoding="utf-8").strip().splitlines()
+    z = ["## Umgebung", "", "Aus `umgebung.txt` (Image-Kennungen gekürzt):", ""]
+    for zeile in zeilen[1:]:
+        if zeile.startswith("EMPAIA"):
+            z.append(f"- {zeile}")
+        else:
+            name, _, kennung = zeile.partition(" ")
+            z.append(f"- `{name}` ({kennung.replace('sha256:', '')[:12]})")
+    z.append("")
+    return z
+
 # --- Gesamt ---------------------------------------------------------------------------------------------------------
 
 def main(ordner: Path) -> Path:
@@ -303,7 +394,8 @@ def main(ordner: Path) -> Path:
     for d in ordner.glob("einrichten-*.json"):
         e = lesen(d)
         einrichten[e["fhir"]["patienten"]] = (d.name, e)
-    haupt = [e for _, e in transfers + kohorten]  # Vorläufe zählen nicht zum Messtag
+    weitere = [lesen(ordner / n) for n in ("dsf-probe.json", "empaia.json") if (ordner / n).exists()]
+    haupt = [e for _, e in transfers + kohorten] + weitere  # Vorläufe zählen nicht zum Messtag
     zeiten = sorted(deutsche_zeit(e["datum"]) for e in haupt)
     rechner = (transfers or kohorten)[0][1]["rechner"]
     commits = sorted({commit(e) for e in haupt})
@@ -315,12 +407,17 @@ def main(ordner: Path) -> Path:
     herkunft = (" Der gemessene Code liegt unverändert in diesem Repository; was seitdem geändert wurde, zeigt "
                 "[`HERKUNFT.md`](HERKUNFT.md).") if (ordner / "HERKUNFT.md").exists() else ""
     z = [f"# Messprotokoll {zeiten[0]:%d.%m.%Y}", ""]
+    echt = any(e.get("gegenstelle", {}).get("art") == "DSF (echt)" for _, e in transfers)
+    standorte = ("Beide Standorte laufen dort als echte DSF-Server (je Proxy mit mTLS, FHIR-App, Datenbank); dazwischen liegt "
+                 "eine simulierte Netzstrecke." if echt else "Beide Standorte laufen dort, ohne Netzstrecke dazwischen.")
+    simuliert = ("die großen Testdateien, die Störungen, die Netzstrecke, der zweite Standort auf demselben Rechner und der "
+                 "Pseudonymdienst" if echt else "die großen Testdateien, die Abbrüche, der zweite Standort auf demselben Rechner "
+                 "und der Pseudonymdienst")
     z.append(f"Läufe gestartet {spanne} (deutsche Zeit), nacheinander auf einem Rechner ({rechner['prozessoren']} Kerne, Linux, "
-             f"Docker), mit dem Code von Commit {', '.join(f'`{c}`' for c in commits)}.{herkunft} Beide Standorte laufen dort, ohne "
-             "Netzstrecke dazwischen. **Testdaten:** offene OpenSlide-Testdateien (CC0) und synthetische Fälle und Dateien; "
-             "nichts davon betrifft echte Personen. **Simuliert:** die großen Testdateien, die Abbrüche, der zweite Standort "
-             "auf demselben Rechner und der Pseudonymdienst. Jede Zahl stammt aus der genannten Ergebnisdatei in diesem Ordner; "
-             "erzeugt mit `werkzeuge/protokoll.py`.")
+             f"Docker), mit dem Code von Commit {', '.join(f'`{c}`' for c in commits)}.{herkunft} {standorte} **Testdaten:** "
+             "offene OpenSlide-Testdateien (CC0) und synthetische Fälle und Dateien; nichts davon betrifft echte Personen. "
+             f"**Simuliert:** {simuliert}. Jede Zahl stammt aus der genannten Ergebnisdatei in diesem Ordner; erzeugt mit "
+             "`werkzeuge/protokoll.py`.")
     z.append("")
     z += auf_einen_blick(transfers, kohorten)
     t = tests_zeile(ordner)
@@ -330,8 +427,11 @@ def main(ordner: Path) -> Path:
         z += ["## Transfer", ""]
         for name, e in transfers:
             z += transfer_abschnitt(name, e)
+    z += dsf_abschnitt(ordner)
     if kohorten:
         z += kohorten_abschnitt(kohorten, einrichten)
+    z += empaia_abschnitt(ordner)
+    z += umgebung_abschnitt(ordner)
     z += vorlaeufe_abschnitt(ordner)
     ziel = ordner / "PROTOKOLL.md"
     ziel.write_text("\n".join(z).rstrip() + "\n", encoding="utf-8")

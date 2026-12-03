@@ -86,13 +86,27 @@ def sender(cfg: dict, fortsetzen: str | None) -> str:
         transfer = s.starten(dateien, schluessel, cfg.get("beziehungen"))
         (zustand / "transfer.txt").write_text(transfer)
     log = logging.getLogger("schnittweise.lauf")
+    abgelehnt = 0
     while True:
         try:
             s.fortsetzen(s.laden(transfer))
             while not s.schritt(transfer):
                 puls()
+                abgelehnt = 0
                 time.sleep(cfg.get("takt", 0.05))
             break
+        except httpx.HTTPStatusError as e:
+            code = e.response.status_code
+            if 400 <= code < 500 and code not in (404, 408, 409, 429):
+                # Der Server lehnt die Anfrage ab (Rechte, Profil): ein Wiederholen hilft nicht, nach 5 Mal abbrechen
+                abgelehnt += 1
+                log.error("abgelehnt (%s): %s", code, e)
+                if abgelehnt >= 5:
+                    raise
+            else:
+                log.warning("Serverfehler (%s); neuer Versuch in 2 s", code)
+            puls()
+            time.sleep(2.0)
         except httpx.HTTPError as e:
             # Server oder Netz kurz weg: der Teil bleibt offen und wird beim nächsten Durchlauf neu erzeugen
             log.warning("Netzfehler (%s); neuer Versuch in 2 s", type(e).__name__)

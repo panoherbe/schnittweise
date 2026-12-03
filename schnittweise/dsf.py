@@ -285,13 +285,16 @@ class DsfKlient:
         self._http.close()
 
 
+INT32 = 2**31 - 1  # FHIR integer ist 32 Bit; Byte-Positionen großer WSI liegen darüber (gemessen: DSF lehnt ab, 403)
+
+
 def eingabe(code: str, wert) -> dict:
-    """Nutzdaten-Eingabe eines Tasks."""
+    """Nutzdaten-Eingabe eines Tasks; ganze Zahlen über 2^31 − 1 als decimal (FHIR integer ist 32 Bit)."""
     typ = {"coding": [{"system": SYSTEM_TRANSFER, "code": code}]}
     if isinstance(wert, str) and wert.startswith("http"):
         return {"type": typ, "valueReference": {"reference": wert}}
     if isinstance(wert, int):
-        return {"type": typ, "valueInteger": wert}
+        return {"type": typ, ("valueInteger" if -INT32 - 1 <= wert <= INT32 else "valueDecimal"): wert}
     return {"type": typ, "valueString": wert}
 
 
@@ -302,6 +305,10 @@ def werte(task: dict) -> dict:
         codes = [c.get("code") for c in e.get("type", {}).get("coding", [])]
         if not codes:
             continue
-        wert = e.get("valueString", e.get("valueInteger", e.get("valueReference", {}).get("reference")))
+        if "valueDecimal" in e:  # ganze Zahl über 2^31 − 1 (siehe eingabe)
+            d = e["valueDecimal"]
+            wert = int(d) if float(d).is_integer() else d
+        else:
+            wert = e.get("valueString", e.get("valueInteger", e.get("valueReference", {}).get("reference")))
         erg[codes[0]] = wert
     return erg

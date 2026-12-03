@@ -91,6 +91,8 @@ fieldset:disabled select, fieldset:disabled input[type="date"] { background: var
 .archiv .ersatz { color: var(--akzent-tief); }
 /* 3 Fälle */
 .raster { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(300px, 100%), 1fr)); gap: 18px; margin-top: 16px; }
+.karte.workbench { margin-top: 22px; display: grid; gap: 10px; border-left: 4px solid var(--akzent, #0b5866); }
+.karte.workbench .aktion { margin-top: 4px; }
 .karte.fall { padding: 0; overflow: hidden; display: flex; flex-direction: column; }
 .fall > .bild { height: 180px; aspect-ratio: auto; border-radius: 0; border-bottom: 1px solid var(--rand); }
 .fall-text { display: flex; justify-content: space-between; gap: 14px; padding: 14px 16px 16px; }
@@ -151,7 +153,7 @@ fieldset:disabled select, fieldset:disabled input[type="date"] { background: var
 </header>
 <nav class="leiste" aria-label="Schritte"><ol class="schritte" id="schritte"></ol></nav>
 <main id="inhalt"><p class="status lade">Wird geladen …</p><noscript><p>Diese Seite braucht JavaScript.</p></noscript></main>
-<footer class="fuss">Alle Daten synthetisch oder offene Testdateien (CC0). Zwei Standorte auf einem Rechner, simuliert.</footer>
+<footer class="fuss">Alle Daten synthetisch oder offene Testdateien (CC0). Zwei Standorte auf einem Rechner, Netzstrecke dazwischen simuliert.</footer>
 <script>
 "use strict";
 (() => {
@@ -491,8 +493,9 @@ fieldset:disabled select, fieldset:disabled input[type="date"] { background: var
     const status = el("p", {class: "status lade", role: "status"}, "Die Fälle werden geladen …");
     const raster = el("div", {class: "raster"});
     const weiter = el("button", {class: "knopf", type: "button", disabled: true, onclick: () => zeigen(4)}, "Weiter zur Freigabe");
+    const wb = cfg && cfg.workbench ? workbenchBlock() : null;
     main.append(kopfzeile("Fälle in der Kohorte", "Jede Karte ist ein Objektträger der eingefrorenen Kohorte. Das Label – das Etikett auf dem Glas, oft mit Name oder Fallnummer – bleibt am Standort."),
-      status, raster, el("div", {class: "aktion"}, weiter));
+      status, raster, wb, el("div", {class: "aktion"}, weiter));
     const g = gen;
     api(`/v1/cohorts/${enc(S.eingefroren.kohorte)}/cases`, {signal: abbruch.signal}).then((d) => {
       if (g !== gen) return;
@@ -503,6 +506,22 @@ fieldset:disabled select, fieldset:disabled input[type="date"] { background: var
       raster.append(...gezeigt.map(({s, c}) => fallKarte(s, c)));
       weiter.disabled = !alle.length;
     }).catch((f) => { if (g === gen) melden(status, f); });
+  }
+  function workbenchBlock() { // die eingefrorene Kohorte als Cases und Slides an die EMPAIA-Workbench geben
+    const ergebnis = el("p", {class: "status", role: "status"});
+    const knopf = el("button", {class: "knopf zweit", type: "button", onclick: async () => {
+      beschaeftigt(knopf, true);
+      setzeStatus(ergebnis, "Die Fälle werden in der Workbench angelegt …");
+      try {
+        const d = await api(`/v1/cohorts/${enc(S.eingefroren.kohorte)}/workbench`, {methode: "POST"});
+        ergebnis.replaceChildren(document.createTextNode(`${mehrzahl(d.cases, "Fall", "Fälle")} mit ${mehrzahl(d.slides, "Objektträger", "Objektträgern")} in der EMPAIA-Workbench. `),
+          el("a", {href: cfg.workbench, target: "_blank", rel: "noopener"}, "Workbench öffnen ↗"));
+        knopf.remove();
+      } catch (f) { beschaeftigt(knopf, false); melden(ergebnis, f); }
+    }}, "In der EMPAIA-Workbench öffnen");
+    return el("div", {class: "karte workbench"}, el("h3", {}, "KI-Analysen in der Workbench"),
+      el("p", {}, "Dieselben Fälle erscheinen in der Workbench der EMPAIA-Plattform; KI-Apps laufen dort unverändert darauf. Bilder liest die Plattform selbst aus der Ablage, nur lesend."),
+      el("div", {class: "aktion"}, knopf), ergebnis);
   }
   function fallKarte(s, c) {
     const pfad = `/v1/slides/${enc(s.id)}`;

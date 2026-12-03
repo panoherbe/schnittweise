@@ -18,7 +18,7 @@ import pytest
 from cryptography import x509
 from cryptography.hazmat.primitives import serialization
 
-from schnittweise.dsf import PROZESS, TASK_PROFIL, DsfKlient, Standort, eingabe
+from schnittweise.dsf import PROZESS, TASK_PROFIL, DsfKlient, Standort, eingabe, werte
 
 WURZEL = Path(__file__).resolve().parents[1]
 # Muster aus dem DSF-Quelltext (TaskAuthorizationRule, 2.1.3)
@@ -162,3 +162,12 @@ def test_wiederholung_bei_503(zertifikate):
     k = _klient(zertifikate, a)
     k._mit_wiederholung(k._http.get, "https://dsf.standort-a.test/fhir/Task")
     assert len(a.anfragen) == 3
+
+
+def test_grosse_byte_positionen_als_decimal():
+    # FHIR integer ist 32 Bit: Ein Teil einer 42,7-GB-Datei hat Positionen darüber (DSF lehnte die Task mit 403 ab)
+    task = {"input": [eingabe("ab", 42_474_796_800), eingabe("bis", 42_684_512_015), eingabe("teil", 202)]}
+    assert "valueDecimal" in task["input"][0] and "valueInteger" in task["input"][2]
+    w = werte(json.loads(json.dumps(task)))
+    assert (w["ab"], w["bis"], w["teil"]) == (42_474_796_800, 42_684_512_015, 202)
+    assert werte({"input": [{"type": {"coding": [{"code": "ab"}]}, "valueDecimal": 4.2474796800e10}]})["ab"] == 42_474_796_800
