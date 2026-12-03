@@ -21,7 +21,7 @@ import tifffile
 
 from .plan import Plan, PlanSicht
 
-PSEUDONYM = re.compile(r"^PSN-[PBS]-[0-9A-Z]{10}$")
+PSEUDONYM = re.compile(r"^PSN-[PBSR]-[0-9A-Z]{10}$")
 DATUM = re.compile(r"\b(19[5-9]\d|20[0-4]\d)[-:./]?(0[1-9]|1[0-2])[-:./]?(0[1-9]|[12]\d|3[01])\b|\b\d{2}/\d{2}/\d{2,4}\b")
 MINDESTLAENGE = 4
 MINDESTLAENGE_ZAHL = 6  # rein numerische Spuren erst ab 6 Ziffern (sonst Zufallstreffer in neuen UIDs)
@@ -122,6 +122,16 @@ def ziel_dicom(dateien: list[Path], lesen: bool = True) -> dict:
         if len(werte) > 1:
             befunde.append(f"{wort} uneinheitlich über die Instanzen ({len(werte)} Werte)")
     lesbar = None
+    modalitaeten = {str(pydicom.dcmread(p, stop_before_pixels=True).get("Modality", "SM")) for p in dateien[:1]}
+    if lesen and modalitaeten != {"SM"}:
+        # Radiologie desselben Falls (etwa postmortale CT): jede Instanz mit pydicom samt Pixeldaten lesen
+        try:
+            lesbar = all(pydicom.dcmread(p).pixel_array.size > 0 for p in dateien)
+        except Exception as e:  # nicht lesbar ist ein Befund
+            befunde.append(f"pydicom kann die Pixeldaten nicht lesen: {type(e).__name__}")
+            lesbar = False
+        art = f"DICOM {sorted(modalitaeten)[0]}"
+        return {"format": art, "dateien": len(dateien), "lesbar": lesbar, "befunde": befunde, "bestanden": not befunde}
     try:
         if not lesen:
             raise ImportError  # Leseprüfung abgeschaltet (Regeltests mit synthetischen Minimaldateien)
@@ -329,8 +339,8 @@ def ziel_tiff(pfad: Path) -> dict:
 
 def ziel(ordner: Path, eintraege: list[dict]) -> dict:
     """Gegenprobe 2 für ein Präparat in der Zielablage (Signatur passt zu `transfer.Empfaenger.pruefen`)."""
-    dicom = [ordner / e["name"] for e in eintraege if e.get("format") == "DICOM WSI"]
-    andere = [ordner / e["name"] for e in eintraege if e.get("format") != "DICOM WSI"]
+    dicom = [ordner / e["name"] for e in eintraege if str(e.get("format", "")).startswith("DICOM")]
+    andere = [ordner / e["name"] for e in eintraege if not str(e.get("format", "")).startswith("DICOM")]
     teile = []
     if dicom:
         teile.append(ziel_dicom(dicom))

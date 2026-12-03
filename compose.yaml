@@ -1,6 +1,6 @@
 # schnittweise: zwei Standorte auf einem Rechner (simuliert). Vorher: python werkzeuge/einrichten.py
-# Standort A: Keycloak, FHIR-Server (Blaze), DICOMweb-Archiv (Orthanc), DSF-Stellvertreter, Kohortendienst.
-# Standort B: DSF-Stellvertreter, Empfängerin, DICOMweb-Zielarchiv. Ports nur auf 127.0.0.1 (KC_PORT, UI_PORT in .env).
+# Standort A: Keycloak, FHIR-Server (Blaze), Bildarchiv dcm4chee (wie Kaapana), DSF-Stellvertreter, Kohortendienst.
+# Standort B: DSF-Stellvertreter, Empfängerin, Bildarchiv dcm4chee als Zielablage. Ports nur auf 127.0.0.1 (KC_PORT, UI_PORT in .env).
 name: schnittweise
 
 x-schnittweise: &schnittweise
@@ -45,21 +45,53 @@ services:
       interval: 5s
       retries: 60
 
-  dicomweb-a:
-    image: orthancteam/orthanc:26.11.1
-    environment:
-      ORTHANC__NAME: standort-a
-      ORTHANC__AUTHENTICATION_ENABLED: "false"  # nur im internen Netz erreichbar
-      DICOM_WEB_PLUGIN_ENABLED: "true"
-    volumes: [orthanc-a:/var/lib/orthanc/db]
+  # Bildarchiv je Standort wie in den RACOON-Knoten: dcm4chee-arc 5.33.1 mit LDAP 2.6.7-33.1, dieselben Versionen und
+  # derselbe AE-Titel „KAAPANA“ wie Kaapana 0.7.1 (services/store/dcm4chee); DICOMweb unter /dcm4chee-arc/aets/KAAPANA/rs
+  archiv-a-ldap: &archiv-ldap
+    image: dcm4che/slapd-dcm4chee:2.6.7-33.1
+    environment: {ARCHIVE_DEVICE_NAME: kaapana, AE_TITLE: KAAPANA, STORAGE_DIR: /storage/fs1}
+    volumes: [archiv-a-ldap:/var/lib/openldap/openldap-data, archiv-a-slapd:/etc/openldap/slapd.d]
 
-  dicomweb-b:
-    image: orthancteam/orthanc:26.11.1
+  archiv-a-db: &archiv-db
+    image: dcm4che/postgres-dcm4chee:17.1-33
+    environment: {POSTGRES_DB: pacsdb, POSTGRES_USER: pacs, POSTGRES_PASSWORD: pacs}  # nur im internen Netz
+    volumes: [archiv-a-db:/var/lib/postgresql/data]
+
+  archiv-a: &archiv
+    image: dcm4che/dcm4chee-arc-psql:5.33.1
+    environment: &archiv-umgebung
+      ARCHIVE_DEVICE_NAME: kaapana
+      LDAP_URL: ldap://archiv-a-ldap:389
+      POSTGRES_HOST: archiv-a-db
+      POSTGRES_DB: pacsdb
+      POSTGRES_USER: pacs
+      POSTGRES_PASSWORD: pacs
+      WILDFLY_CHOWN: /storage
+      WILDFLY_WAIT_FOR: archiv-a-ldap:389 archiv-a-db:5432
+    volumes: [archiv-a-wildfly:/opt/wildfly/standalone, archiv-a-ablage:/storage]
+    depends_on: [archiv-a-ldap, archiv-a-db]
+    healthcheck:
+      test: ["CMD-SHELL", "curl -sf http://127.0.0.1:8080/dcm4chee-arc/aets/KAAPANA/rs/studies?limit=1 -o /dev/null"]
+      interval: 10s
+      retries: 60
+
+  archiv-b-ldap:
+    <<: *archiv-ldap
+    volumes: [archiv-b-ldap:/var/lib/openldap/openldap-data, archiv-b-slapd:/etc/openldap/slapd.d]
+
+  archiv-b-db:
+    <<: *archiv-db
+    volumes: [archiv-b-db:/var/lib/postgresql/data]
+
+  archiv-b:
+    <<: *archiv
     environment:
-      ORTHANC__NAME: standort-b
-      ORTHANC__AUTHENTICATION_ENABLED: "false"
-      DICOM_WEB_PLUGIN_ENABLED: "true"
-    volumes: [orthanc-b:/var/lib/orthanc/db]
+      <<: *archiv-umgebung
+      LDAP_URL: ldap://archiv-b-ldap:389
+      POSTGRES_HOST: archiv-b-db
+      WILDFLY_WAIT_FOR: archiv-b-ldap:389 archiv-b-db:5432
+    volumes: [archiv-b-wildfly:/opt/wildfly/standalone, archiv-b-ablage:/storage]
+    depends_on: [archiv-b-ldap, archiv-b-db]
 
   dsf-a:
     <<: *schnittweise
@@ -100,6 +132,7 @@ services:
       TRANSFER_ZUSTAND: /zustand
     volumes:
       - ./daten/wsi:/wsi:ro
+      - ./daten/wsi/dicomweb:/wsi/dicomweb  # Verweisdateien (DICOMweb-Quelle der Plattform), schreibbar
       - ./arbeit/standort-a/zustand:/zustand
       - ./arbeit/schluessel/b-oeffentlich.pem:/schluessel/b-oeffentlich.pem:ro
       - ./arbeit/standort-b/ziel:/ziel-b:ro  # nur für die Demo: Blick in die Zielablage von Standort B
@@ -136,5 +169,13 @@ services:
 
 volumes:
   blaze:
-  orthanc-a:
-  orthanc-b:
+  archiv-a-ldap:
+  archiv-a-slapd:
+  archiv-a-db:
+  archiv-a-wildfly:
+  archiv-a-ablage:
+  archiv-b-ldap:
+  archiv-b-slapd:
+  archiv-b-db:
+  archiv-b-wildfly:
+  archiv-b-ablage:

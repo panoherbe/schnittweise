@@ -8,6 +8,8 @@ services:
       EMPAIA_MDS: http://medical-data-service:8000
       EMPAIA_IDM: http://id-mapper-service:8000
       EMPAIA_WORKBENCH: ${EMPAIA_WORKBENCH:-http://localhost:27057}
+      # DICOM WSI ohne Kopie: Verweisdatei, das Plug-in der Plattform liest aus dem Archiv (betrieb/empaia/compose.dicomweb.yaml)
+      EMPAIA_DICOM_QUELLE: ${EMPAIA_DICOM_QUELLE:-dicomweb}
     networks: [default, empaia]
 
 networks:

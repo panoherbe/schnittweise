@@ -38,6 +38,8 @@ from pydantic import BaseModel, Field
 SCT = "http://snomed.info/sct"
 ICD = "http://fhir.de/CodeSystem/bfarm/icd-10-gm"
 OBJEKTTRAEGER = "430856003"
+LOINC = "http://loinc.org"
+OBDUKTIONSBEFUND = "18743-5"  # LOINC „Autopsy report“: Befunde des Obduktionsnetzwerks (NATON)
 BLOCK = "1201985008"
 TAG_SYSTEM = "https://github.com/panoherbe/schnittweise/fhir/CodeSystem/kohorte"
 
@@ -95,6 +97,8 @@ class Einstellungen:
                 "organisation": os.environ.get("EMPAIA_ORGANISATION", "dummy_org"),
                 "nutzer": os.environ.get("EMPAIA_NUTZER", "pathologist"),
                 "workbench": os.environ.get("EMPAIA_WORKBENCH", ""),
+                # DICOM WSI in der Workbench: „dicomweb“ = Verweisdatei, das Plug-in liest aus dem Archiv; „spiegel“ = Ordner
+                "dicom_quelle": os.environ.get("EMPAIA_DICOM_QUELLE", "spiegel"),
             } if os.environ.get("EMPAIA_MDS") else None,
         )
 
@@ -112,6 +116,8 @@ class Kriterien(BaseModel):
     faerbungen: list[str] = Field(default_factory=list, description="Färbungen (HE, Ki-67, HER2, …); leer = alle")
     von: str | None = Field(None, description="Befunddatum ab (JJJJ-MM-TT)")
     bis: str | None = Field(None, description="Befunddatum bis (JJJJ-MM-TT)")
+    befundart: str | None = Field(None, description="„obduktion“: nur Obduktionsbefunde (NATON, LOINC 18743-5); leer = alle")
+    organe: list[str] = Field(default_factory=list, description="Organ der Probe (Name wie Lunge oder SNOMED-Code); leer = alle")
 
 
 class KohorteNeu(BaseModel):
@@ -211,10 +217,29 @@ def auswerten(fhir: Fhir, kriterien: Kriterien) -> dict:
         params.append(("date", f"ge{kriterien.von}"))
     if kriterien.bis:
         params.append(("date", f"le{kriterien.bis}"))
+    if (kriterien.befundart or "").lower() == "obduktion":
+        params.append(("code", f"{LOINC}|{OBDUKTIONSBEFUND}"))
     params += [("_include", "DiagnosticReport:specimen"), ("_include", "DiagnosticReport:media")]
+    if kriterien.organe:
+        params.append(("_include:iterate", "Specimen:parent"))  # Objektträger → Block → Probe mit dem Organ
     treffer = fhir.suche("DiagnosticReport", params)
     berichte = [x for x in treffer if x["resourceType"] == "DiagnosticReport"]
     specimens = {x["id"]: x for x in treffer if x["resourceType"] == "Specimen"}
+    organe = {o.lower() for o in kriterien.organe}
+
+    def stelle(s: dict) -> dict:
+        """Organ einer Probe (collection.bodySite), über Block und Probe nach oben gesucht."""
+        for _ in range(4):
+            st = (s.get("collection") or {}).get("bodySite") or {}
+            if st:
+                return st
+            eltern = s.get("parent") or []
+            s = specimens.get(eltern[0]["reference"].split("/")[-1], {}) if eltern else {}
+        return {}
+
+    def organ(s: dict) -> set[str]:
+        st = stelle(s)
+        return {str(st.get("text", "")).lower()} | {str(c.get("code", "")).lower() for c in st.get("coding", [])} if st else set()
     medien = {x["subject"]["reference"].split("/")[-1]: x for x in treffer if x["resourceType"] == "Media"}
     studien_ids = {r["reference"].split("/")[-1] for b in berichte for r in b.get("imagingStudy", [])}
     studien: dict[str, dict] = {}
@@ -227,7 +252,8 @@ def auswerten(fhir: Fhir, kriterien: Kriterien) -> dict:
         for s in st.get("series", []):
             for sp in s.get("specimen", []):
                 ep = endpunkte.get(st.get("endpoint", [{}])[0].get("reference", "/").split("/")[-1], {})
-                nach_objekttraeger[sp["reference"].split("/")[-1]] = {"dicomweb": ep.get("address"), "serie": s["uid"], "studie": st}
+                nach_objekttraeger[sp["reference"].split("/")[-1]] = {"dicomweb": ep.get("address"), "serie": s["uid"], "studie": st,
+                                                                      "studie_uid": _studien_uid(st)}
     faerbungen = {f.lower() for f in kriterien.faerbungen}
     objekttraeger = []
     for b in berichte:
@@ -237,6 +263,8 @@ def auswerten(fhir: Fhir, kriterien: Kriterien) -> dict:
                 continue
             f = _faerbung(s)
             if faerbungen and f.lower() not in faerbungen:
+                continue
+            if organe and not (organ(s) & organe):
                 continue
             m = medien.get(s["id"])
             bild = None
@@ -255,9 +283,39 @@ def auswerten(fhir: Fhir, kriterien: Kriterien) -> dict:
                     "faerbung": f,
                     "block": (s.get("parent") or [{}])[0].get("reference", "").split("/")[-1],
                     "bild": bild,
+                    "obduktion": _ist_obduktion(b),
+                    "organ": stelle(s).get("text") if organe else None,
                 }
             )
-    return {"objekttraeger": objekttraeger, "befunde": len(berichte), "patienten": len({o["patient"] for o in objekttraeger})}
+    # Radiologie zum selben Befund (etwa die postmortale CT eines Obduktionsfalls, RACOON-Archiv): Serien ohne Präparat
+    mit_treffer = {o["befund"] for o in objekttraeger}
+    radiologie = []
+    for b in berichte:
+        if b["id"] not in mit_treffer:
+            continue
+        for ref in b.get("imagingStudy", []):
+            st = studien.get(ref["reference"].split("/")[-1])
+            if not st:
+                continue
+            ep = endpunkte.get(st.get("endpoint", [{}])[0].get("reference", "/").split("/")[-1], {})
+            for s in st.get("series", []):
+                modalitaet = (s.get("modality") or {}).get("code")
+                if s.get("specimen") or modalitaet == "SM":
+                    continue
+                radiologie.append({"id": f"{st['id']}-{s['uid'][-12:]}", "befund": b["id"], "modalitaet": modalitaet,
+                                   "patient": b["subject"]["reference"].split("/")[-1],
+                                   "bild": {"art": "dicomweb", "dicomweb": ep.get("address"), "serie": s["uid"],
+                                            "studie_uid": _studien_uid(st)}})
+    return {"objekttraeger": objekttraeger, "radiologie": radiologie, "befunde": len(berichte),
+            "patienten": len({o["patient"] for o in objekttraeger})}
+
+
+def _ist_obduktion(bericht: dict) -> bool:
+    return any(c.get("code") == OBDUKTIONSBEFUND for c in bericht.get("code", {}).get("coding", []))
+
+
+def _studien_uid(st: dict) -> str:
+    return next((i["value"].replace("urn:oid:", "") for i in st.get("identifier", []) if i.get("system") == "urn:dicom:uid"), "")
 
 
 def verteilung(objekttraeger: list[dict], merkmal: str) -> dict[str, int]:
@@ -295,12 +353,17 @@ def _kriterien_von(group: dict) -> Kriterien:
             k.von = wert
         elif art == "bis":
             k.bis = wert
+        elif art == "befundart":
+            k.befundart = wert
+        elif art == "organ":
+            k.organe.append(wert)
     return k
 
 
 def _merkmale(k: Kriterien) -> list[dict]:
     m = [("diagnose", d) for d in k.diagnosen] + [("faerbung", f) for f in k.faerbungen]
-    m += [(n, v) for n, v in (("von", k.von), ("bis", k.bis)) if v]
+    m += [(n, v) for n, v in (("von", k.von), ("bis", k.bis), ("befundart", k.befundart)) if v]
+    m += [("organ", o) for o in k.organe]
     return [{"code": {"text": n}, "valueCodeableConcept": {"text": v}, "exclude": False} for n, v in m]
 
 
@@ -517,8 +580,10 @@ def app_erzeugen(e: Einstellungen) -> FastAPI:
         if transferdienst:
             _, liste = _eingefroren(kohorte)
             ids = {x["item"]["reference"].split("/")[-1] for x in liste.get("entry", [])}
-            mitglieder = [o for o in auswerten(fhir, _kriterien_von(g))["objekttraeger"] if o["id"] in ids]
-            transferdienst.starten(kohorte, mitglieder)
+            erg = auswerten(fhir, _kriterien_von(g))
+            mitglieder = [o for o in erg["objekttraeger"] if o["id"] in ids]
+            befunde = {o["befund"] for o in mitglieder}
+            transferdienst.starten(kohorte, mitglieder, [r for r in erg["radiologie"] if r["befund"] in befunde])
             antwort["transfer"] = f"/v1/cohorts/{kohorte}/transfer"
         return antwort
 
@@ -538,7 +603,8 @@ def app_erzeugen(e: Einstellungen) -> FastAPI:
         ids = {x["item"]["reference"].split("/")[-1] for x in liste.get("entry", [])}
         mitglieder = [o for o in auswerten(fhir, _kriterien_von(g))["objekttraeger"] if o["id"] in ids]
         x = e.empaia
-        erg = Bruecke(x["mds"], x["idm"], x["mds_intern"], x["organisation"], x["nutzer"]).uebergeben(mitglieder, e.ablage, kohorte)
+        erg = Bruecke(x["mds"], x["idm"], x["mds_intern"], x["organisation"], x["nutzer"],
+                      dicom_quelle=x.get("dicom_quelle", "spiegel")).uebergeben(mitglieder, e.ablage, kohorte)
         erg.update(durch=claims.get("preferred_username"), am=_jetzt(), workbench=x["workbench"])
         zustand.parent.mkdir(parents=True, exist_ok=True)
         zustand.write_text(json.dumps(erg, ensure_ascii=False, indent=1), encoding="utf-8")
@@ -562,12 +628,12 @@ def app_erzeugen(e: Einstellungen) -> FastAPI:
             if e.ablage.resolve() not in pfad.parents:
                 raise HTTPException(400, "Pfad außerhalb der Ablage")
             return openslide.OpenSlide(str(pfad))
-        from wsidicom import WsiDicom, WsiDicomWebClient
+        from wsidicom import WsiDicom
 
-        basis = ort.rsplit("/dicom-web", 1)[0] if "/dicom-web" in ort else ort
-        client = WsiDicomWebClient.create_client(basis, qido_prefix="dicom-web", wado_prefix="dicom-web")
+        from ..dicomweb import klient
+
         studie = _studie_zu_serie(serie)
-        return WsiDicom.open_web(client, studie, serie)
+        return WsiDicom.open_web(klient(ort), studie, serie)
 
     def _studie_zu_serie(serie: str) -> str:
         for st in fhir.suche("ImagingStudy", [("series", serie)]):

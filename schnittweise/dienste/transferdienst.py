@@ -47,13 +47,13 @@ class Transferdienst:
     def status(self, kohorte: str) -> dict | None:
         return self.laeufe.get(kohorte)
 
-    def starten(self, kohorte: str, objekttraeger: list[dict]) -> dict:
+    def starten(self, kohorte: str, objekttraeger: list[dict], radiologie: list[dict] | None = None) -> dict:
         with self._sperre:
             if kohorte in self.laeufe and self.laeufe[kohorte]["phase"] not in ("fehler",):
                 return self.laeufe[kohorte]
             status = {"kohorte": kohorte, "phase": "planen", "praeparate": [], "gesperrt": [], "transfer": None, "fehler": None, "start": time.time()}
             self.laeufe[kohorte] = status
-        threading.Thread(target=self._lauf, args=(objekttraeger, status), daemon=True).start()
+        threading.Thread(target=self._lauf, args=(objekttraeger, status, radiologie or []), daemon=True).start()
         return status
 
     def _planen(self, o: dict) -> tuple[list[tuple[Path, object, str]], dict, list[dict]]:
@@ -72,15 +72,21 @@ class Transferdienst:
             return [(g.quelle, g.plan, "wsi") for g in geplant], psn, proben
         ordner = self.ablage / "dicom" / bild["serie"]
         dateien = sorted(ordner.glob("*.dcm"))
+        if o.get("modalitaet"):  # Radiologie desselben Falls (etwa postmortale CT): Einheit „Studie“ statt Objektträger
+            erg = fdicom.planen_serie(dateien, self.dienst, klar_objekttraeger=bild["serie"], einheit="studie")
+            psn = {"objekttraeger": erg.pseudonyme["studie"], **erg.pseudonyme}
+            spuren = gegenprobe.spuren_dicom(dateien)
+            proben = [gegenprobe.vorab_dicom(q, p, spuren) for q, p in erg.plaene]
+            return [(q, p, "dicom") for q, p in erg.plaene], psn, proben
         erg = fdicom.planen_serie(dateien, self.dienst, klar_objekttraeger=o["kennung"])
         spuren = gegenprobe.spuren_dicom(dateien)
         proben = [gegenprobe.vorab_dicom(q, p, spuren) for q, p in erg.plaene]
         return [(q, p, "dicom") for q, p in erg.plaene], erg.pseudonyme, proben
 
-    def _lauf(self, objekttraeger: list[dict], status: dict) -> None:
+    def _lauf(self, objekttraeger: list[dict], status: dict, radiologie: list[dict]) -> None:
         try:
             dateien: list[QuellDatei] = []
-            for o in objekttraeger:
+            for o in objekttraeger + radiologie:
                 if not o.get("bild"):
                     continue
                 t0 = time.perf_counter()
@@ -89,6 +95,8 @@ class Transferdienst:
                 bericht = {
                     "objekttraeger": o["id"],
                     "pseudonym": psn["objekttraeger"],
+                    "patient": psn.get("patient"),
+                    "modalitaet": o.get("modalitaet") or "SM",
                     "format": eintraege[0][1].format if eintraege else "",
                     "dateien": len(eintraege),
                     "gegenprobe1": ok,

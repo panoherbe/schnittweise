@@ -19,7 +19,7 @@ import os
 import threading
 from pathlib import Path
 
-EBENEN = {"patient": "P", "probe": "B", "objekttraeger": "S"}
+EBENEN = {"patient": "P", "probe": "B", "objekttraeger": "S", "studie": "R"}  # R: Radiologie desselben Falls
 
 
 class Pseudonymdienst:
@@ -46,7 +46,7 @@ class Pseudonymdienst:
         return hmac.new(self._schluessel, "\x1f".join(teile).encode("utf-8"), hashlib.sha256).digest()
 
     def pseudonym(self, ebene: str, klartext: str) -> str:
-        """Pseudonym je Ebene: Patient, Probe, Objektträger. Beispiel: PSN-S-4K7Q2M9X1D."""
+        """Pseudonym je Ebene: Patient, Probe, Objektträger, Studie (Radiologie). Beispiel: PSN-S-4K7Q2M9X1D."""
         if ebene not in EBENEN:
             raise ValueError(f"unbekannte Ebene {ebene}")
         mac = self._mac("pseudonym", ebene, klartext)

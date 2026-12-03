@@ -180,11 +180,14 @@ def _pixeldaten_beginn(fh: io.BufferedReader, nach_kopf: int) -> int:
     return max(0, nach_kopf - 16) + i
 
 
-def _pseudonymisieren(ds: Dataset, dienst: Pseudonymdienst, klar_objekttraeger: str | None = None) -> dict[str, str]:
+def _pseudonymisieren(ds: Dataset, dienst: Pseudonymdienst, klar_objekttraeger: str | None = None,
+                      einheit: str = "objekttraeger") -> dict[str, str]:
     patient_klar = str(ds.get("PatientID", "") or ds.get("PatientName", "") or "unbekannt")
     psn = {"patient": dienst.pseudonym("patient", patient_klar)}
     traeger_klar = klar_objekttraeger or str(ds.get("ContainerIdentifier", "") or "")
-    psn["objekttraeger"] = dienst.pseudonym("objekttraeger", traeger_klar or str(ds.get("StudyInstanceUID", "")))
+    psn[einheit] = dienst.pseudonym(einheit, traeger_klar or str(ds.get("StudyInstanceUID", "")))
+    if einheit != "objekttraeger":
+        psn["objekttraeger"] = psn[einheit]  # Feld ContainerIdentifier (falls vorhanden) bekommt das Pseudonym der Einheit
 
     def proben_psn(wert: str) -> str:
         p = dienst.pseudonym("probe", wert)
@@ -251,8 +254,12 @@ def _kopf_schreiben(ds: pydicom.FileDataset) -> tuple[bytes, list[str]]:
     return puffer.getvalue(), hinweise
 
 
-def planen_serie(dateien: list[Path], dienst: Pseudonymdienst, klar_objekttraeger: str | None = None) -> DicomErgebnis:
-    """Plant alle Instanzen eines Objektträgers. Label und Übersicht werden nicht übertragen."""
+def planen_serie(dateien: list[Path], dienst: Pseudonymdienst, klar_objekttraeger: str | None = None,
+                 einheit: str = "objekttraeger") -> DicomErgebnis:
+    """Plant alle Instanzen eines Objektträgers (oder einer Serie der Radiologie, einheit="studie").
+
+    Label und Übersicht werden nicht übertragen. Das Patienten-Pseudonym hängt nur an der Patientenkennung, deshalb
+    tragen Gewebeschnitte und eine Studie der Radiologie desselben Falls dasselbe Pseudonym (Record Linkage)."""
     erg = DicomErgebnis()
     behalten: list[tuple[Path, Plan, int, str]] = []
     for pfad in sorted(dateien):
@@ -267,7 +274,7 @@ def planen_serie(dateien: list[Path], dienst: Pseudonymdienst, klar_objekttraege
         if typ in ENTFERNTE_BILDTYPEN:
             erg.entfernt.append((pfad, ENTFERNTE_BILDTYPEN[typ]))
             continue
-        psn = _pseudonymisieren(ds, dienst, klar_objekttraeger)
+        psn = _pseudonymisieren(ds, dienst, klar_objekttraeger, einheit)
         for k, v in psn.items():
             erg.pseudonyme.setdefault(k, v)
         kopf, hinweise = _kopf_schreiben(ds)
@@ -279,7 +286,7 @@ def planen_serie(dateien: list[Path], dienst: Pseudonymdienst, klar_objekttraege
             groesse_quelle=pfad.stat().st_size,
             ersetzungen=(ersetzung,),
             fingerabdruck=abdruck,
-            format="DICOM WSI",
+            format="DICOM WSI" if str(ds.get("Modality", "SM")) == "SM" else f"DICOM {ds.get('Modality')}",
             gelesen_bytes=zaehler.gelesen + gelesen_abdruck,
             hinweise=tuple(["Kopf neu (Länge alt " f"{beginn} → neu {len(kopf)} Bytes)", *hinweise]),
         )

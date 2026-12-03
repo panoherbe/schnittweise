@@ -1,0 +1,35 @@
+# Zusatz für die EMPAIA-Plattform (ihr docker compose, Projekt „empaia“): DICOM WSI direkt aus dem Bildarchiv des
+# Knotens (dcm4chee wie in Kaapana) über DICOMweb, ohne Kopie ins Datenverzeichnis. Ein weiteres Datei-Plug-in
+# (betrieb/empaia/cds_plugin_dicomweb, erbt vom wsidicom-Plug-in der Plattform) und sein Name vorn in der Plug-in-Liste
+# des Clinical Data Service. Nur Konfiguration; an EMPAIA selbst ändert sich nichts.
+#   cd <empaia-platform> && SCHNITTWEISE=<schnittweise> docker compose -f compose.yaml \
+#       -f <schnittweise>/betrieb/empaia/compose.dicomweb.yaml up -d cds-plugin-dicomweb clinical-data-service
+services:
+  cds-plugin-dicomweb:
+    image: localhost/empaia-platform:${EMPAIA_IMAGE_TAG:-dev}
+    pull_policy: never
+    entrypoint: ["python", "-m", "cds_plugin_dicomweb"]
+    environment:
+      PYTHONPATH: /opt/schnittweise
+      PLUGIN_DICOMWEB_DATA_DIR: /data
+      PLUGIN_DICOMWEB_ARCHIVE: ${DICOMWEB_ARCHIVE:-http://archiv-a:8080/dcm4chee-arc/aets/KAAPANA/rs}
+    volumes:
+      - ${EMPAIA_WSI_DIR:-./.testdata/wsis}:/data:ro,z
+      - ${SCHNITTWEISE:?}/betrieb/empaia/cds_plugin_dicomweb:/opt/schnittweise/cds_plugin_dicomweb:ro
+    healthcheck:
+      test: ["CMD", "empaia-run", "cds-plugin-healthcheck"]
+      interval: 5s
+      timeout: 10s
+      retries: 30
+    restart: on-failure
+    networks: [default, schnittweise]
+
+  clinical-data-service:
+    environment:
+      # wie in compose.yaml der Plattform, DICOMweb-Verweise zuerst (das Plug-in nimmt nur Dateien *.dcmweb an)
+      CDS_PLUGIN_ADDRESSES: "cds-plugin-dicomweb|cds-plugin-isyntax|cds-plugin-tiffslide|cds-plugin-wsidicom|cds-plugin-pil;1|cds-plugin-tifffile|cds-plugin-mirax|cds-plugin-openslide|cds-plugin-openslide-vsf"
+
+networks:
+  schnittweise:
+    external: true
+    name: schnittweise_default

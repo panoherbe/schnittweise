@@ -701,7 +701,7 @@ fieldset:disabled select, fieldset:disabled input[type="date"] { background: var
   }
   function paar(container, p, st) { // Promise: true, wenn am Ziel weder Label noch Übersichtsbild steckt
     const psn = p.pseudonym, e = ((st.ergebnis || {}).praeparate || {})[psn] || {};
-    const dw = e.ablage && e.ablage.dicomweb, dicom = p.format === "DICOM WSI" || !!dw, pfadA = `/v1/slides/${enc(p.objekttraeger)}`;
+    const dw = e.ablage && e.ablage.dicomweb, dicom = String(p.format || "").startsWith("DICOM") || !!dw, pfadA = `/v1/slides/${enc(p.objekttraeger)}`;
     const aBild = bildKasten("Original an Standort A, Vorschaubild"), aLabel = bildKasten("Label des Originals an Standort A");
     const aFig = el("figure", {class: "etikett"}, aLabel, el("figcaption", {}, el("b", {}, "Label"), "bleibt an Standort A"));
     const aText = el("div", {class: "klein leise"}), bBild = bildKasten(`Empfangen an Standort B, Pseudonym ${psn}, Vorschaubild`);

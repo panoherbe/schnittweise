@@ -53,3 +53,15 @@ def test_dateipfad(tmp_path):
     assert dateipfad({"art": "dicomweb", "serie": "1.1", "studie": "9.9"}, tmp_path) == "dicom/9.9"
     assert dateipfad({"art": "dicomweb", "serie": "1.1", "studie": "2.2"}, tmp_path) is None
     assert dateipfad(None, tmp_path) is None
+
+
+def test_dicomweb_verweis_statt_kopie(tmp_path):
+    """DICOM WSI ohne Kopie: eine Verweisdatei mit Archiv und UIDs, die das Plug-in der Plattform liest."""
+    bild = {"art": "dicomweb", "serie": "1.2.3", "studie_uid": "1.2", "dicomweb": "http://archiv-a:8080/dcm4chee-arc/aets/KAAPANA/rs/"}
+    pfad = dateipfad(bild, tmp_path, "dicomweb")
+    assert pfad == "dicomweb/1.2.3.dcmweb"
+    verweis = json.loads((tmp_path / pfad).read_text())
+    assert verweis == {"basis": "http://archiv-a:8080/dcm4chee-arc/aets/KAAPANA/rs", "studie": "1.2", "serie": "1.2.3"}
+    assert (tmp_path / pfad).stat().st_size < 400  # keine Bilddaten
+    assert dateipfad(bild, tmp_path, "spiegel") is None  # ohne Spiegelordner kein Pfad
+

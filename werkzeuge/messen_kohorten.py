@@ -65,6 +65,10 @@ def wahrheit(datei: Path, k: dict) -> set[str]:
             continue
         if k.get("bis") and w["befund"] > k["bis"]:
             continue
+        if (k.get("befundart") or "").lower() == "obduktion" and not w.get("obduktion"):
+            continue
+        if k.get("organe") and str(w.get("organ", "")).lower() not in {o.lower() for o in k["organe"]}:
+            continue
         erg.add(w["objekttraeger"])
     return erg
 

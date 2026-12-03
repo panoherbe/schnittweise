@@ -14,5 +14,5 @@
   "eingang": "/standort-b/eingang",
   "ziel": "/standort-b/ziel",
   "privat": "/schluessel/b-privat.pem",
-  "dicomweb_ziel": "http://dicomweb-b:8042/dicom-web"
+  "dicomweb_ziel": "http://archiv-b:8080/dcm4chee-arc/aets/KAAPANA/rs"
 }

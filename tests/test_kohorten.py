@@ -27,6 +27,11 @@ def test_merkmale_hin_und_zurueck():
     assert _kriterien_von(gruppe) == k
 
 
+def test_obduktion_merkmale_hin_und_zurueck():
+    k = Kriterien(diagnosen=["U07.1"], befundart="obduktion", organe=["Lunge", "Herz"])
+    assert _kriterien_von({"characteristic": _merkmale(k)}) == k
+
+
 def test_verteilung():
     o = [{"faerbung": "HE"}, {"faerbung": "HE"}, {"faerbung": "Ki-67"}, {"faerbung": None}]
     assert verteilung(o, "faerbung") == {"HE": 2, "Ki-67": 1, "unbekannt": 1}
@@ -38,7 +43,7 @@ def geladen(tmp_path_factory):
         pytest.skip("kein FHIR-Testserver (FHIR_TEST_BASIS)")
     ordner = tmp_path_factory.mktemp("fhir")
     demo = [{"diagnose": "C50.4", "faerbung": "HE", "ort": "aperio/a.svs"}, {"diagnose": "C61", "faerbung": "HE", "ort": "aperio/b.svs"}]
-    fhir_testdaten.erzeugen(300, ordner, demo, startwert=77)
+    fhir_testdaten.erzeugen(300, ordner, demo, startwert=77, obduktionen=60)
     with httpx.Client(timeout=120) as http:
         for datei in sorted(ordner.glob("buendel-*.json")):
             r = http.post(FHIR, content=datei.read_bytes(), headers={"Content-Type": "application/fhir+json"})
@@ -56,6 +61,9 @@ class FhirOhneAnmeldung(Fhir):
     {"diagnosen": ["C61"], "faerbungen": ["HE"], "von": None, "bis": None},
     {"diagnosen": ["C34", "C18"], "faerbungen": [], "von": "2024-01-01", "bis": "2025-06-30"},
     {"diagnosen": [], "faerbungen": ["Ki-67"], "von": "2026-11-16", "bis": "2026-11-16"},
+    # NATON: Obduktionen nach Todesursache und Organ (T-KOH-OBD)
+    {"diagnosen": ["U07.1"], "faerbungen": [], "von": None, "bis": None, "befundart": "obduktion", "organe": ["Lunge"]},
+    {"diagnosen": [], "faerbungen": ["HE"], "von": "2024-01-01", "bis": None, "befundart": "obduktion", "organe": ["Herz", "Leber"]},
 ])
 def test_kohorte_gleich_der_wahrheit(geladen, k):
     e = Einstellungen("http://kc", "r", "a", "z", "c", "g", FHIR.rstrip("/"), Path("/wsi"), seitengroesse=50)

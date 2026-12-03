@@ -148,7 +148,7 @@ def planen(eingang: Path, dienst: Pseudonymdienst, plaene: Path) -> list[dict]:
             proben.append(gegenprobe.vorab_mirax([(q, p) for q, p, _ in eintraege], spuren))
         else:
             for q, p, _ in eintraege:
-                fn = gegenprobe.vorab_dicom if p.format == "DICOM WSI" else gegenprobe.vorab_tiff
+                fn = gegenprobe.vorab_dicom if p.format.startswith("DICOM") else gegenprobe.vorab_tiff
                 proben.append(fn(q, p, spuren))
         dauer_probe = time.perf_counter() - t1
         dateien_cfg = []
@@ -405,7 +405,7 @@ def main() -> None:
         eintrag = {"datei": plan["datei"], "praeparat": d["praeparat"], "sha256_gleich": soll == ist}
         status = ze["ergebnis"]["praeparate"].get(d["praeparat"], {}).get("status")
         eintrag["status_ziel"] = status
-        if status == "freigegeben" and plan["format"] != "DICOM WSI" and "/" not in plan["datei"]:
+        if status == "freigegeben" and not plan["format"].startswith("DICOM") and "/" not in plan["datei"]:
             empfangen = arbeit / "ziel-b" / d["praeparat"] / plan["datei"]
             eintrag["stichproben"] = stichproben(Path(d["quelle"]), empfangen)
         abgleich.append(eintrag)

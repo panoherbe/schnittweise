@@ -117,26 +117,10 @@ def sender(cfg: dict, fortsetzen: str | None) -> str:
 
 
 def _stow(dicomweb: str, dateien: list[Path]) -> int:
-    """DICOM-Instanzen per STOW-RS ins Archiv (multipart/related, als Datenstrom)."""
-    grenze = "schnittweise-" + os.urandom(8).hex()
+    """DICOM-Instanzen per STOW-RS ins Archiv (siehe schnittweise/dicomweb.py)."""
+    from .dicomweb import stow
 
-    def strom():
-        for d in dateien:
-            yield f"--{grenze}\r\nContent-Type: application/dicom\r\n\r\n".encode()
-            with open(d, "rb") as f:
-                while stueck := f.read(8 * 1024 * 1024):
-                    yield stueck
-            yield b"\r\n"
-        yield f"--{grenze}--\r\n".encode()
-
-    r = httpx.post(
-        f"{dicomweb}/studies",
-        content=strom(),
-        headers={"Content-Type": f'multipart/related; type="application/dicom"; boundary={grenze}', "Accept": "application/dicom+json"},
-        timeout=600,
-    )
-    r.raise_for_status()
-    return len(dateien)
+    return stow(dicomweb, dateien)
 
 
 def freigeben_ordner(ziel: Path, dicomweb: str | None = None):
@@ -144,7 +128,7 @@ def freigeben_ordner(ziel: Path, dicomweb: str | None = None):
     (Präparat-Ordner verschieben, gleiches Dateisystem, keine Kopie)."""
 
     def freigeben(ordner: Path, eintraege: list[dict], probe: dict) -> dict:
-        dicom = [ordner / e["name"] for e in eintraege if e.get("format") == "DICOM WSI"]
+        dicom = [ordner / e["name"] for e in eintraege if str(e.get("format", "")).startswith("DICOM")]
         erg: dict = {}
         if dicom and dicomweb:
             erg["dicomweb"] = {"archiv": dicomweb, "instanzen": _stow(dicomweb, dicom)}
