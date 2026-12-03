@@ -73,15 +73,17 @@ class Bruecke:
             self._post(f"{self.idm}/v1/cases", {"mds_url": self.mds_intern, "empaia_id": case["id"], "local_id": befund[-49:]})
             slides = []
             for o in liste:
+                pfad = f"{self.daten}/{dateipfad(o.get('bild'), ablage)}"
                 slide = self._post(f"{self.mds}/private/v3/slides", {
                     "case_id": case["id"],
                     "tissue": GEWEBE.get(_gruppe(o.get("diagnose"))),
                     "stain": FAERBUNG.get((o.get("faerbung") or "").lower()),
                     "block": (o.get("block") or "")[-49:] or None,
-                    "main_path": f"{self.daten}/{dateipfad(o.get('bild'), ablage)}",
+                    "main_path": pfad,
                 })
                 self._post(f"{self.idm}/v1/slides", {"mds_url": self.mds_intern, "empaia_id": slide["id"], "local_id": o["kennung"][-49:]})
-                slides.append({"objekttraeger": o["id"], "slide": slide["id"], "main_path": slide.get("main_path")})
+                # der Medical Data Service gibt main_path nicht zurück: die Übergabe nennt den angelegten Pfad selbst
+                slides.append({"objekttraeger": o["id"], "slide": slide["id"], "main_path": pfad})
             faelle.append({"befund": befund, "case": case["id"], "slides": slides})
         return {
             "kohorte": kohorte,
