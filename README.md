@@ -158,7 +158,9 @@ Prüfungen (`nachweis/2026-12-03/workbench-anmeldung-mit-korrektur.json`).
 - **Testinstanzen:** Keycloak, FHIR-Server, Bildarchive, EMPAIA-Plattform und DSF-Server laufen lokal. Die
   EMPAIA-Workbench läuft im Rundgang in der lokalen Bereitstellung der Plattform ohne Anmeldung. Mit
   `betrieb/empaia/compose.anmeldung.yaml` prüft der Workbench Service die Tokens des Keycloak und zeigt jeder Person nur
-  die Fälle ihrer Kohorten (gemessen); die Anmeldemaske des Workbench-Clients am Keycloak folgt. Die Fälle sind **synthetisch**, angelehnt an das
+  die Fälle ihrer Kohorten; im Workbench-Client meldet sich die Person an der Maske des Keycloak an und sieht genau
+  ihre Fälle (beides gemessen, `workbench-anmeldung.json`, `workbench-client-anmeldung.json`: 5 von 5 im Browser).
+  Die Fälle sind **synthetisch**, angelehnt an das
   Kerndatensatz-Modul Pathologie der Medizininformatik-Initiative, aber nicht gegen dessen Profile validiert; die
   Diagnosen der sechs Fälle mit Bild sind ebenfalls erfunden und passen nicht zu den Testbildern.
 - **Ein Rechner:** Beide Standorte laufen auf einem Rechner. Die Netzstrecke dazwischen (250 Mbit/s, 20 ms, 0,05 %
