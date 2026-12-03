@@ -13,6 +13,8 @@ import time
 from collections import Counter
 from pathlib import Path
 
+import httpx
+
 from .. import gegenprobe
 from ..dsf import DsfKlient, Standort
 from ..formate import dicom as fdicom
@@ -106,7 +108,15 @@ class Transferdienst:
             )
             transfer = sender.starten(dateien, self.empfaenger_schluessel.read_bytes())
             status["transfer"] = transfer
-            while not sender.schritt(transfer):
+            while True:
+                try:
+                    if sender.schritt(transfer):
+                        break
+                except httpx.HTTPError as e:  # Server oder Netz kurz weg: der Teil bleibt offen, nächster Durchlauf
+                    status["netzfehler"] = status.get("netzfehler", 0) + 1
+                    status["letzter_netzfehler"] = type(e).__name__
+                    time.sleep(2.0)
+                    sender.fortsetzen(sender.laden(transfer))
                 z = sender.laden(transfer)
                 status["fortschritt"] = {"teile": len(z["teile"]), **Counter(t["status"] for t in z["teile"])}
                 time.sleep(0.1)

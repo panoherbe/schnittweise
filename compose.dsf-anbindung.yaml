@@ -1,0 +1,23 @@
+# Zusatz: Kohortendienst (Standort A) und Empfängerin (Standort B) senden über die echten DSF-Server aus
+# compose.dsf.yaml (mTLS mit den Zertifikaten aus betrieb/dsf-echt/einrichten.py) statt über die Stellvertreter.
+# Start: docker compose -f compose.yaml -f compose.dsf-anbindung.yaml up -d kohorten empfaenger-b
+services:
+  kohorten:
+    environment:
+      DSF_ICH_BASIS: https://dsf.standort-a.test/fhir
+      DSF_ZIEL_BASIS: https://dsf.standort-b.test/fhir
+      DSF_ZERTIFIKAT: /dsf/a/zertifikat.pem
+      DSF_ZERTIFIKAT_SCHLUESSEL: /dsf/a/schluessel.pem
+      DSF_CA: /dsf/ca.pem
+    volumes: ["./arbeit/dsf-echt:/dsf:ro"]
+    networks: [default, dsf]
+
+  empfaenger-b:
+    command: ["python", "-m", "schnittweise.lauf", "empfaenger", "/betrieb/empfaenger-b-dsf.json"]
+    volumes: ["./arbeit/dsf-echt:/dsf:ro"]
+    networks: [default, dsf]
+
+networks:
+  dsf:
+    external: true
+    name: schnittweise-dsf_wan

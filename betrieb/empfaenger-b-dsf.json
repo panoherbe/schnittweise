@@ -1,0 +1,19 @@
+{
+  "ich": {
+    "organisation": "standort-b.test",
+    "basis": "https://dsf.standort-b.test/fhir",
+    "zertifikat": ["/dsf/b/zertifikat.pem", "/dsf/b/schluessel.pem"],
+    "pruefen": "/dsf/ca.pem"
+  },
+  "absender": [
+    {
+      "organisation": "standort-a.test",
+      "basis": "https://dsf.standort-a.test/fhir"
+    }
+  ],
+  "zustand": "/standort-b/zustand",
+  "eingang": "/standort-b/eingang",
+  "ziel": "/standort-b/ziel",
+  "privat": "/schluessel/b-privat.pem",
+  "dicomweb_ziel": "http://dicomweb-b:8042/dicom-web"
+}
