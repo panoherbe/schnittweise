@@ -103,7 +103,7 @@ bestätigt die Empfängerin einzeln.
 
 ## In zwei Minuten selbst prüfen
 
-**Kurz:** Ein Befehl baut, ein zweiter schickt zwei erfundene Präparate durch den ganzen Ablauf, ohne Download.
+**Kurz:** Ein Befehl baut, ein zweiter schickt zwei erfundene Präparate durch den ganzen Ablauf, ohne Testdaten aus dem Netz.
 
 ```bash
 git clone https://github.com/panoherbe/schnittweise.git && cd schnittweise
@@ -279,7 +279,7 @@ cd ../empaia-platform && SCHNITTWEISE=$PWD/../schnittweise docker compose -f com
 - Kohorte in der EMPAIA-Workbench: `werkzeuge/messen_empaia.py`, App-Lauf: `betrieb/empaia/app_lauf.py`, Anmeldung an der
   Workbench: `werkzeuge/messen_workbench_anmeldung.py`, ein ganzer Durchgang: `werkzeuge/durchgang_belegen.py`
 - Protokoll aus den Ergebnisdateien: `werkzeuge/protokoll.py nachweis/<Datum>`
-- In zwei Minuten ohne Download: `werkzeuge/schnellprobe.py` (zwei synthetische Präparate, vier Abbrüche)
+- In zwei Minuten ohne Testdaten aus dem Netz: `werkzeuge/schnellprobe.py` (zwei synthetische Präparate, vier Abbrüche)
 
 ### Daten und Lizenzen
 

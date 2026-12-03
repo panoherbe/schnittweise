@@ -1,9 +1,13 @@
 # Herkunft des gemessenen Codes
 
+> Älterer Messstand vom 19.11.2026, Transfer über den DSF-Stellvertreter. Aktuell gilt `nachweis/2026-12-03/`
+> (echte DSF-Server 2.1.3, EMPAIA-Workbench). Den Abgleich unten macht man mit dem Commit `3ed92dd`, dem Stand der
+> Veröffentlichung dieses Ordners; seither hat sich der Code weiterentwickelt.
+
 **Kurz:** Die Ergebnisdateien in diesem Ordner nennen den Commit `29efbc1`. So hieß der gemessene Stand während der
 Entwicklung; vor der Veröffentlichung wurde die Historie auf einen Commit zusammengefasst. Der gemessene Code ist
 derselbe: Jede Datei, die bei den Läufen arbeitete, hat hier denselben Git-Hash wie im gemessenen Stand. `29efbc1`
-selbst ist nicht öffentlich; prüfbar ist der Abgleich der beiden Listen unten mit `git ls-tree HEAD`.
+selbst ist nicht öffentlich; prüfbar ist der Abgleich der beiden Listen unten mit `git ls-tree 3ed92dd`.
 
 Gemessener Stand: `29efbc18c6e8f6cbc3407aa981d54f2a5d46aebe`, Läufe am 19.11.2026 zwischen 01:46 und 01:55 Uhr (deutsche Zeit).
 
@@ -20,7 +24,7 @@ Gemessener Stand: `29efbc18c6e8f6cbc3407aa981d54f2a5d46aebe`, Läufe am 19.11.20
 
 ## Selbst prüfen
 
-`git ls-tree HEAD` und `git ls-tree HEAD werkzeuge/` ausgeben und mit den beiden Listen unten vergleichen. Jede Zeile
+`git ls-tree 3ed92dd` und `git ls-tree 3ed92dd werkzeuge/` ausgeben und mit den beiden Listen unten vergleichen. Jede Zeile
 muss gleich sein außer `README.md`, `nachweis`, `.github` und `werkzeuge` (die Ordner als Ganzes), `werkzeuge/protokoll.py`;
 `.gitattributes` kam neu dazu.
 
