@@ -8,7 +8,7 @@ FHIR-Ausfall und die Release-Prüfung des Images. Simuliert sind: Fälle, Sektio
 Obduktionsfalls, große Testdateien, Pseudonymdienst, zweiter Standort, Netzstrecke und Störungen. Echt sind die
 offenen Testbilder (OpenSlide, CC0), Keycloak, Blaze, dcm4chee, die EMPAIA-Plattform 3.9.5 und die DSF-Server 2.1.3.
 
-Jede Ergebnisdatei nennt ihren Commit.
+Jede Ergebnisdatei nennt ihren Commit; die Läufe liefen auf Commits der Entwicklungsversion 0.1.1.dev0, veröffentlicht als 0.2.0 (Release v0.2.0, nur Doku und Versionsnummer danach).
 
 ## Läufe
 
