@@ -23,14 +23,17 @@ from fastapi import FastAPI, Request
 from fastapi.responses import JSONResponse, Response, StreamingResponse
 
 log = logging.getLogger("schnittweise.zugang")
-WEITERGEREICHT = ("accept", "content-type", "range")
+# accept-encoding geht mit: Das Archiv packt Antworten (dcm4chee: gzip), die Bytes gehen unverändert samt
+# content-encoding zurück. Ohne Wunsch des Lesers ungepackt.
+WEITERGEREICHT = ("accept", "accept-encoding", "content-type", "range")
+ZURUECK = ("content-type", "content-length", "content-range", "content-encoding")
 
 
 def app_erzeugen(ziel: str, jwks_url: str, aussteller: str, zielgruppe: str = "bildarchiv",
                  rolle_lesen: str = "bildarchiv-lesen", rolle_schreiben: str = "bildarchiv-schreiben") -> FastAPI:
     app = FastAPI(title="Zugriffsschicht Bildarchiv", version="0.2.0")
     jwks = jwt.PyJWKClient(jwks_url, cache_keys=True, lifespan=300)
-    archiv = httpx.AsyncClient(base_url=ziel.rstrip("/") + "/", timeout=300)
+    archiv = httpx.AsyncClient(base_url=ziel.rstrip("/") + "/", timeout=300, headers={"accept-encoding": "identity"})
 
     @app.get("/gesund")
     async def gesund() -> dict:
@@ -59,7 +62,7 @@ def app_erzeugen(ziel: str, jwks_url: str, aussteller: str, zielgruppe: str = "b
                                        content=request.stream() if request.method == "POST" else None)
         antwort = await archiv.send(anfrage, stream=True)
         log.info("anfrage=%s %s %s %s von %s", kennung, antwort.status_code, request.method, pfad[:80], claims.get("azp"))
-        raus = {k: v for k, v in antwort.headers.items() if k.lower() in ("content-type", "content-length", "content-range")}
+        raus = {k: v for k, v in antwort.headers.items() if k.lower() in ZURUECK}
         return StreamingResponse(antwort.aiter_raw(), status_code=antwort.status_code, headers=raus,
                                  background=None)
 

@@ -53,3 +53,33 @@ def test_token_fuer_dicomweb_klient():
     assert isinstance(a, requests.auth.AuthBase)
     anfrage = a(requests.Request("GET", "http://archiv/studies").prepare())
     assert anfrage.headers["Authorization"] == "Bearer abc"
+
+
+def test_gepackte_antwort_des_archivs_kommt_lesbar_an(monkeypatch):
+    """dcm4chee packt QIDO-Antworten mit gzip; die Schicht reicht Bytes und content-encoding gemeinsam durch."""
+    import gzip
+    import json
+
+    import httpx
+
+    schluessel = rsa.generate_private_key(public_exponent=65537, key_size=2048)
+    monkeypatch.setattr(bildarchiv_zugang.jwt, "PyJWKClient", lambda *a, **k: type(
+        "J", (), {"get_signing_key_from_jwt": lambda self, _: type("K", (), {"key": schluessel.public_key()})()})())
+
+    def archiv(anfrage: httpx.Request) -> httpx.Response:
+        gepackt = "gzip" in anfrage.headers.get("accept-encoding", "")
+        roh = json.dumps([{"0020000D": {"vr": "UI", "Value": ["1.2.3"]}}]).encode()
+        return httpx.Response(200, content=gzip.compress(roh) if gepackt else roh,
+                              headers={"content-type": "application/dicom+json",
+                                       **({"content-encoding": "gzip"} if gepackt else {})})
+
+    echt = httpx.AsyncClient
+    monkeypatch.setattr(bildarchiv_zugang.httpx, "AsyncClient",
+                        lambda **k: echt(transport=httpx.MockTransport(archiv), **k))
+    app = bildarchiv_zugang.app_erzeugen("http://archiv.invalid/rs", "http://kc/certs", "http://kc/realms/a")
+    t = jwt.encode({"iss": "http://kc/realms/a", "aud": "bildarchiv", "exp": time.time() + 60, "azp": "t",
+                    "realm_access": {"roles": ["bildarchiv-lesen"]}}, schluessel, algorithm="RS256")
+    c = TestClient(app)
+    for kodierung in ("gzip, deflate", "identity"):
+        r = c.get("/studies", headers={"Authorization": f"Bearer {t}", "Accept-Encoding": kodierung})
+        assert r.status_code == 200 and r.json()[0]["0020000D"]["Value"] == ["1.2.3"]
