@@ -1,0 +1,179 @@
+{
+ "datum": "2026-12-04T12:04:29+0000",
+ "commit": "56bef7b12311921ee860a7f692bf37e820698843",
+ "version": "0.2.0",
+ "bezeichnung": "je Herstellerdatei: Plan aus WSI-Anon 3.10.0 mit Katalog-Ergänzung, Gegenprobe 1, Ausgabe, Gegenprobe 2, Bildbereiche gegen das Original; offene Testdateien (OpenSlide, CC0), ohne Transfer",
+ "dateien": [
+  {
+   "datei": "CMU-1-Small-Region.svs",
+   "groesse_bytes": 1938955,
+   "format": "Aperio SVS",
+   "pseudonym": "PSN-S-RP1Q4W96P6",
+   "spuren_gesucht": 6,
+   "plan_ersetzungen": 6,
+   "gelesen_beim_planen_bytes": 2676111,
+   "gegenprobe1": {
+    "bestanden": true,
+    "befunde": []
+   },
+   "gegenprobe2": {
+    "bestanden": true,
+    "befunde": [],
+    "lesbar": true
+   },
+   "bildbereiche": {
+    "geprueft": 12,
+    "bitgleich": 12,
+    "abmessungen_gleich": true
+   },
+   "sekunden": 0.1
+  },
+  {
+   "datei": "CMU-1.svs",
+   "groesse_bytes": 177552579,
+   "format": "Aperio SVS",
+   "pseudonym": "PSN-S-X7T2P41CBA",
+   "spuren_gesucht": 6,
+   "plan_ersetzungen": 6,
+   "gelesen_beim_planen_bytes": 5259671,
+   "gegenprobe1": {
+    "bestanden": true,
+    "befunde": []
+   },
+   "gegenprobe2": {
+    "bestanden": true,
+    "befunde": [],
+    "lesbar": true
+   },
+   "bildbereiche": {
+    "geprueft": 12,
+    "bitgleich": 12,
+    "abmessungen_gleich": true
+   },
+   "sekunden": 0.39
+  },
+  {
+   "datei": "Hamamatsu-2.ndpi",
+   "groesse_bytes": 203131700,
+   "format": "Hamamatsu NDPI",
+   "pseudonym": "PSN-S-CJ8W9F191K",
+   "spuren_gesucht": 6,
+   "plan_ersetzungen": 4,
+   "gelesen_beim_planen_bytes": 10804094,
+   "gegenprobe1": {
+    "bestanden": true,
+    "befunde": []
+   },
+   "gegenprobe2": {
+    "bestanden": true,
+    "befunde": [],
+    "lesbar": true
+   },
+   "bildbereiche": {
+    "geprueft": 12,
+    "bitgleich": 12,
+    "abmessungen_gleich": true
+   },
+   "sekunden": 0.59
+  },
+  {
+   "datei": "CMU-1-Saved-1_16.mrxs",
+   "groesse_bytes": 42241,
+   "format": "MIRAX",
+   "pseudonym": "PSN-S-PB59FVAKSP",
+   "spuren_gesucht": 4,
+   "plan_ersetzungen": 5,
+   "gelesen_beim_planen_bytes": 6257997,
+   "gegenprobe1": {
+    "bestanden": true,
+    "befunde": []
+   },
+   "gegenprobe2": {
+    "bestanden": true,
+    "befunde": [],
+    "lesbar": true
+   },
+   "bildbereiche": {
+    "geprueft": 12,
+    "bitgleich": 12,
+    "abmessungen_gleich": true
+   },
+   "sekunden": 0.11
+  },
+  {
+   "datei": "Hamamatsu-1.ndpi",
+   "groesse_bytes": 6901027524,
+   "format": "Hamamatsu NDPI",
+   "pseudonym": "PSN-S-T3673SR7EC",
+   "spuren_gesucht": 2,
+   "plan_ersetzungen": 3,
+   "gelesen_beim_planen_bytes": 26816858,
+   "gegenprobe1": {
+    "bestanden": true,
+    "befunde": []
+   },
+   "gegenprobe2": {
+    "bestanden": true,
+    "befunde": [],
+    "lesbar": true
+   },
+   "bildbereiche": {
+    "geprueft": 12,
+    "bitgleich": 12,
+    "abmessungen_gleich": true
+   },
+   "sekunden": 11.41
+  },
+  {
+   "datei": "Ventana-1.bif",
+   "groesse_bytes": 227377284,
+   "format": "Ventana BIF",
+   "pseudonym": "PSN-S-7K3BJ4NNV4",
+   "spuren_gesucht": 8,
+   "plan_ersetzungen": 28,
+   "gelesen_beim_planen_bytes": 23239685,
+   "gegenprobe1": {
+    "bestanden": true,
+    "befunde": []
+   },
+   "gegenprobe2": {
+    "bestanden": true,
+    "befunde": [],
+    "lesbar": null,
+    "leser": "tifffile",
+    "openslide": "Bad direction attribute \"LEFT\""
+   },
+   "bildbereiche": {
+    "geprueft": 12,
+    "bitgleich": 12,
+    "abmessungen_gleich": true,
+    "leser": "tifffile (Rohbytes der Kacheln)"
+   },
+   "sekunden": 0.58
+  },
+  {
+   "datei": "Philips-1.tiff",
+   "groesse_bytes": 326607275,
+   "format": "Philips TIFF",
+   "pseudonym": "PSN-S-SHD71E656Q",
+   "spuren_gesucht": 3,
+   "plan_ersetzungen": 1,
+   "gelesen_beim_planen_bytes": 5211581,
+   "gegenprobe1": {
+    "bestanden": true,
+    "befunde": []
+   },
+   "gegenprobe2": {
+    "bestanden": true,
+    "befunde": [],
+    "lesbar": true
+   },
+   "bildbereiche": {
+    "geprueft": 12,
+    "bitgleich": 12,
+    "abmessungen_gleich": true
+   },
+   "sekunden": 0.62
+  }
+ ]
+}
