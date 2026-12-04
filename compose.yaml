@@ -93,6 +93,20 @@ services:
     volumes: [archiv-b-wildfly:/opt/wildfly/standalone, archiv-b-ablage:/storage]
     depends_on: [archiv-b-ldap, archiv-b-db]
 
+  # Zugriffsschicht vor dem Archiv von Standort A (wie dicom-web-filter in Kaapana): nur Tokens des Keycloak mit
+  # Zielgruppe „bildarchiv“ und Rolle bildarchiv-lesen (Lesen) bzw. bildarchiv-schreiben (STOW-RS)
+  zugang-a:
+    <<: *schnittweise
+    command: ["uvicorn", "--factory", "schnittweise.dienste.bildarchiv_zugang:aus_umgebung", "--host", "0.0.0.0", "--port", "8095"]
+    environment:
+      <<: *umgebung
+      ZUGANG_ZIEL: http://archiv-a:8080/dcm4chee-arc/aets/KAAPANA/rs
+      KC_INTERN: http://keycloak:8080
+      KC_REALM: knoten-a
+      KC_AUSSTELLER: http://localhost:${KC_PORT:-18180}/realms/knoten-a
+    depends_on:
+      keycloak: {condition: service_healthy}
+
   dsf-a:
     <<: *schnittweise
     command: ["uvicorn", "--factory", "schnittweise.dienste.dsf_stellvertreter:aus_umgebung", "--host", "0.0.0.0", "--port", "8080"]

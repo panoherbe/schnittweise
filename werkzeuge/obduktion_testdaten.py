@@ -5,6 +5,8 @@
   Objektträgerkennung aus der Sektionsnummer, Einrichtung „Rechtsmedizin Standort A (simuliert)“, Studienbeschreibung
   mit Sektionsnummer und Organ. Label und Übersicht des Testbilds fallen weg; dafür ein eigenes Labelbild, in das die
   Sektionsnummer als Text und als Strichcode-Zeile eingebrannt ist (wie auf einem echten Objektträger).
+- **Zweiter Schnitt als Aperio SVS:** Pixel eines offenen Aperio-Testbilds, Sektionsnummer in Dateiname, Titel,
+  Strichcode und Bildbeschreibung, Aufnahmezeit im TIFF-Feld DateTime, Label mit eingebrannter Sektionsnummer.
 - **PMCT:** eine synthetische CT-Serie (Phantom aus Ellipsen: Körper, Lungen, Wirbelsäule; Hounsfield-Werte), derselbe
   Patient, dieselbe Sektionsnummer, Modalität CT. Sie steht für die Radiologie desselben Falls im RACOON-Archiv.
 
@@ -192,7 +194,53 @@ def pmct(ziel_wurzel: Path, schichten: int = 24, groesse: int = 256) -> dict:
     return {"studie": studie, "serie": serie, "ordner": str(ziel), "instanzen": schichten}
 
 
-def anlegen(quelle: Path, wsi: Path, archiv: str | None) -> dict:
+def gewebeschnitt_svs(quelle_svs: Path, ziel_ordner: Path) -> dict:
+    """Zweiter Schnitt desselben Falls als Aperio SVS: Pixel des offenen Testbilds (Ebene 0), Sektionsnummer in
+    Dateiname, Titel, Strichcode und Bildbeschreibung, Aufnahmezeit im TIFF-Feld DateTime, Label (LZW) mit
+    eingebrannter Sektionsnummer, Übersicht (JPEG) mit dem Label darauf."""
+    import tifffile
+
+    f = FALL
+    with tifffile.TiffFile(quelle_svs) as t:
+        ebene0 = t.pages[0].asarray()[..., :3]
+    h, w = ebene0.shape[:2]
+    ebene1 = ebene0[::2, ::2].copy()
+    label = np.asarray(_labelbild().resize((400, 200)), dtype=np.uint8)
+    uebersicht_bild = Image.new("RGB", (800, 300), (238, 238, 232))
+    uebersicht_bild.paste(_labelbild().resize((240, 120)), (20, 90))
+    uebersicht = np.asarray(uebersicht_bild, dtype=np.uint8)
+    name = f"{f['sektionsnummer']}-L2"
+    kopf = "Aperio Image Library v12.0.15"
+    beschreibung0 = (f"{kopf}\r\n{w}x{h} [0,0 {w}x{h}] (240x240) JPEG/RGB Q=90|AppMag = 20|MPP = 0.499|Filename = {name}"
+                     f"|Title = Obduktion {f['sektionsnummer']} {f['organ']}|Date = 11/16/26|Time = 10:15:00"
+                     f"|User = rechtsmedizin.a|ScanScope ID = SS1234|Barcode = {f['sektionsnummer'].replace('-', '')}L2")
+    ziel_ordner.mkdir(parents=True, exist_ok=True)
+    pfad = ziel_ordner / f"{name}.svs"
+    with tifffile.TiffWriter(pfad) as tw:
+        gemeinsam = dict(photometric="rgb", metadata=None, software=False)
+        tw.write(ebene0, tile=(240, 240), compression=("jpeg", 90), description=beschreibung0,
+                 datetime="2026:11:16 10:15:00", **gemeinsam)
+        tw.write(ebene0[::16, ::16].copy(), compression=("jpeg", 90), description=f"{kopf}\r\n{w}x{h} -> {w // 16}x{h // 16} - ", **gemeinsam)
+        tw.write(ebene1, tile=(240, 240), compression=("jpeg", 90), description=f"{kopf}\r\n{w}x{h} -> {w // 2}x{h // 2}", **gemeinsam)
+        tw.write(label, description=f"{kopf}\nlabel 400x200", subfiletype=1, compression="lzw", **gemeinsam)
+        tw.write(uebersicht, description=f"{kopf}\nmacro 800x300", subfiletype=9, compression=("jpeg", 90), **gemeinsam)
+    return {"pfad": str(pfad), "ort": f"{ziel_ordner.name}/{pfad.name}"}
+
+
+def _labelbild() -> Image.Image:
+    bild = Image.new("RGB", (640, 320), (246, 246, 240))
+    z = ImageDraw.Draw(bild)
+    try:
+        gross, klein = ImageFont.truetype("DejaVuSans-Bold.ttf", 44), ImageFont.truetype("DejaVuSans.ttf", 30)
+    except OSError:
+        gross = klein = ImageFont.load_default()
+    z.text((24, 24), FALL["sektionsnummer"], fill=(10, 10, 10), font=gross)
+    z.text((24, 96), f"{FALL['organ']} L2  HE", fill=(10, 10, 10), font=klein)
+    z.text((24, 140), "Rechtsmedizin A", fill=(10, 10, 10), font=klein)
+    return bild
+
+
+def anlegen(quelle: Path, wsi: Path, archiv: str | None, quelle_svs: Path | None = None) -> dict:
     from schnittweise.dicomweb import stow
 
     wsi_erg = gewebeschnitt(quelle, wsi / "dicom")
@@ -200,7 +248,9 @@ def anlegen(quelle: Path, wsi: Path, archiv: str | None) -> dict:
     if archiv:
         for e in (wsi_erg, ct):
             e["im_archiv"] = stow(archiv, sorted(Path(e["ordner"]).glob("*.dcm")))
+    svs = gewebeschnitt_svs(quelle_svs, wsi / "obduktion") if quelle_svs else None
     return {
+        "svs_ort": svs["ort"] if svs else None,
         "obduktion": True, "patient_kennung": FALL["patient_kennung"], "sektionsnummer": FALL["sektionsnummer"],
         "todesursache": FALL["todesursache"], "organ": FALL["organ"], "faerbung": "HE", "datum": FALL["datum"],
         "dicom": True, "studie": wsi_erg["studie"], "serie": wsi_erg["serie"],

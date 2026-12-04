@@ -2,7 +2,11 @@
 
 import json
 import os
+import threading
+import time
 from urllib.parse import urlsplit
+
+import requests  # pylint: disable=import-error
 
 from cds_plugin_utils import slide_utils
 from cds_plugin_utils.icc_profile import ICCProfile
@@ -17,10 +21,36 @@ def _erlaubt() -> set[str]:
     return {b.strip().rstrip("/") for b in os.getenv("PLUGIN_DICOMWEB_ARCHIVE", "").split(",") if b.strip()}
 
 
+_token = {"wert": "", "bis": 0.0}
+_sperre = threading.Lock()
+
+
+def _token() -> str:
+    """Token des Plug-ins per Client Credentials (Zugriffsschicht vor dem Archiv, wie bei Kaapana); im Speicher bis kurz
+    vor Ablauf. Ohne PLUGIN_DICOMWEB_TOKEN_URL wird kein Token geschickt."""
+    with _sperre:
+        if time.time() > _token["bis"] - 30:
+            r = requests.post(os.environ["PLUGIN_DICOMWEB_TOKEN_URL"], timeout=30, data={
+                "grant_type": "client_credentials", "client_id": os.environ["PLUGIN_DICOMWEB_CLIENT"],
+                "client_secret": os.environ["PLUGIN_DICOMWEB_GEHEIMNIS"]})
+            r.raise_for_status()
+            d = r.json()
+            _token.update(wert=d["access_token"], bis=time.time() + d.get("expires_in", 60))
+        return _token["wert"]
+
+
+class _Bearer(requests.auth.AuthBase):
+    def __call__(self, anfrage):
+        anfrage.headers["Authorization"] = f"Bearer {_token()}"
+        return anfrage
+
+
 def _klient(basis: str) -> WsiDicomWebClient:
     teile = urlsplit(basis.rstrip("/"))
     praefix = teile.path.strip("/") or None
-    return WsiDicomWebClient.create_client(f"{teile.scheme}://{teile.netloc}", qido_prefix=praefix, wado_prefix=praefix)
+    auth = _Bearer() if os.getenv("PLUGIN_DICOMWEB_TOKEN_URL") else None
+    return WsiDicomWebClient.create_client(f"{teile.scheme}://{teile.netloc}", qido_prefix=praefix, wado_prefix=praefix,
+                                           auth=auth)
 
 
 class DicomWebSlideInstance(WsiDicomSlideInstance):  # pylint: disable=super-init-not-called

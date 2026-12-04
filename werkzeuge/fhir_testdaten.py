@@ -285,7 +285,7 @@ def _obduktion(e: Erzeuger, nr: int, d: dict | None) -> tuple[list[dict], list[d
         "resourceType": "ServiceRequest", "status": "completed", "intent": "order",
         "identifier": [{"system": KENNUNG_SEKTION, "value": sektion}],
         "code": _code(SCT, "29240004", "Obduktion"), "subject": _ref(p_url), "authoredOn": str(tag - timedelta(days=2))}})
-    objekttraeger_urls, studien_urls = [], []
+    objekttraeger_urls, studien_urls, medien_urls = [], [], []
     for oi, (organ, organ_sct) in enumerate(organe):
         probe_url, block_url = f"urn:uuid:{e.uid()}", f"urn:uuid:{e.uid()}"
         res.append({"fullUrl": probe_url, "resource": {
@@ -327,12 +327,26 @@ def _obduktion(e: Erzeuger, nr: int, d: dict | None) -> tuple[list[dict], list[d
                 studien_urls.append(st_url)
         wahr.append({"objekttraeger": ot_kennung, "patient": kennung, "diagnose": ursache[0], "faerbung": f[0],
                      "befund": str(tag), "bild": bool(d and d.get("dicom")), "obduktion": True, "organ": organ})
+        if d and d.get("svs_ort") and oi == 0:  # zweiter Schnitt desselben Blocks als Herstellerformat
+            ot2_url, m_url, ot2_kennung = f"urn:uuid:{e.uid()}", f"urn:uuid:{e.uid()}", f"{sektion}-{oi}-1"
+            objekttraeger_urls.append(ot2_url)
+            res.append({"fullUrl": ot2_url, "resource": {
+                "resourceType": "Specimen", "identifier": [{"system": KENNUNG_PROBE, "value": ot2_kennung}],
+                "type": _code(SCT, "430856003", "Gewebeschnitt"), "subject": _ref(p_url), "parent": [_ref(block_url)],
+                "processing": [{"procedure": _code(SCT, f[1], f[2]), "description": f[0]}],
+                "container": [{"type": _code(SCT, "433466003", "Objektträger")}]}})
+            res.append({"fullUrl": m_url, "resource": {"resourceType": "Media", "status": "completed", "subject": _ref(ot2_url),
+                                                        "content": {"contentType": "image/x-wsi", "url": f"wsi:{d['svs_ort']}"}}})
+            medien_urls.append(m_url)
+            wahr.append({"objekttraeger": ot2_kennung, "patient": kennung, "diagnose": ursache[0], "faerbung": f[0],
+                         "befund": str(tag), "bild": True, "obduktion": True, "organ": organ})
     res.append({"fullUrl": bericht_url, "resource": {
         "resourceType": "DiagnosticReport", "status": "final",
         "identifier": [{"system": KENNUNG_SEKTION, "value": sektion}],
         "category": [_code(LOINC, "11526-1", "Pathologie")], "code": _code(LOINC, *OBDUKTIONSBEFUND),
         "subject": _ref(p_url), "basedOn": [_ref(sr_url)], "effectiveDateTime": str(tag),
         "specimen": [_ref(u) for u in objekttraeger_urls], "imagingStudy": [_ref(u) for u in studien_urls],
+        "media": [{"link": _ref(u)} for u in medien_urls],
         "conclusionCode": [_code(ICD, ursache[0], f"Todesursache: {ursache[1]}")]}})
     return res, wahr
 

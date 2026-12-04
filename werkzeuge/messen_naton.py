@@ -32,14 +32,15 @@ import obduktion_testdaten  # noqa: E402
 from messen_kohorten import dienst_token, kennungen, nutzer_token, wahrheit  # noqa: E402
 
 from schnittweise import __version__  # noqa: E402
-from schnittweise.dicomweb import studien, wert  # noqa: E402
+from schnittweise.dicomweb import metadaten, studien, wert  # noqa: E402
 
 DIENST = "http://kohorten:8090"
 WBS = "http://workbench-service:8000"
 ARCHIV_B = os.environ.get("ARCHIV_B", "http://archiv-b:8080/dcm4chee-arc/aets/KAAPANA/rs")
 KRITERIEN = {"diagnosen": ["U07.1"], "faerbungen": [], "von": None, "bis": None, "befundart": "obduktion", "organe": ["Lunge"]}
 KLAR = [obduktion_testdaten.FALL[k] for k in ("sektionsnummer", "patient_kennung", "einrichtung")] + [
-    obduktion_testdaten.FALL["sektionsnummer"].replace("-", ""), "OBDUKTION^SIMULIERT", "Rechtsmedizin"]
+    obduktion_testdaten.FALL["sektionsnummer"].replace("-", ""), "OBDUKTION^SIMULIERT", "Rechtsmedizin", "rechtsmedizin.a",
+    "2026:11:16 10:15:00"]
 
 
 def workbench(a) -> int:
@@ -145,10 +146,15 @@ def transfer(a) -> int:
         for s in liste:
             m = s["modalitaeten"]
             modalitaeten |= set(m if isinstance(m, list) else [m] if m else [])
-    meta_treffer = []
+    meta_treffer, instanzen_geprueft = [], 0
     for psn, liste in archiv.items():
         for s in liste:
             meta_treffer += [f"{psn}: {kl}" for kl in KLAR if kl in json.dumps(s, ensure_ascii=False)]
+        for st in studien(ARCHIV_B, PatientID=psn):
+            alle = metadaten(ARCHIV_B, wert(st, "0020000D"))  # WADO-RS: alle Attribute aller Instanzen
+            instanzen_geprueft += len(alle)
+            text = json.dumps(alle, ensure_ascii=False)
+            meta_treffer += [f"{psn} (WADO-RS): {kl}" for kl in KLAR if kl in text]
     ziel = a.arbeit / "standort-b" / "ziel"
     sauber = {p: _ziel_bytes_sauber(ziel / p) for p in (x["pseudonym"] for x in einheiten) if (ziel / p).exists()}
     app = json.loads(a.app.read_text(encoding="utf-8")) if a.app and a.app.exists() else {}
@@ -171,6 +177,7 @@ def transfer(a) -> int:
             "modalitaeten_unter_dem_pseudonym": sorted(modalitaeten),
             "linkage_ein_pseudonym_fuer_sm_und_ct": len(patienten_psn) == 1 and {"SM", "CT"} <= modalitaeten,
             "klardaten_im_archiv_b": meta_treffer,
+            "archiv_b_instanzen_alle_attribute_geprueft": instanzen_geprueft,
             "zielablage_bytes": sauber,
         },
         "ende": time.strftime("%Y-%m-%dT%H:%M:%S%z"),

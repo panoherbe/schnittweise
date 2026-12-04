@@ -94,7 +94,8 @@ if __name__ == "__main__":
     ap.add_argument("--wsi", type=Path, required=True)
     ap.add_argument("--fhir-daten", type=Path, required=True)
     ap.add_argument("--patienten", type=int, default=2000)
-    ap.add_argument("--archiv", default="http://archiv-a:8080/dcm4chee-arc/aets/KAAPANA/rs", help="DICOMweb-Basis des Archivs")
+    ap.add_argument("--archiv", default="http://archiv-a:8080/dcm4chee-arc/aets/KAAPANA/rs", help="DICOMweb-Basis des Archivs (Anlieferung)")
+    ap.add_argument("--archiv-lesen", default="http://zugang-a:8095", help="DICOMweb-Basis für Leser (Zugriffsschicht vor dem Archiv)")
     ap.add_argument("--fhir", default="http://fhir:8080/fhir")
     ap.add_argument("--token-url", default="http://keycloak:8080/realms/knoten-a/protocol/openid-connect/token")
     ap.add_argument("--obduktion", action="store_true", help="dazu ein Obduktionsfall (NATON) mit Gewebeschnitt und PMCT")
@@ -105,7 +106,7 @@ if __name__ == "__main__":
     demo = ablage(a.quellen, a.wsi)
     for d in demo:
         if d.get("dicom"):
-            d["dicomweb"] = a.archiv
+            d["dicomweb"] = a.archiv_lesen  # Leser gehen über die Zugriffsschicht (Token, Recht), geliefert wird intern
     instanzen = archiv(a.wsi, a.archiv)
     if a.obduktion:
         # ein Obduktionsfall (NATON) mit Gewebeschnitt und postmortaler CT; Quelle: die kleinere offene DICOM-WSI-Serie
@@ -113,7 +114,8 @@ if __name__ == "__main__":
 
         serien = [d for d in demo if d.get("dicom")]
         quelle = min((a.wsi / "dicom" / d["serie"] for d in serien), key=lambda o: sum(f.stat().st_size for f in o.glob("*.dcm")))
-        obd = obduktion_testdaten.anlegen(quelle, a.wsi, a.archiv)
+        obd = obduktion_testdaten.anlegen(quelle, a.wsi, a.archiv, quelle_svs=a.wsi / "aperio" / "CMU-1-Small-Region.svs")
+        obd["dicomweb"] = a.archiv_lesen
         instanzen += sum(obd.pop("instanzen").values())
         demo.append(obd)
     if a.fhir_daten.exists():

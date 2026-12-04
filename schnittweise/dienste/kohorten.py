@@ -671,7 +671,7 @@ def app_erzeugen(e: Einstellungen) -> FastAPI:
         from ..dicomweb import klient
 
         studie = _studie_zu_serie(serie)
-        return WsiDicom.open_web(klient(ort), studie, serie)
+        return WsiDicom.open_web(klient(ort, token=fhir.token), studie, serie)  # Token gilt für FHIR und Bildarchiv
 
     def _studie_zu_serie(serie: str) -> str:
         for st in fhir.suche("ImagingStudy", [("series", serie)]):

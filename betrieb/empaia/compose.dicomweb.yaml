@@ -12,7 +12,11 @@ services:
     environment:
       PYTHONPATH: /opt/schnittweise
       PLUGIN_DICOMWEB_DATA_DIR: /data
-      PLUGIN_DICOMWEB_ARCHIVE: ${DICOMWEB_ARCHIVE:-http://archiv-a:8080/dcm4chee-arc/aets/KAAPANA/rs}
+      PLUGIN_DICOMWEB_ARCHIVE: ${DICOMWEB_ARCHIVE:-http://zugang-a:8095}
+      # Token für die Zugriffsschicht vor dem Archiv (Client „cds-bildarchiv“ im Keycloak des Knotens)
+      PLUGIN_DICOMWEB_TOKEN_URL: ${DICOMWEB_TOKEN_URL:-http://keycloak:8080/realms/knoten-a/protocol/openid-connect/token}
+      PLUGIN_DICOMWEB_CLIENT: ${DICOMWEB_CLIENT:-cds-bildarchiv}
+      PLUGIN_DICOMWEB_GEHEIMNIS: ${BILDARCHIV_GEHEIMNIS:?Geheimnis des Clients cds-bildarchiv}
     volumes:
       - ${EMPAIA_WSI_DIR:-./.testdata/wsis}:/data:ro,z
       - ${SCHNITTWEISE:?}/betrieb/empaia/cds_plugin_dicomweb:/opt/schnittweise/cds_plugin_dicomweb:ro

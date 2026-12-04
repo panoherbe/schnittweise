@@ -31,7 +31,7 @@ def main() -> None:
                 k, v = zeile.split("=", 1)
                 werte[k] = v
     for k in ("KOHORTENDIENST_GEHEIMNIS", "PASSWORT_FORSCHUNG", "PASSWORT_FREIGABE", "KC_ADMIN_PASSWORT",
-              "DSF_SCHLUESSEL_A", "DSF_SCHLUESSEL_B"):
+              "DSF_SCHLUESSEL_A", "DSF_SCHLUESSEL_B", "BILDARCHIV_GEHEIMNIS"):
         werte.setdefault(k, secrets.token_urlsafe(24))
     werte.setdefault("PSEUDONYM_SCHLUESSEL", secrets.token_hex(32))
     werte["KC_PORT"], werte["UI_PORT"] = a.kc_port, a.ui_port

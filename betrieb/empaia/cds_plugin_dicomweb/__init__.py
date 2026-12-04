@@ -8,5 +8,7 @@ Ausschnitte und Vorschau wie das wsidicom-Plug-in der Plattform, von dem es erbt
 
 Eingebunden nur über Konfiguration: ein weiterer Container und sein Name vorn in `CDS_PLUGIN_ADDRESSES`
 (`betrieb/empaia/compose.dicomweb.yaml`). Erlaubte Archive stehen in `PLUGIN_DICOMWEB_ARCHIVE` (Komma-Liste der
-DICOMweb-Basen); eine Verweisdatei auf ein anderes Ziel wird abgelehnt.
+DICOMweb-Basen); eine Verweisdatei auf ein anderes Ziel wird abgelehnt. Steht das Archiv hinter einer Zugriffsschicht
+(Kaapana: dicom-web-filter; am Prototyp `schnittweise/dienste/bildarchiv_zugang.py`), holt das Plug-in ein Token per
+Client Credentials: PLUGIN_DICOMWEB_TOKEN_URL, PLUGIN_DICOMWEB_CLIENT, PLUGIN_DICOMWEB_GEHEIMNIS.
 """

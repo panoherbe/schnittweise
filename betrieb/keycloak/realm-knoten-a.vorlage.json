@@ -3,17 +3,51 @@
   "displayName": "Standort A (Testknoten, simuliert)",
   "enabled": true,
   "internationalizationEnabled": true,
-  "supportedLocales": ["de"],
+  "supportedLocales": [
+    "de"
+  ],
   "defaultLocale": "de",
   "accessTokenLifespan": 300,
   "roles": {
     "realm": [
-      {"name": "forschung", "description": "Kohorten anlegen, Vorschau, einfrieren, Fallliste"},
-      {"name": "transfer-freigabe", "description": "eingefrorene Kohorten für den Transfer freigeben"}
+      {
+        "name": "forschung",
+        "description": "Kohorten anlegen, Vorschau, einfrieren, Fallliste"
+      },
+      {
+        "name": "transfer-freigabe",
+        "description": "eingefrorene Kohorten für den Transfer freigeben"
+      },
+      {
+        "name": "bildarchiv-lesen",
+        "description": "Bildarchiv des Knotens lesen (QIDO-RS, WADO-RS) über die Zugriffsschicht"
+      },
+      {
+        "name": "bildarchiv-schreiben",
+        "description": "ins Bildarchiv schreiben (STOW-RS) über die Zugriffsschicht"
+      }
     ]
   },
   "scopeMappings": [
-    {"client": "workbench", "roles": ["forschung", "transfer-freigabe"]}
+    {
+      "client": "workbench",
+      "roles": [
+        "forschung",
+        "transfer-freigabe"
+      ]
+    },
+    {
+      "client": "cds-bildarchiv",
+      "roles": [
+        "bildarchiv-lesen"
+      ]
+    },
+    {
+      "client": "kohortendienst",
+      "roles": [
+        "bildarchiv-lesen"
+      ]
+    }
   ],
   "clients": [
     {
@@ -27,8 +61,26 @@
       "directAccessGrantsEnabled": false,
       "fullScopeAllowed": false,
       "protocolMappers": [
-        {"name": "zielgruppe-fhir", "protocol": "openid-connect", "protocolMapper": "oidc-audience-mapper",
-         "config": {"included.custom.audience": "fhir", "access.token.claim": "true", "id.token.claim": "false"}}
+        {
+          "name": "zielgruppe-fhir",
+          "protocol": "openid-connect",
+          "protocolMapper": "oidc-audience-mapper",
+          "config": {
+            "included.custom.audience": "fhir",
+            "access.token.claim": "true",
+            "id.token.claim": "false"
+          }
+        },
+        {
+          "name": "zielgruppe-bildarchiv",
+          "protocol": "openid-connect",
+          "protocolMapper": "oidc-audience-mapper",
+          "config": {
+            "included.custom.audience": "bildarchiv",
+            "access.token.claim": "true",
+            "id.token.claim": "false"
+          }
+        }
       ]
     },
     {
@@ -38,15 +90,38 @@
       "publicClient": true,
       "standardFlowEnabled": true,
       "directAccessGrantsEnabled": true,
-      "redirectUris": ["${OBERFLAECHE_URL}/*"],
-      "webOrigins": ["${OBERFLAECHE_URL}"],
+      "redirectUris": [
+        "${OBERFLAECHE_URL}/*"
+      ],
+      "webOrigins": [
+        "${OBERFLAECHE_URL}"
+      ],
       "fullScopeAllowed": false,
-      "attributes": {"pkce.code.challenge.method": "S256", "post.logout.redirect.uris": "${OBERFLAECHE_URL}/*"},
+      "attributes": {
+        "pkce.code.challenge.method": "S256",
+        "post.logout.redirect.uris": "${OBERFLAECHE_URL}/*"
+      },
       "protocolMappers": [
-        {"name": "zielgruppe-kohortendienst", "protocol": "openid-connect", "protocolMapper": "oidc-audience-mapper",
-         "config": {"included.client.audience": "kohortendienst", "access.token.claim": "true", "id.token.claim": "false"}},
-        {"name": "zielgruppe-workbench-service", "protocol": "openid-connect", "protocolMapper": "oidc-audience-mapper",
-         "config": {"included.custom.audience": "workbench-service", "access.token.claim": "true", "id.token.claim": "false"}}
+        {
+          "name": "zielgruppe-kohortendienst",
+          "protocol": "openid-connect",
+          "protocolMapper": "oidc-audience-mapper",
+          "config": {
+            "included.client.audience": "kohortendienst",
+            "access.token.claim": "true",
+            "id.token.claim": "false"
+          }
+        },
+        {
+          "name": "zielgruppe-workbench-service",
+          "protocol": "openid-connect",
+          "protocolMapper": "oidc-audience-mapper",
+          "config": {
+            "included.custom.audience": "workbench-service",
+            "access.token.claim": "true",
+            "id.token.claim": "false"
+          }
+        }
       ]
     },
     {
@@ -56,23 +131,109 @@
       "publicClient": true,
       "standardFlowEnabled": true,
       "directAccessGrantsEnabled": false,
-      "redirectUris": ["http://localhost:27057/*"],
-      "webOrigins": ["http://localhost:27057"],
+      "redirectUris": [
+        "http://localhost:27057/*"
+      ],
+      "webOrigins": [
+        "http://localhost:27057"
+      ],
       "fullScopeAllowed": true,
-      "attributes": {"pkce.code.challenge.method": "S256", "post.logout.redirect.uris": "http://localhost:27057/*"},
+      "attributes": {
+        "pkce.code.challenge.method": "S256",
+        "post.logout.redirect.uris": "http://localhost:27057/*"
+      },
       "protocolMappers": [
-        {"name": "zielgruppe-workbench-service", "protocol": "openid-connect", "protocolMapper": "oidc-audience-mapper",
-         "config": {"included.custom.audience": "workbench-service", "access.token.claim": "true", "id.token.claim": "false"}}
+        {
+          "name": "zielgruppe-workbench-service",
+          "protocol": "openid-connect",
+          "protocolMapper": "oidc-audience-mapper",
+          "config": {
+            "included.custom.audience": "workbench-service",
+            "access.token.claim": "true",
+            "id.token.claim": "false"
+          }
+        }
+      ]
+    },
+    {
+      "clientId": "cds-bildarchiv",
+      "name": "Clinical Data Service: DICOM WSI aus dem Bildarchiv (Dienstkonto)",
+      "enabled": true,
+      "publicClient": false,
+      "secret": "${BILDARCHIV_GEHEIMNIS}",
+      "serviceAccountsEnabled": true,
+      "standardFlowEnabled": false,
+      "directAccessGrantsEnabled": false,
+      "fullScopeAllowed": false,
+      "protocolMappers": [
+        {
+          "name": "zielgruppe-bildarchiv",
+          "protocol": "openid-connect",
+          "protocolMapper": "oidc-audience-mapper",
+          "config": {
+            "included.custom.audience": "bildarchiv",
+            "access.token.claim": "true",
+            "id.token.claim": "false"
+          }
+        }
       ]
     }
   ],
   "users": [
-    {"username": "forschung.test", "enabled": true, "firstName": "Forschung", "lastName": "Test",
-     "email": "forschung@beispiel.invalid", "emailVerified": true, "realmRoles": ["forschung", "offline_access"],
-     "credentials": [{"type": "password", "value": "${PASSWORT_FORSCHUNG}", "temporary": false}]},
-    {"username": "freigabe.test", "enabled": true, "firstName": "Freigabe", "lastName": "Test",
-     "email": "freigabe@beispiel.invalid", "emailVerified": true, "realmRoles": ["forschung", "transfer-freigabe", "offline_access"],
-     "credentials": [{"type": "password", "value": "${PASSWORT_FREIGABE}", "temporary": false}]},
-    {"username": "service-account-kohortendienst", "enabled": true, "serviceAccountClientId": "kohortendienst", "realmRoles": []}
+    {
+      "username": "forschung.test",
+      "enabled": true,
+      "firstName": "Forschung",
+      "lastName": "Test",
+      "email": "forschung@beispiel.invalid",
+      "emailVerified": true,
+      "realmRoles": [
+        "forschung",
+        "offline_access"
+      ],
+      "credentials": [
+        {
+          "type": "password",
+          "value": "${PASSWORT_FORSCHUNG}",
+          "temporary": false
+        }
+      ]
+    },
+    {
+      "username": "freigabe.test",
+      "enabled": true,
+      "firstName": "Freigabe",
+      "lastName": "Test",
+      "email": "freigabe@beispiel.invalid",
+      "emailVerified": true,
+      "realmRoles": [
+        "forschung",
+        "transfer-freigabe",
+        "offline_access"
+      ],
+      "credentials": [
+        {
+          "type": "password",
+          "value": "${PASSWORT_FREIGABE}",
+          "temporary": false
+        }
+      ]
+    },
+    {
+      "username": "service-account-kohortendienst",
+      "enabled": true,
+      "serviceAccountClientId": "kohortendienst",
+      "realmRoles": [
+        "bildarchiv-lesen"
+      ]
+    },
+    {
+      "username": "service-account-cds-bildarchiv",
+      "enabled": true,
+      "serviceAccountClientId": "cds-bildarchiv",
+      "realmRoles": [
+        "bildarchiv-lesen"
+      ]
+    }
   ]
 }

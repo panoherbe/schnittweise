@@ -14,13 +14,27 @@ from urllib.parse import urlsplit
 import httpx
 
 
-def klient(basis: str):
-    """WsiDicomWebClient für eine volle DICOMweb-Basis (Host und Pfad getrennt, wie wsidicom sie erwartet)."""
+class TokenAuth:
+    """Bearer-Token für requests (wsidicom nutzt requests): holt das Token bei jeder Anfrage aus `quelle`."""
+
+    def __init__(self, quelle) -> None:
+        self.quelle = quelle
+
+    def __call__(self, anfrage):
+        anfrage.headers["Authorization"] = f"Bearer {self.quelle()}"
+        return anfrage
+
+
+def klient(basis: str, token=None):
+    """WsiDicomWebClient für eine volle DICOMweb-Basis (Host und Pfad getrennt, wie wsidicom sie erwartet).
+
+    `token`: Funktion, die ein gültiges Bearer-Token liefert (Zugriffsschicht vor dem Archiv, wie bei Kaapana)."""
     from wsidicom import WsiDicomWebClient
 
     teile = urlsplit(basis.rstrip("/"))
     praefix = teile.path.strip("/") or None
-    return WsiDicomWebClient.create_client(f"{teile.scheme}://{teile.netloc}", qido_prefix=praefix, wado_prefix=praefix)
+    return WsiDicomWebClient.create_client(f"{teile.scheme}://{teile.netloc}", qido_prefix=praefix, wado_prefix=praefix,
+                                           auth=TokenAuth(token) if token else None)
 
 
 def stow(basis: str, dateien: list[Path]) -> int:
@@ -52,9 +66,16 @@ def wert(eintrag: dict, tag: str):
     return v[0].get("Alphabetic") if isinstance(v[0], dict) else v[0]
 
 
+def metadaten(basis: str, studie: str) -> list[dict]:
+    """WADO-RS: alle Attribute aller Instanzen einer Studie (ohne Pixeldaten)."""
+    r = httpx.get(f"{basis.rstrip('/')}/studies/{studie}/metadata", headers={"Accept": "application/dicom+json"}, timeout=120)
+    r.raise_for_status()
+    return r.json()
+
+
 def studien(basis: str, **filter: str) -> list[dict]:
     """QIDO-RS: Studien mit Filter (etwa PatientID=…), mit Modalitäten und Anzahl der Instanzen."""
-    params = dict(filter) | {"includefield": "00080061,00201208,00080050,00081030"}
+    params = dict(filter) | {"includefield": "00080061,00201208,00080050,00081030,0020000D"}
     r = httpx.get(f"{basis.rstrip('/')}/studies", params=params, headers={"Accept": "application/dicom+json"}, timeout=60)
     if r.status_code == 204:
         return []
