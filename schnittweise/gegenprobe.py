@@ -189,6 +189,23 @@ def _platzhalter(wert: str) -> bool:
     return not w or set(w) <= set("X0 :./-_") or w.startswith(("1900", "01/01/00", "01/01/1900"))
 
 
+# Ventana BIF: Kennungen als Attribute im XMP (Tag 700); Philips TIFF: Attribute im XML der Bildbeschreibung
+VENTANA_XMP = re.compile(r"\b(JP2FileName|UnitNumber|UserName|Barcode1D|Barcode2D|BaseName|BuildDate)\s*=\s*[\"']([^\"']*)[\"']")
+PHILIPS_ATTRIBUT = re.compile(
+    r'<Attribute\s+Name="(PIM_DP_UFS_BARCODE|DICOM_ACQUISITION_DATETIME|DICOM_DEVICE_SERIAL_NUMBER|PIIM_DP_SCANNER_OPERATOR_ID|'
+    r'PIIM_DP_SCANNER_RACK_NUMBER|PIIM_DP_SCANNER_SLOT_NUMBER|PIM_DP_SOURCE_FILE|DICOM_DATE_OF_LAST_CALIBRATION)"[^>]*>([^<]*)<')
+PHILIPS_BILD = re.compile(r'PIM_DP_IMAGE_TYPE"[^>]*>(LABELIMAGE|MACROIMAGE)<.*?PIM_DP_IMAGE_DATA"[^>]*>([^<]*)<', re.S)
+
+
+def _philips_werte(xml: str) -> set[str]:
+    erg = set()
+    for _, w in PHILIPS_ATTRIBUT.findall(xml):
+        w = w.replace("&quot;", "").strip().strip('"')
+        if _spur(w) and not _platzhalter(w):
+            erg.add(w)
+    return erg
+
+
 MIRAX_KENNUNGEN = {"SLIDE_NAME", "SLIDE_ID", "PROJECT_NAME", "SLIDE_CREATIONDATETIME", "SLIDE_UTC_CREATIONDATETIME",
                    "SCANNER_HARDWARE_ID", "SCANNER_ID"}
 MIRAX_MUSTER = re.compile(r"(barcode|serial|s/n|user|operator)", re.I)
@@ -222,6 +239,11 @@ def spuren_tiff(pfad: Path) -> set[str]:
                     wert = tag.value.strip("\0 ")
                     if _spur(wert):
                         spuren.add(wert)
+                elif tag.code == 700 and isinstance(tag.value, (bytes, str)):
+                    xmp = tag.value.decode("utf-8", "replace") if isinstance(tag.value, bytes) else tag.value
+                    spuren.update(w for _, w in VENTANA_XMP.findall(xmp) if _spur(w) and not _platzhalter(w))
+                elif tag.code == 270 and isinstance(tag.value, str) and "<Attribute" in tag.value:
+                    spuren |= _philips_werte(tag.value)
                 elif tag.code == 270 and isinstance(tag.value, str):
                     for paar in tag.value.split("|")[1:]:
                         if "=" in paar:
@@ -259,6 +281,9 @@ def vorab_tiff(quelle: Path, plan: Plan, spuren: set[str]) -> dict:
         for i, seite in enumerate(tif.pages):
             if _seite_ist_label_oder_uebersicht(seite):
                 befunde.append(f"Seite {i} ist Label oder Übersicht")
+            for art, daten in PHILIPS_BILD.findall(seite.description or ""):
+                if len(daten.strip()) > 64 and set(daten.strip()) - set("0A=/"):
+                    befunde.append(f"Seite {i}: Philips-{art} im XML noch vorhanden")
             bilddaten += [(ab, ab + n) for ab, n in zip(seite.dataoffsets, seite.databytecounts) if n]
     sicht = PlanSicht(quelle, plan)
     try:
