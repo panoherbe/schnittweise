@@ -1,7 +1,7 @@
 """Obduktionsfall (NATON): Sektionsnummer auf Label und in den Metadaten verschwindet, Gewebeschnitt und postmortale CT
 desselben Falls tragen danach dasselbe Patienten-Pseudonym (Record Linkage), beide bestehen die Gegenproben.
 
-Testkennung T-WSI-OBD (Tabelle 4 des Konzepts: T-WSI je Format, hier mit dem Obduktionskatalog).
+Testkennung T-WSI-OBD (T-WSI je Format, hier mit einem Obduktionsfall; Katalog in docs/TESTFAELLE.md).
 """
 
 from __future__ import annotations

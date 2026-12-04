@@ -1,4 +1,4 @@
-# Bei jedem Push: WSI-Anon mit den dokumentierten Korrekturen bauen, die Tests ausführen (ohne Daten, ohne Netz; die
+# Bei jedem Push: WSI-Anon (EMPAIA 3.10.0, unverändert) mit der aufzeichnenden Dateischicht bauen, die Tests ausführen (ohne Daten, ohne Netz; die
 # Kohortensuche gegen einen leeren FHIR-Server Blaze als Dienstcontainer) und
 # die Schnellprobe laufen lassen (zwei synthetische Präparate, Transfer mit vier eingespielten Abbrüchen).
 name: Tests

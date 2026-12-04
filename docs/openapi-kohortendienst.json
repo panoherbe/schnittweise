@@ -1,0 +1,948 @@
+{
+ "openapi": "3.1.0",
+ "info": {
+  "title": "Kohortendienst (schnittweise)",
+  "description": "Kohorten aus dem FHIR-Service, eingefroren als Group und List, Fallliste in der Form der Medical Data API v3.",
+  "version": "0.2.0"
+ },
+ "paths": {
+  "/v1/cohorts": {
+   "post": {
+    "summary": "Anlegen",
+    "operationId": "anlegen_v1_cohorts_post",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/KohorteNeu"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "201": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "additionalProperties": true,
+         "type": "object",
+         "title": "Response Anlegen V1 Cohorts Post"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/v1/cohorts/{kohorte}/preview": {
+   "get": {
+    "summary": "Vorschau",
+    "operationId": "vorschau_v1_cohorts__kohorte__preview_get",
+    "parameters": [
+     {
+      "name": "kohorte",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string",
+       "title": "Kohorte"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "additionalProperties": true,
+         "title": "Response Vorschau V1 Cohorts  Kohorte  Preview Get"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/v1/cohorts/{kohorte}/freeze": {
+   "post": {
+    "summary": "Einfrieren",
+    "operationId": "einfrieren_v1_cohorts__kohorte__freeze_post",
+    "parameters": [
+     {
+      "name": "kohorte",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string",
+       "title": "Kohorte"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "additionalProperties": true,
+         "title": "Response Einfrieren V1 Cohorts  Kohorte  Freeze Post"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/v1/cohorts/{kohorte}": {
+   "get": {
+    "summary": "Lesen",
+    "operationId": "lesen_v1_cohorts__kohorte__get",
+    "parameters": [
+     {
+      "name": "kohorte",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string",
+       "title": "Kohorte"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "additionalProperties": true,
+         "title": "Response Lesen V1 Cohorts  Kohorte  Get"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/v1/cohorts/{kohorte}/cases": {
+   "get": {
+    "summary": "Faelle",
+    "description": "Fallliste in der Form der Medical Data API v3 (CaseList mit ClinicalSlide).",
+    "operationId": "faelle_v1_cohorts__kohorte__cases_get",
+    "parameters": [
+     {
+      "name": "kohorte",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string",
+       "title": "Kohorte"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "additionalProperties": true,
+         "title": "Response Faelle V1 Cohorts  Kohorte  Cases Get"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/v1/cohorts/{kohorte}/distribution": {
+   "get": {
+    "summary": "Verteilen",
+    "operationId": "verteilen_v1_cohorts__kohorte__distribution_get",
+    "parameters": [
+     {
+      "name": "kohorte",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string",
+       "title": "Kohorte"
+      }
+     },
+     {
+      "name": "merkmal",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "string",
+       "default": "faerbung",
+       "title": "Merkmal"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "additionalProperties": true,
+         "title": "Response Verteilen V1 Cohorts  Kohorte  Distribution Get"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/v1/cohorts/{kohorte}/release": {
+   "post": {
+    "summary": "Freigeben",
+    "operationId": "freigeben_v1_cohorts__kohorte__release_post",
+    "parameters": [
+     {
+      "name": "kohorte",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string",
+       "title": "Kohorte"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "additionalProperties": true,
+         "title": "Response Freigeben V1 Cohorts  Kohorte  Release Post"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/v1/cohorts/{kohorte}/workbench": {
+   "post": {
+    "summary": "An Workbench",
+    "description": "Eingefrorene Kohorte als Cases und Slides an die EMPAIA-Workbench geben (einmal je Kohorte).",
+    "operationId": "an_workbench_v1_cohorts__kohorte__workbench_post",
+    "parameters": [
+     {
+      "name": "kohorte",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string",
+       "title": "Kohorte"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "additionalProperties": true,
+         "title": "Response An Workbench V1 Cohorts  Kohorte  Workbench Post"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/v1/cohorts/{kohorte}/transfer": {
+   "get": {
+    "summary": "Transfer Stand",
+    "operationId": "transfer_stand_v1_cohorts__kohorte__transfer_get",
+    "parameters": [
+     {
+      "name": "kohorte",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string",
+       "title": "Kohorte"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "additionalProperties": true,
+         "title": "Response Transfer Stand V1 Cohorts  Kohorte  Transfer Get"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/v1/slides/{objekttraeger}/info": {
+   "get": {
+    "summary": "Bild Info",
+    "operationId": "bild_info_v1_slides__objekttraeger__info_get",
+    "parameters": [
+     {
+      "name": "objekttraeger",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string",
+       "title": "Objekttraeger"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "additionalProperties": true,
+         "title": "Response Bild Info V1 Slides  Objekttraeger  Info Get"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/v1/slides/{objekttraeger}/region": {
+   "get": {
+    "summary": "Bild Region",
+    "operationId": "bild_region_v1_slides__objekttraeger__region_get",
+    "parameters": [
+     {
+      "name": "objekttraeger",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string",
+       "title": "Objekttraeger"
+      }
+     },
+     {
+      "name": "x",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "integer",
+       "default": 0,
+       "title": "X"
+      }
+     },
+     {
+      "name": "y",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "integer",
+       "default": 0,
+       "title": "Y"
+      }
+     },
+     {
+      "name": "ebene",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "integer",
+       "default": 0,
+       "title": "Ebene"
+      }
+     },
+     {
+      "name": "breite",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "integer",
+       "default": 256,
+       "title": "Breite"
+      }
+     },
+     {
+      "name": "hoehe",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "integer",
+       "default": 256,
+       "title": "Hoehe"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {}
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/v1/config": {
+   "get": {
+    "summary": "Konfiguration",
+    "description": "Öffentliche Angaben für die Anmeldung in der Oberfläche (OpenID Connect, Autorisierungscode mit PKCE).",
+    "operationId": "konfiguration_v1_config_get",
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "additionalProperties": true,
+         "type": "object",
+         "title": "Response Konfiguration V1 Config Get"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/v1/me": {
+   "get": {
+    "summary": "Ich",
+    "operationId": "ich_v1_me_get",
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "additionalProperties": true,
+         "type": "object",
+         "title": "Response Ich V1 Me Get"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/v1/slides/{objekttraeger}/thumbnail": {
+   "get": {
+    "summary": "Vorschaubild",
+    "operationId": "vorschaubild_v1_slides__objekttraeger__thumbnail_get",
+    "parameters": [
+     {
+      "name": "objekttraeger",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string",
+       "title": "Objekttraeger"
+      }
+     },
+     {
+      "name": "groesse",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "integer",
+       "default": 480,
+       "title": "Groesse"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {}
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/v1/slides/{objekttraeger}/label": {
+   "get": {
+    "summary": "Label",
+    "description": "Label am Standort A (Original). Genau dieses Bild darf den Standort nicht verlassen.",
+    "operationId": "label_v1_slides__objekttraeger__label_get",
+    "parameters": [
+     {
+      "name": "objekttraeger",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string",
+       "title": "Objekttraeger"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {}
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/v1/ziel/{pseudonym}": {
+   "get": {
+    "summary": "Zielansicht",
+    "description": "Blick in die Zielablage von Standort B (nur in dieser Simulation vom Kohortendienst aus lesbar).",
+    "operationId": "zielansicht_v1_ziel__pseudonym__get",
+    "parameters": [
+     {
+      "name": "pseudonym",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string",
+       "title": "Pseudonym"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "additionalProperties": true,
+         "title": "Response Zielansicht V1 Ziel  Pseudonym  Get"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/v1/ziel/{pseudonym}/thumbnail": {
+   "get": {
+    "summary": "Zielbild",
+    "operationId": "zielbild_v1_ziel__pseudonym__thumbnail_get",
+    "parameters": [
+     {
+      "name": "pseudonym",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string",
+       "title": "Pseudonym"
+      }
+     },
+     {
+      "name": "groesse",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "integer",
+       "default": 480,
+       "title": "Groesse"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {}
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/gesund": {
+   "get": {
+    "summary": "Gesund",
+    "operationId": "gesund_gesund_get",
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "additionalProperties": true,
+         "type": "object",
+         "title": "Response Gesund Gesund Get"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/": {
+   "get": {
+    "summary": "Start",
+    "operationId": "start__get",
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "text/html": {
+        "schema": {
+         "type": "string"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/schrift/{name}": {
+   "get": {
+    "summary": "Schrift",
+    "operationId": "schrift_schrift__name__get",
+    "parameters": [
+     {
+      "name": "name",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string",
+       "title": "Name"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {}
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  }
+ },
+ "components": {
+  "schemas": {
+   "HTTPValidationError": {
+    "properties": {
+     "detail": {
+      "items": {
+       "$ref": "#/components/schemas/ValidationError"
+      },
+      "type": "array",
+      "title": "Detail"
+     }
+    },
+    "type": "object",
+    "title": "HTTPValidationError"
+   },
+   "KohorteNeu": {
+    "properties": {
+     "name": {
+      "type": "string",
+      "title": "Name"
+     },
+     "kriterien": {
+      "$ref": "#/components/schemas/Kriterien"
+     }
+    },
+    "type": "object",
+    "required": [
+     "name",
+     "kriterien"
+    ],
+    "title": "KohorteNeu"
+   },
+   "Kriterien": {
+    "properties": {
+     "diagnosen": {
+      "items": {
+       "type": "string"
+      },
+      "type": "array",
+      "title": "Diagnosen",
+      "description": "ICD-10-GM-Codes oder Gruppen (C50, C61, …)"
+     },
+     "faerbungen": {
+      "items": {
+       "type": "string"
+      },
+      "type": "array",
+      "title": "Faerbungen",
+      "description": "Färbungen (HE, Ki-67, HER2, …); leer = alle"
+     },
+     "von": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Von",
+      "description": "Befunddatum ab (JJJJ-MM-TT)"
+     },
+     "bis": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Bis",
+      "description": "Befunddatum bis (JJJJ-MM-TT)"
+     },
+     "befundart": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Befundart",
+      "description": "„obduktion“: nur Obduktionsbefunde (NATON, LOINC 18743-5); leer = alle"
+     },
+     "organe": {
+      "items": {
+       "type": "string"
+      },
+      "type": "array",
+      "title": "Organe",
+      "description": "Organ der Probe (Name wie Lunge oder SNOMED-Code); leer = alle"
+     }
+    },
+    "type": "object",
+    "title": "Kriterien"
+   },
+   "ValidationError": {
+    "properties": {
+     "loc": {
+      "items": {
+       "anyOf": [
+        {
+         "type": "string"
+        },
+        {
+         "type": "integer"
+        }
+       ]
+      },
+      "type": "array",
+      "title": "Location"
+     },
+     "msg": {
+      "type": "string",
+      "title": "Message"
+     },
+     "type": {
+      "type": "string",
+      "title": "Error Type"
+     },
+     "input": {
+      "title": "Input"
+     },
+     "ctx": {
+      "type": "object",
+      "title": "Context"
+     }
+    },
+    "type": "object",
+    "required": [
+     "loc",
+     "msg",
+     "type"
+    ],
+    "title": "ValidationError"
+   }
+  }
+ }
+}
