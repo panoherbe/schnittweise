@@ -152,6 +152,7 @@ def _tiff_ergaenzen(quelle: Path, vorhanden: list[Ersetzung], gelesen: list[int]
 
     erg: list[Ersetzung] = []
     gesehen: set[int] = set()
+    werte: dict[bytes, bytes] = {}  # Wert eines TIFF-Textfelds → Ersatz gleicher Länge (für verwaiste Kopien)
     zaehler_tif, zaehler_f = ZaehlLeser(quelle), ZaehlLeser(quelle)  # gelesene Bytes zählen (gelesen[0])
     with tifffile.TiffFile(io.BufferedReader(zaehler_tif, buffer_size=64 * 1024)) as tif, \
             io.BufferedReader(zaehler_f, buffer_size=64 * 1024) as f:
@@ -182,11 +183,51 @@ def _tiff_ergaenzen(quelle: Path, vorhanden: list[Ersetzung], gelesen: list[int]
                     wert = alt.rstrip(b"\0")
                     neu[: len(wert)] = b"X" * len(wert)
                 bis = tag.valueoffset + tag.count
+                if code in TIFF_TEXTFELDER and len(alt.rstrip(b"\0")) >= 8:
+                    werte[alt.rstrip(b"\0")] = bytes(neu[: len(alt.rstrip(b"\0"))])
                 if bytes(neu) != alt and frei(tag.valueoffset, bis):
                     erg.append(Ersetzung(tag.valueoffset, bis, neu=bytes(neu), grund="Katalog-Ergänzung TIFF/NDPI"))
+        erg += _verwaiste_kopien(tif, f, werte, belegt + [(e.start, e.ende) for e in erg])
     zaehler_tif.close()  # tifffile schließt einen übergebenen Datenstrom nicht selbst
     if gelesen is not None:
         gelesen[0] += zaehler_tif.gelesen + zaehler_f.gelesen
+    return erg
+
+
+def _verwaiste_kopien(tif, f, werte: dict[bytes, bytes], belegt: list[tuple[int, int]]) -> list[Ersetzung]:
+    """Dieselben Kennungswerte außerhalb der Bilddaten, etwa in verwaisten älteren Kopien der Verzeichnisdaten.
+
+    Ventana BIF (gefunden an Ventana-1.bif, 04.12.2026) enthält ältere Kopien der Verzeichniswerte mit der
+    Aufnahmezeit, auf die kein Verzeichnis mehr zeigt: Kein TIFF-Leser sieht sie, WSI-Anon bereinigt sie deshalb nicht.
+    Gesucht wird nur außerhalb der Bilddaten (Kacheln und Streifen aller Seiten), in Blöcken mit Überlappung."""
+    if not werte:
+        return []
+    bild = sorted((o, o + n) for seite in tif.pages for o, n in zip(seite.dataoffsets, seite.databytecounts) if n)
+    groesse = f.seek(0, 2)
+    luecken, pos = [], 0
+    for ab, bis in bild:
+        if ab > pos:
+            luecken.append((pos, ab))
+        pos = max(pos, bis)
+    if pos < groesse:
+        luecken.append((pos, groesse))
+    laengste = max(len(w) for w in werte)
+    erg, gesehen = [], set()
+    for ab, bis in luecken:
+        p = ab
+        while p < bis:
+            ende = min(bis, p + 8 * 1024 * 1024)
+            f.seek(p)
+            block = f.read(min(bis, ende + laengste) - p)
+            for alt, neu in werte.items():
+                i = block.find(alt)
+                while i >= 0:
+                    start = p + i
+                    if start not in gesehen and all(start + len(alt) <= x or start >= y for x, y in belegt):
+                        gesehen.add(start)
+                        erg.append(Ersetzung(start, start + len(alt), neu=neu, grund="Katalog-Ergänzung: verwaiste Kopie"))
+                    i = block.find(alt, i + 1)
+            p = ende
     return erg
 
 

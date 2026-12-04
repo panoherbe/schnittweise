@@ -35,3 +35,21 @@ def test_philips_label_im_xml_ist_ein_befund(tmp_path):
     plan = Plan(datei="p.tiff", groesse_quelle=pfad.stat().st_size, ersetzungen=(), fingerabdruck="")
     erg = gegenprobe.vorab_tiff(pfad, plan, set())
     assert not erg["bestanden"] and any("Philips-LABELIMAGE" in b for b in erg["befunde"])
+
+
+def test_verwaiste_kopie_der_aufnahmezeit_wird_ersetzt(tmp_path):
+    """Wie in Ventana-1.bif: eine ältere Kopie der Verzeichniswerte ohne Verweis darauf; kein TIFF-Leser sieht sie."""
+    from schnittweise.formate.wsianon import _tiff_ergaenzen
+    from schnittweise.plan import Plan, PlanSicht
+
+    pfad = tmp_path / "v.bif"
+    tifffile.imwrite(pfad, np.zeros((64, 64, 3), np.uint8), datetime="2022:07:21 15:32:47", description="level=0 mag=40")
+    with open(pfad, "ab") as f:
+        f.write(b"\0" * 16 + b"level=0 mag=40\0ScanOutputManager\x002022:07:21 15:32:47\0" + b"\0" * 16)
+    ers = _tiff_ergaenzen(pfad, [])
+    assert sum(1 for e in ers if "verwaiste" in e.grund) == 1
+    plan = Plan(datei="v.bif", groesse_quelle=pfad.stat().st_size, ersetzungen=tuple(ers))
+    sicht = PlanSicht(pfad, plan)
+    daten = sicht.read(plan.groesse_ziel)
+    sicht.close()
+    assert b"2022:07:21" not in daten and daten.count(b"1900:01:01 00:00:00") == 2
