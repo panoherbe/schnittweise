@@ -41,3 +41,15 @@ def test_zugang_nur_mit_token_zielgruppe_und_recht(zugang):
     nur_lesen = token("bildarchiv", ["bildarchiv-lesen"])
     r = c.post("/studies", content=b"x", headers={"Authorization": f"Bearer {nur_lesen}"})
     assert r.status_code == 403 and "bildarchiv-schreiben" in r.json()["fehler"] and len(r.json()["kennung"]) == 12
+
+
+def test_token_fuer_dicomweb_klient():
+    """Der DICOMweb-Klient schickt das Token in jeder Anfrage (wsidicom nutzt requests)."""
+    import requests
+
+    from schnittweise.dicomweb import TokenAuth
+
+    a = TokenAuth(lambda: "abc")
+    assert isinstance(a, requests.auth.AuthBase)
+    anfrage = a(requests.Request("GET", "http://archiv/studies").prepare())
+    assert anfrage.headers["Authorization"] == "Bearer abc"

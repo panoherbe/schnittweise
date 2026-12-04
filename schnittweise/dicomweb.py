@@ -14,7 +14,13 @@ from urllib.parse import urlsplit
 import httpx
 
 
-class TokenAuth:
+def _auth_basis():
+    import requests
+
+    return requests.auth.AuthBase
+
+
+class TokenAuth(_auth_basis()):
     """Bearer-Token für requests (wsidicom nutzt requests): holt das Token bei jeder Anfrage aus `quelle`."""
 
     def __init__(self, quelle) -> None:

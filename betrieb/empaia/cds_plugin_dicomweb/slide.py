@@ -21,7 +21,7 @@ def _erlaubt() -> set[str]:
     return {b.strip().rstrip("/") for b in os.getenv("PLUGIN_DICOMWEB_ARCHIVE", "").split(",") if b.strip()}
 
 
-_token = {"wert": "", "bis": 0.0}
+_zustand = {"wert": "", "bis": 0.0}
 _sperre = threading.Lock()
 
 
@@ -29,14 +29,14 @@ def _token() -> str:
     """Token des Plug-ins per Client Credentials (Zugriffsschicht vor dem Archiv, wie bei Kaapana); im Speicher bis kurz
     vor Ablauf. Ohne PLUGIN_DICOMWEB_TOKEN_URL wird kein Token geschickt."""
     with _sperre:
-        if time.time() > _token["bis"] - 30:
+        if time.time() > _zustand["bis"] - 30:
             r = requests.post(os.environ["PLUGIN_DICOMWEB_TOKEN_URL"], timeout=30, data={
                 "grant_type": "client_credentials", "client_id": os.environ["PLUGIN_DICOMWEB_CLIENT"],
                 "client_secret": os.environ["PLUGIN_DICOMWEB_GEHEIMNIS"]})
             r.raise_for_status()
             d = r.json()
-            _token.update(wert=d["access_token"], bis=time.time() + d.get("expires_in", 60))
-        return _token["wert"]
+            _zustand.update(wert=d["access_token"], bis=time.time() + d.get("expires_in", 60))
+        return _zustand["wert"]
 
 
 class _Bearer(requests.auth.AuthBase):
