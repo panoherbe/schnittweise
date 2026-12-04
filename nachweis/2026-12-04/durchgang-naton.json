@@ -1,7 +1,7 @@
 {
- "datum": "2026-12-03T23:36:18+0000",
- "commit": "5a264eadc3248745aeb0346bb845e378d3679fd5",
- "version": "0.1.1.dev0",
+ "datum": "2026-12-04T12:33:40+0000",
+ "commit": "dc66cc40b2f8087796c00cbcd11d680681acaa23",
+ "version": "0.2.0",
  "kriterien": {
   "diagnosen": [
    "U07.1"
@@ -14,36 +14,36 @@
    "Lunge"
   ]
  },
- "kohorte": "DIR6IP3G3H7QH4VS",
+ "kohorte": "DISBBOV527SPZ7DP",
  "vorschau": {
-  "patienten": 30,
-  "objekttraeger": 30
+  "patienten": 31,
+  "objekttraeger": 32
  },
  "eingefroren": {
-  "patienten": 30,
-  "objekttraeger": 30,
-  "pruefsumme_mitglieder": "bdc49545b0023544f390db2872c757409eff22ec3ce66959c3ff5999879d37e3"
+  "patienten": 31,
+  "objekttraeger": 32,
+  "pruefsumme_mitglieder": "7cea5962507205c0cef4b1794e17882acc052a1a4f47ca4a11adb7295aa7728b"
  },
  "gegen_wahrheit": {
-  "soll": 30,
-  "gefunden": 30,
+  "soll": 32,
+  "gefunden": 32,
   "fehlend": 0,
   "zu_viel": 0
  },
- "sekunden_anlegen_vorschau_einfrieren": 0.373,
+ "sekunden_anlegen_vorschau_einfrieren": 0.235,
  "workbench": {
   "cases": 1,
-  "slides": 1,
-  "ohne_bild": 29,
-  "sekunden": 3.148,
+  "slides": 2,
+  "ohne_bild": 30,
+  "sekunden": 3.115,
   "slides_geprueft": [
    {
-    "slide": "5843a16e-6221-4f7a-876e-f653d32ee910",
-    "objekttraeger": "DIR6IOT4DNUSSH3O",
-    "main_path": "/data/dicomweb/1.2.826.0.1.3680043.8.498.93489733694325485690623048230442714221.dcmweb",
+    "slide": "c62f42e0-f6ec-4138-9001-0a77725781e0",
+    "objekttraeger": "DISBBNUNR2FMQA2D",
+    "main_path": "/data/dicomweb/1.2.826.0.1.3680043.8.498.36116955857634973133269340050753994663.dcmweb",
     "ueber_dicomweb": true,
     "info_status": 200,
-    "info_s": 0.013,
+    "info_s": 0.01,
     "abmessungen": [
      23374,
      22079
@@ -52,38 +52,69 @@
     "kacheln": [
      [
       200,
-      0.189
+      0.253
      ],
      [
       200,
-      0.105
+      0.083
      ],
      [
       200,
-      0.108
+      0.074
      ],
      [
       200,
-      0.093
+      0.072
+     ]
+    ]
+   },
+   {
+    "slide": "f84a23de-892b-44a9-a92f-440d5cd5f41d",
+    "objekttraeger": "DISBBNUNR2FMQA2I",
+    "main_path": "/data/obduktion/SN-2026-0417-L2.svs",
+    "ueber_dicomweb": false,
+    "info_status": 200,
+    "info_s": 0.01,
+    "abmessungen": [
+     2220,
+     2967
+    ],
+    "abmessungen_gleich_archiv": true,
+    "kacheln": [
+     [
+      200,
+      0.025
+     ],
+     [
+      200,
+      0.011
+     ],
+     [
+      200,
+      0.009
+     ],
+     [
+      200,
+      0.009
      ]
     ]
    }
   ]
  },
- "uebergabe_datei": "standort-a/zustand/workbench-DIR6IP3G3H7QH4VS.json",
+ "uebergabe_datei": "standort-a/zustand/workbench-DISBBOV527SPZ7DP.json",
  "bezeichnung": "ein Obduktionsfall (NATON) Ende zu Ende: Kohorte nach Todesursache und Organ, Workbench mit dem Gewebeschnitt direkt aus dem Archiv (DICOMweb), KI-App, Transfer über die DSF-Server mit der postmortalen CT desselben Falls, Zielarchiv; Fälle, Sektionsnummer und CT simuliert, Gewebebild ein offenes Testbild (CC0), Pseudonymdienst und zweiter Standort simuliert",
  "app": {
-  "datum": "2026-12-03T23:36:22+0000",
+  "datum": "2026-12-04T12:33:45+0000",
   "app": "org.empaia.vendor_name.tutorial_app_03.v3.0",
   "status": "COMPLETED",
-  "slide": "5843a16e-6221-4f7a-876e-f653d32ee910",
-  "sekunden_run_bis_completed": 2.2,
+  "slide": "c62f42e0-f6ec-4138-9001-0a77725781e0",
+  "sekunden_run_bis_completed": 2.1,
   "ausgaben_geprueft": true
  },
  "transfer": {
   "phase": "fertig",
   "fehler": null,
-  "sekunden": 58.3,
+  "sekunden": 49.2,
   "einheiten": [
    {
     "pseudonym": "PSN-S-82XZ27F14P",
@@ -94,7 +125,15 @@
     "gegenprobe1": true
    },
    {
-    "pseudonym": "PSN-R-WFHCD93GD0",
+    "pseudonym": "PSN-S-7B0KJ9NHDJ",
+    "patient": null,
+    "modalitaet": "SM",
+    "format": "Aperio SVS",
+    "dateien": 1,
+    "gegenprobe1": true
+   },
+   {
+    "pseudonym": "PSN-R-V6R4VFS21G",
     "patient": "PSN-P-G0PEJJG29M",
     "modalitaet": "CT",
     "format": "DICOM CT",
@@ -104,17 +143,33 @@
   ],
   "gesperrt": 0,
   "fortschritt": {
-   "teile": 27,
-   "quittiert": 27
+   "teile": 28,
+   "quittiert": 28
   },
   "dsf": "echte DSF-Server 2.1.3 (compose.dsf.yaml)"
  },
  "ziel": {
-  "freigegeben": 2,
-  "gegenprobe2_bestanden": 2,
-  "einheiten": 2,
+  "freigegeben": 3,
+  "gegenprobe2_bestanden": 3,
+  "einheiten": 3,
   "archiv_b": {
    "PSN-P-G0PEJJG29M": [
+    {
+     "modalitaeten": [
+      "CT"
+     ],
+     "instanzen": "24",
+     "accession": "",
+     "beschreibung": ""
+    },
+    {
+     "modalitaeten": [
+      "SM"
+     ],
+     "instanzen": "3",
+     "accession": "",
+     "beschreibung": ""
+    },
     {
      "modalitaeten": [
       "CT"
@@ -139,18 +194,24 @@
   ],
   "linkage_ein_pseudonym_fuer_sm_und_ct": true,
   "klardaten_im_archiv_b": [],
+  "archiv_b_instanzen_alle_attribute_geprueft": 54,
   "zielablage_bytes": {
    "PSN-S-82XZ27F14P": {
     "dateien": 3,
-    "bytes": 98000654,
+    "bytes": 98000660,
     "treffer": []
    },
-   "PSN-R-WFHCD93GD0": {
+   "PSN-S-7B0KJ9NHDJ": {
+    "dateien": 1,
+    "bytes": 1775300,
+    "treffer": []
+   },
+   "PSN-R-V6R4VFS21G": {
     "dateien": 24,
-    "bytes": 3175956,
+    "bytes": 3175964,
     "treffer": []
    }
   }
  },
- "ende": "2026-12-03T23:37:22+0000"
+ "ende": "2026-12-04T12:34:37+0000"
 }

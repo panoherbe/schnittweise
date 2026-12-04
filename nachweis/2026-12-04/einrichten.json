@@ -1,18 +1,18 @@
 {
- "datum": "2026-12-03T23:35:51+0000",
- "commit": "5a264eadc3248745aeb0346bb845e378d3679fd5",
+ "datum": "2026-12-04T12:33:16+0000",
+ "commit": "dc66cc40b2f8087796c00cbcd11d680681acaa23",
  "demo_faelle": 7,
- "dicom_instanzen_im_archiv": 44,
+ "dicom_instanzen_im_archiv": 156,
  "fhir": {
   "patienten": 10000,
   "demo": 7,
   "obduktionen": 300,
   "buendel": 413,
-  "objekttraeger": 48670,
+  "objekttraeger": 48671,
   "startwert": 2026
  },
  "geladen": {
-  "ressourcen": 168891,
-  "sekunden": 27.5
+  "ressourcen": 168893,
+  "sekunden": 20.9
  }
 }

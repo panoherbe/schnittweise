@@ -9,7 +9,7 @@
 
 <table align="center">
 <tr>
-<td align="center" width="33%"><b>Von EMPAIA übernommen</b><br><sub>5 Korrekturen an WSI-Anon, seit Plattform 3.10.0 (<a href="https://gitlab.com/empaia/platform/-/merge_requests/17">Merge Request !17</a>)</sub></td>
+<td align="center" width="33%"><b>Von EMPAIA übernommen</b><br><sub>5 Korrekturen an WSI-Anon (Plattform 3.10.0, <a href="https://gitlab.com/empaia/platform/-/merge_requests/17">!17</a>) und 1 am Workbench Service (3.10.1, <a href="https://gitlab.com/empaia/platform/-/merge_requests/18">!18</a>)</sub></td>
 <td align="center" width="33%"><b>62,4 GB</b><br><sub>über zwei echte DSF-Server, kein Teil doppelt, trotz fünf Störungen (Netzstrecke und Störungen simuliert)</sub></td>
 <td align="center" width="33%"><b>6 von 6</b><br><sub>Präparaten in der EMPAIA-Workbench, eine KI-App lief darauf</sub></td>
 </tr>
@@ -100,8 +100,9 @@ bestätigt die Empfängerin einzeln.
 |---|---|
 | **Fälle finden, nur mit Anmeldung und passender Rolle** | Anmeldung über Keycloak. Ohne gültige Anmeldung lehnen Kohortendienst und FHIR-Server ab (Fehler 401), ohne die Rolle „transfer-freigabe“ gibt es keine Freigabe (Fehler 403). Der FHIR-Server nimmt nur Anmeldungen an, die für ihn ausgestellt sind. |
 | **Kohorten, die gleich bleiben** | 48.670 Objektträger von 10.307 synthetischen Personen, davon 301 Obduktionen: fünf Kohorten ohne jede Abweichung zur bekannten Wahrheit, auch „Obduktion, COVID-19, Lunge“ (30 von 30); die Vorschau dauert im Median höchstens 0,91 s. Eine eingefrorene Kohorte bleibt gleich, auch wenn 50 neue passende Fälle dazukommen (04.12.). |
-| **In der Workbench auswerten** | Die eingefrorene Kohorte erscheint in der EMPAIA-Workbench 3.9.5: 6 Fälle mit 6 Präparaten, die Abmessungen aller 6 Bilder gleich, ob die Plattform sie liest oder schnittweise. Die zwei DICOM-Präparate liest die Workbench direkt aus dem Bildarchiv dcm4chee über DICOMweb, ohne Kopie: ein zusätzliches Datei-Plug-in (`betrieb/empaia/cds_plugin_dicomweb`), EMPAIA unverändert. Ein Bildstück im Median in 0,049 s (04.12.). Eine Beispiel-App der Plattform lief unverändert auf einem Präparat der Kohorte, fertig nach 2,1 s (03.12.). |
-| **Anmeldung auch an der Workbench** | Mit einem Integrationsmodul nach der Schnittstelle der Plattform nimmt der Workbench Service nur Tokens des Keycloak an (ohne, gefälschtes oder fremdes Token: 401) und zeigt jeder Person nur die Fälle ihrer Kohorten: forschung.test sieht genau ihre 6 Fälle, fremde Fälle und Slides antworten mit 403. 10 von 11 Prüfungen wie erwartet; die elfte fand einen Fehler im Workbench Service (leere Fallliste ergibt 500 statt einer leeren Liste). Gemeldet mit Korrektur als [Merge Request !18](https://gitlab.com/empaia/platform/-/merge_requests/18); mit ihr 11 von 11. |
+| **In der Workbench auswerten** | Die eingefrorene Kohorte erscheint in der EMPAIA-Workbench 3.9.5: 6 Fälle mit 6 Präparaten, die Abmessungen aller 6 Bilder gleich, ob die Plattform sie liest oder schnittweise. Die zwei DICOM-Präparate liest die Workbench direkt aus dem Bildarchiv dcm4chee über DICOMweb, ohne Kopie und mit Token durch die Zugriffsschicht des Archivs: ein zusätzliches Datei-Plug-in (`betrieb/empaia/cds_plugin_dicomweb`), EMPAIA unverändert. Ein Bildstück im Median in 0,045 s (04.12.). Eine Beispiel-App der Plattform lief unverändert auf einem Präparat der Kohorte, fertig nach 2,1 s (03.12.). |
+| **Anmeldung auch an der Workbench** | Mit einem Integrationsmodul nach der Schnittstelle der Plattform nimmt der Workbench Service nur Tokens des Keycloak an (ohne, gefälschtes oder fremdes Token: 401) und zeigt jeder Person nur die Fälle ihrer Kohorten: forschung.test sieht genau ihre 6 Fälle, fremde Fälle und Slides antworten mit 403. 10 von 11 Prüfungen wie erwartet; die elfte fand einen Fehler im Workbench Service (leere Fallliste ergibt 500 statt einer leeren Liste). Gemeldet mit Korrektur als [Merge Request !18](https://gitlab.com/empaia/platform/-/merge_requests/18), von EMPAIA übernommen am 04.12.2026 (Plattform 3.10.1); mit ihr 11 von 11. |
+| **Bildarchiv nur mit Anmeldung** | Vor dem Bildarchiv dcm4chee steht eine Zugriffsschicht wie `dicom-web-filter` in Kaapana: ohne Token oder mit einem Token für einen anderen Dienst 401; das Plug-in der Workbench darf lesen, aber nicht schreiben (403); 5 von 5 wie erwartet. Bildstücke kommen durch die Schicht so schnell wie direkt (Median 0,019 s gegen 0,020 s; 04.12., `zugang.json`). |
 | **Große Dateien ohne Kopie vorab** | Für eine Datei mit 42,7 GB (simuliert) las das System 11 MB, um den Änderungsplan zu schreiben; für Hamamatsu-1.ndpi mit 6,9 GB (offen) lasen WSI-Anon, Katalog-Ergänzung und Fingerabdruck zusammen 26,8 MB (04.12., mit der Suche nach verwaisten Kopien von Kennungen; am 03.12. ohne sie 14,7 MB). Gesendet wird direkt aus Original und Plan. |
 | **Über echte DSF-Server** | Zwei DSF-Server 2.1.3 aus den offiziellen Images, je Standort mit eigenem Zertifikat: 11 von 11 Prüfungen der Schnittstellen wie erwartet (ein Teil trägt den Sicherheitskontext der Empfängerin, Abruf in Bereichen, Quittung nur mit Prozessberechtigung, fremdes Löschen abgewiesen, endgültiges Löschen). |
 | **Abbrüche überstehen** | 62,4 GB in 299 Teilen (davon 55,5 GB synthetische Großdateien) über eine simulierte Netzstrecke mit 250 Mbit/s, trotz fünf eingespielter Störungen je Lauf (Sender zweimal, Empfängerin, Netz 15 s weg, Neustart der FHIR-App des DSF-Servers; simuliert): 0 Teile ein zweites Mal hochgeladen, jeder Teil einmal geladen (wiederholte Meldungen erkennt die Empfängerin und quittiert nur), höchstens 2 Teile gleichzeitig auf dem Server, Speicher höchstens 102 MiB (im kleineren Lauf mit 0,7 GB 236 MiB). |
@@ -109,7 +110,7 @@ bestätigt die Empfängerin einzeln.
 | **Jedes Herstellerformat** | Alle sieben offenen Herstellerdateien, auch Ventana BIF und Philips TIFF, bestehen beide Gegenproben, 84 von 84 Bildbereichen bitgleich (04.12., `formate.json`). Dabei fand die Gegenprobe zwei Stellen, die WSI-Anon nicht bereinigt: alte, verwaiste Kopien der Verzeichnisdaten mit der Aufnahmezeit (Ventana) und den Quelldateinamen mit Fallnummer und Strichcode (Philips). Beide ergänzt der Katalog jetzt. |
 | **Keine Kennungen am Ziel** | Gegenprobe 1 ohne Rest an allen 10 Präparaten (Aperio, Hamamatsu, MIRAX, DICOM WSI); Gegenprobe 2 am Ziel: alle freigegeben. Mit WSI-Anon 3.10.0 unverändert aus dem EMPAIA-Repository erneut über die DSF-Server: alle 7 offenen Präparate (auch Hamamatsu-1.ndpi mit 6,9 GB) freigegeben, 38 von 38 Prüfsummen gleich, Bildbereiche 60 von 60 bitgleich (04.12.). |
 | **Ende zu Ende in einem Durchgang** | Eine Kohorte ohne Unterbrechung durch alle Schritte: eingefroren, 6 Fälle in der EMPAIA-Workbench, dort eine KI-App der Plattform (COMPLETED), freigegeben, in 37 Teilen über die DSF-Server gesendet, am Ziel 6 von 6 Präparaten nach Gegenprobe 2 freigegeben; DICOM landet im Bildarchiv des Ziels. Derselbe Durchgang ist der Rundgang oben (`durchgang.json`). |
-| **Ein Obduktionsfall mit seiner CT** | Ein Obduktionsfall (Sektionsnummer auf dem Label und in fünf Kennungsfeldern, alles simuliert) mit Gewebeschnitt und postmortaler CT (24 synthetische Schichten) läuft ganz durch: Kohorte nach Todesursache und Organ, Workbench mit dem Schnitt direkt aus dem Archiv, KI-App fertig nach 2,2 s, Freigabe, 27 Teile über die DSF-Server. Am Zielstandort finden sich unter einem Pseudonym beide Studien (Gewebeschnitt und CT); Sektionsnummer, Name und Einrichtung stehen in keiner der 27 Dateien und in keinem Feld des Zielarchivs (04.12., `durchgang-naton.json`). |
+| **Ein Obduktionsfall mit seiner CT** | Ein Obduktionsfall (Sektionsnummer auf dem Label und in fünf Kennungsfeldern, alles simuliert) mit zwei Gewebeschnitten (DICOM WSI im Archiv und Aperio SVS) und postmortaler CT (24 synthetische Schichten) läuft ganz durch: Kohorte nach Todesursache und Organ (32 von 32 Objektträgern), Workbench mit dem Schnitt direkt aus dem Archiv, KI-App fertig nach 2,1 s, Freigabe, 28 Teile über die DSF-Server. Am Zielstandort stehen Gewebeschnitt und CT unter einem Patienten-Pseudonym; Sektionsnummer, Name und Einrichtung stehen in keiner der 28 Dateien und in keinem Attribut der Instanzen im Zielarchiv (04.12., `durchgang-naton.json`). |
 
 ## In zwei Minuten selbst prüfen
 
@@ -140,8 +141,9 @@ schnittweise WSI-Anon 3.10.0 unverändert, ohne eigene Patches ([`fremd/wsi-anon
 
 Ein zweiter Befund kam aus der Messung „Anmeldung an der Workbench“: Lässt der Fall-Filter einer Person keinen Fall
 übrig, antwortete der Workbench Service mit einem Fehler statt einer leeren Liste. Die Korrektur ging am 03.12.2026 als
-[Merge Request !18](https://gitlab.com/empaia/platform/-/merge_requests/18) an die Plattform; mit ihr bestehen alle 11
-Prüfungen (`nachweis/2026-12-03/workbench-anmeldung-mit-korrektur.json`).
+[Merge Request !18](https://gitlab.com/empaia/platform/-/merge_requests/18) an die Plattform und ist seit dem 04.12.2026
+übernommen: Die **EMPAIA-Plattform 3.10.1** enthält sie. Mit ihr bestehen alle 11 Prüfungen
+(`nachweis/2026-12-03/workbench-anmeldung-mit-korrektur.json`).
 
 ## Was der Prototyp noch nicht ist
 
@@ -175,7 +177,7 @@ Prüfungen (`nachweis/2026-12-03/workbench-anmeldung-mit-korrektur.json`).
 - Gegenprobe 1 prüft bei MIRAX bisher die Textdateien (Slidedat.ini, Index.dat); dass Label und Übersicht entfernt
   sind, sichern dort der Planer und Gegenprobe 2 am Ziel.
 - Formate: geprüft sind Aperio SVS, Hamamatsu NDPI, MIRAX, Ventana BIF, Philips TIFF und DICOM WSI mit offenen
-  Testdateien; Philips iSyntax nicht (keine offene Testdatei im Standardleser).
+  Testdateien; Philips iSyntax ist noch nicht geprüft.
 
 ## Text des Rundgangs
 
@@ -234,7 +236,8 @@ Panagiotis Herbe · [panoherbe.com](https://www.panoherbe.com) · kontakt@panohe
 | Blaze 1.13.0 | FHIR-Server mit Token-Prüfung (Aussteller, Zielgruppe „fhir“) | `compose.yaml` |
 | Kohortendienst | Kohorte anlegen (Diagnose, Färbung, Zeitraum, Obduktion, Organ), Vorschau, einfrieren (`Group` + `List`), Fallliste in der Form der Medical Data API v3, Bild über OpenSlide bzw. DICOMweb, Freigabe, „An die Workbench geben“ | `schnittweise/dienste/kohorten.py`, `schnittweise/empaia.py` |
 | Bildarchiv dcm4chee 5.33.1 | je Standort mit LDAP und PostgreSQL, AE-Titel „KAAPANA“ wie in Kaapana 0.7.1; DICOMweb (QIDO, WADO, STOW) | `compose.yaml`, `schnittweise/dicomweb.py` |
-| DICOMweb-Plug-in für EMPAIA | Datei-Plug-in des Clinical Data Service für Verweisdateien `*.dcmweb` (Archiv und UIDs), erbt vom wsidicom-Plug-in der Plattform; nur freigegebene Archive | `betrieb/empaia/cds_plugin_dicomweb/`, `betrieb/empaia/compose.dicomweb.yaml` |
+| Zugriffsschicht vor dem Archiv | prüft das Token des Keycloak (Aussteller, Zielgruppe „bildarchiv“), Rolle `bildarchiv-lesen` für QIDO und WADO, `bildarchiv-schreiben` für STOW; reicht sonst unverändert durch, wie `dicom-web-filter` in Kaapana | `schnittweise/dienste/bildarchiv_zugang.py` |
+| DICOMweb-Plug-in für EMPAIA | Datei-Plug-in des Clinical Data Service für Verweisdateien `*.dcmweb` (Archiv und UIDs), erbt vom wsidicom-Plug-in der Plattform; nur freigegebene Archive, Token per Client Credentials | `betrieb/empaia/cds_plugin_dicomweb/`, `betrieb/empaia/compose.dicomweb.yaml` |
 | EMPAIA-Plattform 3.9.5 | Workbench, Medical Data Service, Clinical Data Service mit seinen Datei-Plug-ins, KI-Apps über die App API v3; unverändert aus [gitlab.com/empaia/platform](https://gitlab.com/empaia/platform) | `compose.empaia.yaml`, `betrieb/empaia/` |
 | Planer | Änderungsplan je Datei: Herstellerformate über WSI-Anon mit aufzeichnender Dateischicht, DICOM WSI über eigenen Planer (PS3.15 Basisprofil, Auszug) | `schnittweise/formate/`, `wsianon_plan/` |
 | Gegenproben | vor dem Versand gegen die Spuren des Originals, am Ziel nach Regeln | `schnittweise/gegenprobe.py` |
@@ -253,7 +256,7 @@ Grundstapel (Anmeldung, FHIR-Server, Bildarchive, Kohortendienst, Empfängerin):
 ```bash
 python3 werkzeuge/einrichten.py           # Geheimnisse in .env, Realm, Schlüssel (nichts davon im Repo); braucht cryptography
 docker compose build
-docker compose up -d keycloak fhir archiv-a archiv-b dsf-a dsf-b kohorten empfaenger-b
+docker compose up -d keycloak fhir archiv-a archiv-b zugang-a dsf-a dsf-b kohorten empfaenger-b
 docker compose --profile werkzeug run --rm werkzeug python werkzeuge/testdaten_laden.py /daten/quellen   # ≈ 0,7 GB
 docker compose --profile werkzeug run --rm werkzeug python werkzeuge/demo_einrichten.py \
     --quellen /daten/quellen --wsi /daten/wsi --fhir-daten /arbeit/fhir --patienten 2000 --obduktion --obduktionen 300
@@ -286,7 +289,8 @@ cd ../schnittweise && docker compose -f compose.yaml -f compose.empaia.yaml -f c
 DICOM WSI direkt aus dem Archiv statt aus dem Spiegelordner (zusätzliches Plug-in, EMPAIA unverändert):
 
 ```bash
-cd ../empaia-platform && SCHNITTWEISE=$PWD/../schnittweise docker compose -f compose.yaml \
+cd ../empaia-platform && export BILDARCHIV_GEHEIMNIS=$(grep ^BILDARCHIV_GEHEIMNIS= ../schnittweise/.env | cut -d= -f2)
+SCHNITTWEISE=$PWD/../schnittweise docker compose -f compose.yaml \
     -f ../schnittweise/betrieb/empaia/compose.dicomweb.yaml up -d cds-plugin-dicomweb clinical-data-service
 ```
 
@@ -310,6 +314,7 @@ cd ../empaia-platform && SCHNITTWEISE=$PWD/../schnittweise docker compose -f com
   Workbench: `werkzeuge/messen_workbench_anmeldung.py`, ein ganzer Durchgang: `werkzeuge/durchgang_belegen.py`
 - Obduktionsfall Ende zu Ende mit postmortaler CT: `werkzeuge/messen_naton.py --phase workbench`, App-Lauf, dann
   `--phase transfer` (Ablauf wie am 04.12.: `nachweis/2026-12-04/PROTOKOLL.md`)
+- Zugriffsschicht vor dem Archiv (wer darf was, Kacheln mit und ohne Schicht): `werkzeuge/messen_zugang.py`
 - Protokoll aus den Ergebnisdateien: `werkzeuge/protokoll.py nachweis/<Datum>`
 - In zwei Minuten ohne Testdaten aus dem Netz: `werkzeuge/schnellprobe.py` (zwei synthetische Präparate, vier Abbrüche)
 

@@ -1,0 +1,32 @@
+{
+ "datum": "2026-12-04T12:43:32+0000",
+ "commit": "813bdd04e9898e301f0e2dbcf4f5a94e794f6c85",
+ "bezeichnung": "Zugriffsschicht vor dcm4chee (Standort A): Token des Keycloak, Zielgruppe bildarchiv, Rollen bildarchiv-lesen und -schreiben",
+ "pruefungen": {
+  "ohne_token": 401,
+  "person_ohne_zielgruppe_bildarchiv": 401,
+  "plugin_lesen": 200,
+  "plugin_schreiben_stow": 403,
+  "kohortendienst_lesen": 200
+ },
+ "wie_erwartet": 5,
+ "von": 5,
+ "ueber_zugang": {
+  "oeffnen_s": 0.179,
+  "kacheln": 8,
+  "kachel_median_s": 0.019,
+  "abmessungen": [
+   30720,
+   39168
+  ]
+ },
+ "direkt_im_archiv": {
+  "oeffnen_s": 0.117,
+  "kacheln": 8,
+  "kachel_median_s": 0.02,
+  "abmessungen": [
+   30720,
+   39168
+  ]
+ }
+}
