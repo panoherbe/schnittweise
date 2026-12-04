@@ -70,3 +70,30 @@ def test_kohorte_gleich_der_wahrheit(geladen, k):
     erg = auswerten(FhirOhneAnmeldung(e), Kriterien(**k))
     gefunden = {o["kennung"] for o in erg["objekttraeger"]}
     assert gefunden == wahrheit(geladen, k)
+
+
+def test_fhir_ausfall_eindeutige_meldung_und_wiederholung(monkeypatch):
+    """T-FHIR-AUSFALL: Netzfehler werden mit wachsendem Abstand wiederholt; danach 503 mit Kennung, kein Absturz."""
+    from fastapi import HTTPException
+
+    from schnittweise.dienste import kohorten
+
+    monkeypatch.setattr(kohorten, "WIEDERHOLUNGEN", (0.0, 0.0, 0.0))
+    anfragen = {"n": 0}
+    ausfall = {"bis": 2}
+
+    def antwort(req: httpx.Request) -> httpx.Response:
+        anfragen["n"] += 1
+        if anfragen["n"] <= ausfall["bis"]:
+            raise httpx.ConnectError("FHIR weg", request=req)
+        return httpx.Response(200, json={"resourceType": "Bundle", "entry": [{"resource": {"resourceType": "Patient", "id": "p1"}}]})
+
+    e = Einstellungen("http://kc", "r", "a", "z", "c", "g", "http://fhir/fhir", Path("/wsi"))
+    f = FhirOhneAnmeldung(e)
+    monkeypatch.setattr(f, "_http", lambda: httpx.Client(transport=httpx.MockTransport(antwort)))
+    assert [x["id"] for x in f.suche("Patient", [])] == ["p1"]  # zwei Ausfälle, dritter Versuch trägt
+    anfragen["n"], ausfall["bis"] = 0, 99
+    with pytest.raises(HTTPException) as fehler:
+        f.suche("Patient", [])
+    assert fehler.value.status_code == 503 and fehler.value.detail["versuche"] == 4
+    assert len(fehler.value.detail["kennung"]) == 12 and "FHIR-Service" in fehler.value.detail["fehler"]

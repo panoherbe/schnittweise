@@ -21,9 +21,11 @@ from __future__ import annotations
 from schnittweise import __version__
 import hashlib
 import io
+import logging
 import os
 import threading
 import time
+import uuid
 from dataclasses import dataclass, field
 from datetime import datetime, timezone
 from functools import lru_cache
@@ -125,6 +127,34 @@ class KohorteNeu(BaseModel):
     kriterien: Kriterien
 
 
+WIEDERHOLUNGEN = (0.5, 1.0, 2.0)  # Sekunden zwischen den Versuchen, wachsend
+log = logging.getLogger("schnittweise.kohorten")
+
+
+def _vorgang(fehler: Exception | None, anfrage: str, versuche: int, was: str) -> HTTPException:
+    """Eindeutige Meldung mit Kennung der Anfrage; die Kennung steht auch im Protokoll (ohne Klardaten)."""
+    log.warning("anfrage=%s %s nicht erreichbar nach %d Versuchen: %s", anfrage, was, versuche, type(fehler).__name__)
+    return HTTPException(503, {"fehler": f"{was} nicht erreichbar", "kennung": anfrage, "versuche": versuche})
+
+
+def mit_wiederholung(fn, was: str = "FHIR-Service"):
+    """Netzfehler und 502/503/504 bis zu dreimal wiederholen (0,5 s, 1 s, 2 s), dann 503 mit Kennung."""
+    anfrage = uuid.uuid4().hex[:12]
+    letzter: Exception | None = None
+    for i, pause in enumerate((0.0, *WIEDERHOLUNGEN)):
+        if pause:
+            time.sleep(pause)
+        try:
+            return fn()
+        except httpx.TransportError as f:
+            letzter = f
+        except httpx.HTTPStatusError as f:
+            if f.response.status_code not in (502, 503, 504):
+                raise
+            letzter = f
+    raise _vorgang(letzter, anfrage, len(WIEDERHOLUNGEN) + 1, was)
+
+
 @dataclass
 class Fhir:
     e: Einstellungen
@@ -135,13 +165,15 @@ class Fhir:
     def token(self) -> str:
         with self._sperre:
             if time.time() > self._ablauf - 30:
-                r = httpx.post(
-                    self.e.token_url,
-                    data={"grant_type": "client_credentials", "client_id": self.e.client, "client_secret": self.e.geheimnis},
-                    timeout=30,
-                )
-                r.raise_for_status()
-                d = r.json()
+                def holen():
+                    r = httpx.post(
+                        self.e.token_url,
+                        data={"grant_type": "client_credentials", "client_id": self.e.client, "client_secret": self.e.geheimnis},
+                        timeout=30,
+                    )
+                    r.raise_for_status()
+                    return r
+                d = mit_wiederholung(holen, "Anmeldedienst (Keycloak)").json()
                 self._token, self._ablauf = d["access_token"], time.time() + d.get("expires_in", 60)
             return self._token
 
@@ -149,14 +181,16 @@ class Fhir:
         return httpx.Client(timeout=120, headers={"Authorization": f"Bearer {self.token()}", "Accept": "application/fhir+json"})
 
     def suche(self, typ: str, params: list[tuple[str, str]]) -> list[dict]:
-        """Alle Treffer (mit _include) über alle Seiten."""
+        """Alle Treffer (mit _include) über alle Seiten; Netzfehler werden je Seite wiederholt."""
         erg = []
         with self._http() as http:
             url, p = f"{self.e.fhir}/{typ}", params
             while url:
-                r = http.get(url, params=p)
-                r.raise_for_status()
-                b = r.json()
+                def seite(url=url, p=p):
+                    r = http.get(url, params=p)
+                    r.raise_for_status()
+                    return r
+                b = mit_wiederholung(seite).json()
                 erg += [x["resource"] for x in b.get("entry", [])]
                 url = next((l["url"] for l in b.get("link", []) if l["relation"] == "next"), None)
                 p = None
@@ -164,10 +198,14 @@ class Fhir:
 
     def lesen(self, typ: str, kennung: str) -> dict:
         with self._http() as http:
-            r = http.get(f"{self.e.fhir}/{typ}/{kennung}")
+            def holen():
+                r = http.get(f"{self.e.fhir}/{typ}/{kennung}")
+                if r.status_code != 404:
+                    r.raise_for_status()
+                return r
+            r = mit_wiederholung(holen)
             if r.status_code == 404:
                 raise HTTPException(404, f"{typ}/{kennung} nicht gefunden")
-            r.raise_for_status()
             return r.json()
 
     def transaktion(self, eintraege: list[dict]) -> list[str]:
