@@ -218,12 +218,12 @@ def gewebeschnitt_svs(quelle_svs: Path, ziel_ordner: Path) -> dict:
     pfad = ziel_ordner / f"{name}.svs"
     with tifffile.TiffWriter(pfad) as tw:
         gemeinsam = dict(photometric="rgb", metadata=None, software=False)
-        tw.write(ebene0, tile=(240, 240), compression=("jpeg", 90), description=beschreibung0,
+        tw.write(ebene0, tile=(240, 240), compression="jpeg", compressionargs={"level": 90}, description=beschreibung0,
                  datetime="2026:11:16 10:15:00", **gemeinsam)
-        tw.write(ebene0[::16, ::16].copy(), compression=("jpeg", 90), description=f"{kopf}\r\n{w}x{h} -> {w // 16}x{h // 16} - ", **gemeinsam)
-        tw.write(ebene1, tile=(240, 240), compression=("jpeg", 90), description=f"{kopf}\r\n{w}x{h} -> {w // 2}x{h // 2}", **gemeinsam)
+        tw.write(ebene0[::16, ::16].copy(), compression="jpeg", compressionargs={"level": 90}, description=f"{kopf}\r\n{w}x{h} -> {w // 16}x{h // 16} - ", **gemeinsam)
+        tw.write(ebene1, tile=(240, 240), compression="jpeg", compressionargs={"level": 90}, description=f"{kopf}\r\n{w}x{h} -> {w // 2}x{h // 2}", **gemeinsam)
         tw.write(label, description=f"{kopf}\nlabel 400x200", subfiletype=1, compression="lzw", **gemeinsam)
-        tw.write(uebersicht, description=f"{kopf}\nmacro 800x300", subfiletype=9, compression=("jpeg", 90), **gemeinsam)
+        tw.write(uebersicht, description=f"{kopf}\nmacro 800x300", subfiletype=9, compression="jpeg", compressionargs={"level": 90}, **gemeinsam)
     return {"pfad": str(pfad), "ort": f"{ziel_ordner.name}/{pfad.name}"}
 
 
