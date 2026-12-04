@@ -1,0 +1,3 @@
+Commit 3d73eed9d526696803a2ffa8e8ef4bf7eb88b501, Image schnittweise:0.1.0, Trivy 0.76.2 (Datenbank siehe trivy.json)
+SBOM (CycloneDX): 132 Komponenten
+Schwachstellen hoch/kritisch mit verfügbarer Korrektur: 0

@@ -1,0 +1,18 @@
+{
+ "datum": "2026-12-03T23:35:51+0000",
+ "commit": "5a264eadc3248745aeb0346bb845e378d3679fd5",
+ "demo_faelle": 7,
+ "dicom_instanzen_im_archiv": 44,
+ "fhir": {
+  "patienten": 10000,
+  "demo": 7,
+  "obduktionen": 300,
+  "buendel": 413,
+  "objekttraeger": 48670,
+  "startwert": 2026
+ },
+ "geladen": {
+  "ressourcen": 168891,
+  "sekunden": 27.5
+ }
+}

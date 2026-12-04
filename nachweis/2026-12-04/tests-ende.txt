@@ -1,0 +1,7 @@
+Commit 3d73eed9d526696803a2ffa8e8ef4bf7eb88b501, 2026-12-04T02:47:03Z
+........................................................................ [ 98%]
+.                                                                        [100%]
+73 passed in 13.79s
+  Zielablage: 2 von 2 freigegeben (Gegenprobe 2)
+  Prüfsummen gleich: 2 von 2; Bildbereiche bitgleich: 24 von 24
+  Ergebnisdatei: /tmp/schnellprobe-r8yktgrj/ergebnis.json

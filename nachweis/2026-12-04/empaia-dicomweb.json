@@ -1,0 +1,294 @@
+{
+ "datum": "2026-12-03T23:36:09+0000",
+ "rechner": {
+  "system": "Linux-7.0.0-31-generic-x86_64-with-glibc2.41",
+  "prozessoren": 16,
+  "python": "3.13.18"
+ },
+ "version": "0.1.1.dev0",
+ "commit": "5a264eadc3248745aeb0346bb845e378d3679fd5",
+ "empaia": "3.9.5 (66cb228) mit DICOMweb-Plug-in",
+ "kohorte": {
+  "kriterien": {
+   "diagnosen": [
+    "C50"
+   ],
+   "faerbungen": [
+    "HE"
+   ],
+   "von": "2026-11-16",
+   "bis": "2026-11-16"
+  },
+  "vorschau": {
+   "patienten": 6,
+   "objekttraeger": 6
+  },
+  "eingefroren": {
+   "kohorte": "DIR6IO2GLZIZJLVB",
+   "patienten": 6,
+   "objekttraeger": 6
+  }
+ },
+ "uebergabe": {
+  "cases": 6,
+  "slides": 6,
+  "ohne_bild": 0,
+  "sekunden": 9.145
+ },
+ "uebergabe_gesamt_s": 9.328,
+ "zweiter_aufruf_gleich": true,
+ "faelle": [
+  {
+   "case": "9e69f4e6-2d1d-4ea6-a7d6-c88492bab9d1",
+   "slide": "067a83ca-52ac-464c-9642-188c9e1490ac",
+   "objekttraeger": "DIR6IOT4DNUSSH2C",
+   "in_workbench": true,
+   "gewebe": {
+    "tag": "BREAST",
+    "mappings": {
+     "EN": "Breast",
+     "DE": "Brust"
+    }
+   },
+   "faerbung": {
+    "tag": "H_AND_E",
+    "mappings": {
+     "EN": "H&E",
+     "DE": "H&E"
+    }
+   },
+   "indikation": {
+    "ICCR_CARCINOMA_OF_BREAST": {
+     "EN": "Invasive Carcinoma of the Breast [ICCR]",
+     "DE": "Invasives Mammakarzinom [ICCR]"
+    }
+   },
+   "empaia_abmessungen": [
+    2220,
+    2967
+   ],
+   "empaia_ebenen": 1,
+   "schnittweise_ebene0": [
+    2220,
+    2967
+   ],
+   "schnittweise_leser": "datei",
+   "abmessungen_gleich": true,
+   "info_s": 0.012,
+   "kachel_s": 0.01,
+   "kachel_status": 200,
+   "kachel_bytes": 3985
+  },
+  {
+   "case": "e432a26c-da69-4f4c-a346-b2580941feaa",
+   "slide": "523b3e56-83dd-401b-8571-536a7b43db78",
+   "objekttraeger": "DIR6IOT4DNUSSH2J",
+   "in_workbench": true,
+   "gewebe": {
+    "tag": "BREAST",
+    "mappings": {
+     "EN": "Breast",
+     "DE": "Brust"
+    }
+   },
+   "faerbung": {
+    "tag": "H_AND_E",
+    "mappings": {
+     "EN": "H&E",
+     "DE": "H&E"
+    }
+   },
+   "indikation": {
+    "ICCR_CARCINOMA_OF_BREAST": {
+     "EN": "Invasive Carcinoma of the Breast [ICCR]",
+     "DE": "Invasives Mammakarzinom [ICCR]"
+    }
+   },
+   "empaia_abmessungen": [
+    46000,
+    32914
+   ],
+   "empaia_ebenen": 3,
+   "schnittweise_ebene0": [
+    46000,
+    32914
+   ],
+   "schnittweise_leser": "datei",
+   "abmessungen_gleich": true,
+   "info_s": 0.013,
+   "kachel_s": 0.02,
+   "kachel_status": 200,
+   "kachel_bytes": 2684
+  },
+  {
+   "case": "eed096d4-65f0-4319-8a67-9e281969fa92",
+   "slide": "6a98ce14-3445-4d40-abcb-b14718ee705f",
+   "objekttraeger": "DIR6IOT4DNUSSH2Q",
+   "in_workbench": true,
+   "gewebe": {
+    "tag": "BREAST",
+    "mappings": {
+     "EN": "Breast",
+     "DE": "Brust"
+    }
+   },
+   "faerbung": {
+    "tag": "H_AND_E",
+    "mappings": {
+     "EN": "H&E",
+     "DE": "H&E"
+    }
+   },
+   "indikation": {
+    "ICCR_CARCINOMA_OF_BREAST": {
+     "EN": "Invasive Carcinoma of the Breast [ICCR]",
+     "DE": "Invasives Mammakarzinom [ICCR]"
+    }
+   },
+   "empaia_abmessungen": [
+    30720,
+    39168
+   ],
+   "empaia_ebenen": 6,
+   "schnittweise_ebene0": [
+    30720,
+    39168
+   ],
+   "schnittweise_leser": "datei",
+   "abmessungen_gleich": true,
+   "info_s": 0.02,
+   "kachel_s": 0.117,
+   "kachel_status": 200,
+   "kachel_bytes": 5940
+  },
+  {
+   "case": "3ab54dae-ae25-47d3-97a7-dc29d2ac1f9f",
+   "slide": "76028445-777e-439b-bfa8-cc22950a6cec",
+   "objekttraeger": "DIR6IOT4DNUSSH2X",
+   "in_workbench": true,
+   "gewebe": {
+    "tag": "BREAST",
+    "mappings": {
+     "EN": "Breast",
+     "DE": "Brust"
+    }
+   },
+   "faerbung": {
+    "tag": "H_AND_E",
+    "mappings": {
+     "EN": "H&E",
+     "DE": "H&E"
+    }
+   },
+   "indikation": {
+    "ICCR_CARCINOMA_OF_BREAST": {
+     "EN": "Invasive Carcinoma of the Breast [ICCR]",
+     "DE": "Invasives Mammakarzinom [ICCR]"
+    }
+   },
+   "empaia_abmessungen": [
+    7436,
+    15494
+   ],
+   "empaia_ebenen": 6,
+   "schnittweise_ebene0": [
+    7436,
+    15494
+   ],
+   "schnittweise_leser": "datei",
+   "abmessungen_gleich": true,
+   "info_s": 0.017,
+   "kachel_s": 0.035,
+   "kachel_status": 200,
+   "kachel_bytes": 1651
+  },
+  {
+   "case": "bf89dcd1-4081-4357-87b9-2886872872c5",
+   "slide": "7965d64f-17af-4a45-a820-6cd777126e8a",
+   "objekttraeger": "DIR6IOT4DNUSSH26",
+   "in_workbench": true,
+   "gewebe": {
+    "tag": "BREAST",
+    "mappings": {
+     "EN": "Breast",
+     "DE": "Brust"
+    }
+   },
+   "faerbung": {
+    "tag": "H_AND_E",
+    "mappings": {
+     "EN": "H&E",
+     "DE": "H&E"
+    }
+   },
+   "indikation": {
+    "ICCR_CARCINOMA_OF_BREAST": {
+     "EN": "Invasive Carcinoma of the Breast [ICCR]",
+     "DE": "Invasives Mammakarzinom [ICCR]"
+    }
+   },
+   "empaia_abmessungen": [
+    23374,
+    22079
+   ],
+   "empaia_ebenen": 3,
+   "schnittweise_ebene0": [
+    23374,
+    22079
+   ],
+   "schnittweise_leser": "dicomweb",
+   "abmessungen_gleich": true,
+   "info_s": 0.025,
+   "kachel_s": 0.315,
+   "kachel_status": 200,
+   "kachel_bytes": 6195
+  },
+  {
+   "case": "026b4dbc-61ae-4b37-8f40-01f7ba715642",
+   "slide": "61cb5db8-a088-4d68-8d3e-c7c231621e6c",
+   "objekttraeger": "DIR6IOT4DNUSSH3G",
+   "in_workbench": true,
+   "gewebe": {
+    "tag": "BREAST",
+    "mappings": {
+     "EN": "Breast",
+     "DE": "Brust"
+    }
+   },
+   "faerbung": {
+    "tag": "H_AND_E",
+    "mappings": {
+     "EN": "H&E",
+     "DE": "H&E"
+    }
+   },
+   "indikation": {
+    "ICCR_CARCINOMA_OF_BREAST": {
+     "EN": "Invasive Carcinoma of the Breast [ICCR]",
+     "DE": "Invasives Mammakarzinom [ICCR]"
+    }
+   },
+   "empaia_abmessungen": [
+    30720,
+    39168
+   ],
+   "empaia_ebenen": 8,
+   "schnittweise_ebene0": [
+    30720,
+    39168
+   ],
+   "schnittweise_leser": "dicomweb",
+   "abmessungen_gleich": true,
+   "info_s": 0.013,
+   "kachel_s": 0.062,
+   "kachel_status": 200,
+   "kachel_bytes": 21772
+  }
+ ],
+ "zusammenfassung": {
+  "slides_in_workbench": 6,
+  "abmessungen_gleich": 6,
+  "kacheln_200": 6,
+  "kachel_median_s": 0.049
+ }
+}

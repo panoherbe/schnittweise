@@ -1,0 +1,50 @@
+# Messprotokoll 04.12.2026
+
+**Kurz:** Am 04.12.2026 (00:31–03:50 Uhr deutscher Zeit; die Ergebnisdateien nennen UTC, eine Stunde früher, also
+teils noch den 03.12.) liefen auf einem Rechner: das Bildarchiv dcm4chee in der Version von Kaapana 0.7.1 an beiden
+Standorten statt Orthanc, die DICOMweb-Quelle für die EMPAIA-Workbench, ein Obduktionsfall (NATON) mit postmortaler CT
+Ende zu Ende, Kohorten mit 300 synthetischen Obduktionen, WSI-Anon 3.10.0 unverändert aus dem EMPAIA-Repository, ein
+FHIR-Ausfall und die Release-Prüfung des Images. Simuliert sind: Fälle, Sektionsnummer, Label und CT des
+Obduktionsfalls, große Testdateien, Pseudonymdienst, zweiter Standort, Netzstrecke und Störungen. Echt sind die
+offenen Testbilder (OpenSlide, CC0), Keycloak, Blaze, dcm4chee, die EMPAIA-Plattform 3.9.5 und die DSF-Server 2.1.3.
+
+Jede Ergebnisdatei nennt ihren Commit.
+
+## Läufe
+
+| Teil | Commit | Was | Ergebnisdatei |
+|---|---|---|---|
+| a | `5a264ea` | Tests (72 von 72 gegen einen leeren Blaze) | `tests.txt` |
+| a | `5a264ea` | Einrichten: 10.000 synthetische Fälle wie am 03.12., dazu 300 synthetische Obduktionen und der Obduktionsfall mit Bild; DICOM per STOW-RS ins Archiv von Standort A (44 Instanzen) | `einrichten.json` |
+| a | `5a264ea` | Demo-Kohorte an die EMPAIA-Workbench, die zwei DICOM-Präparate über DICOMweb direkt aus dcm4chee (Plug-in `betrieb/empaia/cds_plugin_dicomweb`, Verweisdatei): 6 von 6 Slides, Abmessungen 6 von 6 gleich, Kacheln 6 von 6, Median 0,049 s | `empaia-dicomweb.json` |
+| a | `5a264ea` | Obduktionsfall Ende zu Ende (siehe unten) | `durchgang-naton.json` |
+| a | `9fe2712` | Kohorten: 48.670 Objektträger von 10.307 Personen (davon 301 Obduktionen), fünf Kohorten ohne Abweichung zur Wahrheit (auch „Obduktion, COVID-19, Lunge“: 30 von 30), Vorschau im Median 0,045–0,912 s, Fallliste 0,062–0,840 s, eingefroren gleich nach 50 neuen Fällen, Anmeldung 6 von 6, Ende zu Ende 37 Teile über die DSF-Server | `kohorten-10000.json` |
+| b | `9da97b2` | WSI-Anon aus EMPAIA 3.10.0 unverändert: Tests 66 von 66 (6 übersprungen ohne FHIR-Testserver) | `tests-wsianon310.txt` |
+| b | `9da97b2` | Transfer über die echten DSF-Server mit Netzstrecke (250 Mbit/s, 20 ms, 0,05 %) und fünf Störungen: sechs offene Präparate, 37 Dateien, 0 erneut hochgeladen, höchstens 2 Teile auf dem Server, 6 von 6 freigegeben, Prüfsummen 37 von 37, Bildbereiche 48 von 48 | `transfer-dsf-offen-wsianon310.json` |
+| b | `9da97b2` | dasselbe mit Hamamatsu-1.ndpi (6,9 GB, Ebene 0 über 4 GiB): 33 Teile in 689 s (10,0 MB/s), 0 erneut, freigegeben, Prüfsumme gleich, Bildbereiche 12 von 12 | `transfer-dsf-h1-wsianon310.json` |
+| d | `2c00f6d` | FHIR-Ausfall: vorher 200 (1.588 Objektträger), FHIR-Server gestoppt → 503 mit Kennung nach 4 Versuchen in 4,1 s, Workbench antwortet weiter (7 Fälle), danach 200 mit 1.588; Protokollzeile mit derselben Kennung | `fhir-ausfall.json`, `fhir-ausfall-protokoll.txt` |
+| d | `2c00f6d` | Release-Prüfung vorher: SBOM 151 Komponenten, Trivy 0.76.2: 7 hohe Lücken mit verfügbarer Korrektur (zlib, zstd; in pip mitgeliefertes msgpack, urllib3, pkg_resources) | `release-pruefung-vorher.txt`, `trivy-vorher.json` |
+| e | `3d73eed` | nach der Korrektur (Sicherheitsupdates beim Bau, pip entfernt): 73 von 73 Tests, Schnellprobe 2 von 2, SBOM 132 Komponenten, Trivy: 0 hohe oder kritische Lücken mit Korrektur | `tests-ende.txt`, `release-pruefung.txt`, `sbom.cdx.json`, `trivy.json` |
+
+Versionen der Images: `umgebung.txt` (dcm4chee-arc-psql 5.33.1, slapd-dcm4chee 2.6.7-33.1, postgres-dcm4chee 17.1-33;
+Kaapana 0.7.1 nennt dieselben Versionen, `services/store/dcm4chee` im Kaapana-Repository).
+
+## Obduktionsfall (NATON) Ende zu Ende (`durchgang-naton.json`)
+
+1. **Kohorte** nach Befundart (Obduktionsbefund, LOINC 18743-5), Todesursache (ICD-10-GM U07.1) und Organ (Lunge, über
+   Objektträger → Block → Probe gesucht): 30 Objektträger von 30 Personen, gegen die Wahrheit des Generators 0 fehlend,
+   0 zu viel; eingefroren als `Group` und `List`.
+2. **Workbench:** Der Fall mit Bild kommt als Case mit einem Slide in die EMPAIA-Workbench; das Bild (23.374 × 22.079
+   Pixel) liest die Plattform über das DICOMweb-Plug-in direkt aus dcm4chee (Verweisdatei `*.dcmweb`, keine Kopie),
+   Abmessungen gleich der eigenen Lesung, vier Kacheln mit 200 (0,093–0,189 s).
+3. **KI-App:** Beispiel-App TA03 der Plattform auf diesem Slide, COMPLETED nach 2,2 s, Ausgaben geprüft.
+4. **Freigabe und Transfer:** Gewebeschnitt (3 Instanzen) und postmortale CT desselben Falls (24 Schichten) in 27
+   Teilen über die echten DSF-Server 2.1.3, beide bestehen Gegenprobe 1, 27 von 27 quittiert.
+5. **Zielstandort B:** Gegenprobe 2 für beide bestanden, beide freigegeben, per STOW-RS im dcm4chee von Standort B. Eine
+   Suche nach dem Patienten-Pseudonym findet zwei Studien (Modalität SM mit 3 Instanzen, CT mit 24): Record Linkage
+   zwischen Pathologie und Radiologie. In keiner der 27 Dateien (101 MB) und in keinem abgefragten Attribut der Studien
+   im Zielarchiv stehen Sektionsnummer, Patientenkennung, Name oder Einrichtung.
+
+Testdaten des Falls: `werkzeuge/obduktion_testdaten.py` (Pyramide eines offenen Testbilds mit simuliertem
+Obduktionskopf und einem Label mit eingebrannter Sektionsnummer; CT als Phantom in Hounsfield-Werten). Messwerkzeug:
+`werkzeuge/messen_naton.py`; nachbauen: README, Abschnitt „Messen“.

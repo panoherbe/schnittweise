@@ -1,0 +1,685 @@
+{
+ "datum": "2026-12-03T23:39:10+0000",
+ "commit": "9fe271219b64cdc18909a346ca9be4cc378a4c1b",
+ "rechner": {
+  "system": "Linux-7.0.0-31-generic-x86_64-with-glibc2.41",
+  "prozessoren": 16
+ },
+ "daten": {
+  "patienten": 10000,
+  "demo": 7,
+  "obduktionen": 300,
+  "buendel": 413,
+  "objekttraeger": 48670,
+  "startwert": 2026
+ },
+ "anmeldung": {
+  "kohortendienst_ohne_token": 401,
+  "kohortendienst_falsches_token": 401,
+  "fhir_ohne_token": 401,
+  "fhir_mit_nutzertoken_andere_zielgruppe": 401,
+  "fhir_mit_diensttoken": 200,
+  "freigabe_ohne_rolle_transfer_freigabe": 403
+ },
+ "kohorten": {
+  "brustkrebs_he_2024_2026": {
+   "kriterien": {
+    "diagnosen": [
+     "C50"
+    ],
+    "faerbungen": [
+     "HE"
+    ],
+    "von": "2024-01-01",
+    "bis": "2026-10-31"
+   },
+   "patienten": 1449,
+   "objekttraeger": 4346,
+   "faelle_v3": 1480,
+   "zeit_anlegen_s": 0.025,
+   "zeit_vorschau": {
+    "n": 5,
+    "median_s": 0.912,
+    "max_s": 0.989,
+    "p95_s": 0.989
+   },
+   "zeit_einfrieren_s": 0.864,
+   "zeit_fallliste": {
+    "n": 3,
+    "median_s": 0.84,
+    "max_s": 0.984,
+    "p95_s": 0.984
+   },
+   "wahrheit_objekttraeger": 4346,
+   "fehlend": 0,
+   "zuviel": 0,
+   "pruefsumme_mitglieder": "d19ab781526d944c7fc5379fb57cd491dcda7eae8acb96d461c6ae15ad8ca18f",
+   "verteilung_faerbung": {
+    "HE": 4346
+   }
+  },
+  "prostata_alle_2025": {
+   "kriterien": {
+    "diagnosen": [
+     "C61"
+    ],
+    "faerbungen": [],
+    "von": "2025-01-01",
+    "bis": "2025-12-31"
+   },
+   "patienten": 397,
+   "objekttraeger": 1588,
+   "faelle_v3": 401,
+   "zeit_anlegen_s": 0.034,
+   "zeit_vorschau": {
+    "n": 5,
+    "median_s": 0.187,
+    "max_s": 0.211,
+    "p95_s": 0.211
+   },
+   "zeit_einfrieren_s": 0.258,
+   "zeit_fallliste": {
+    "n": 3,
+    "median_s": 0.22,
+    "max_s": 0.226,
+    "p95_s": 0.226
+   },
+   "wahrheit_objekttraeger": 1588,
+   "fehlend": 0,
+   "zuviel": 0,
+   "pruefsumme_mitglieder": "4812cbaf210d4e32c852a07918a1801c5e578bce24d430660d5c536e02f85121",
+   "verteilung_faerbung": {
+    "HE": 1129,
+    "Ki-67": 127,
+    "HER2": 114,
+    "ER": 113,
+    "PD-L1": 105
+   }
+  },
+  "lunge_pdl1": {
+   "kriterien": {
+    "diagnosen": [
+     "C34"
+    ],
+    "faerbungen": [
+     "PD-L1"
+    ],
+    "von": null,
+    "bis": null
+   },
+   "patienten": 315,
+   "objekttraeger": 354,
+   "faelle_v3": 316,
+   "zeit_anlegen_s": 0.022,
+   "zeit_vorschau": {
+    "n": 5,
+    "median_s": 0.492,
+    "max_s": 0.581,
+    "p95_s": 0.581
+   },
+   "zeit_einfrieren_s": 0.459,
+   "zeit_fallliste": {
+    "n": 3,
+    "median_s": 0.473,
+    "max_s": 0.579,
+    "p95_s": 0.579
+   },
+   "wahrheit_objekttraeger": 354,
+   "fehlend": 0,
+   "zuviel": 0,
+   "pruefsumme_mitglieder": "05cb1937ca890ee24a5e69709aa88d5958201780bdde66092cc0f8f55e95a9ed",
+   "verteilung_faerbung": {
+    "PD-L1": 354
+   }
+  },
+  "obduktion_covid19_lunge": {
+   "kriterien": {
+    "diagnosen": [
+     "U07.1"
+    ],
+    "faerbungen": [],
+    "von": null,
+    "bis": null,
+    "befundart": "obduktion",
+    "organe": [
+     "Lunge"
+    ]
+   },
+   "patienten": 30,
+   "objekttraeger": 30,
+   "faelle_v3": 30,
+   "zeit_anlegen_s": 0.034,
+   "zeit_vorschau": {
+    "n": 5,
+    "median_s": 0.064,
+    "max_s": 0.07,
+    "p95_s": 0.07
+   },
+   "zeit_einfrieren_s": 0.083,
+   "zeit_fallliste": {
+    "n": 3,
+    "median_s": 0.084,
+    "max_s": 0.085,
+    "p95_s": 0.085
+   },
+   "wahrheit_objekttraeger": 30,
+   "fehlend": 0,
+   "zuviel": 0,
+   "pruefsumme_mitglieder": "bdc49545b0023544f390db2872c757409eff22ec3ce66959c3ff5999879d37e3",
+   "verteilung_faerbung": {
+    "HE": 29,
+    "Ki-67": 1
+   }
+  },
+  "demo": {
+   "kriterien": {
+    "diagnosen": [
+     "C50"
+    ],
+    "faerbungen": [
+     "HE"
+    ],
+    "von": "2026-11-01",
+    "bis": null
+   },
+   "patienten": 6,
+   "objekttraeger": 6,
+   "faelle_v3": 6,
+   "zeit_anlegen_s": 0.026,
+   "zeit_vorschau": {
+    "n": 5,
+    "median_s": 0.045,
+    "max_s": 0.055,
+    "p95_s": 0.055
+   },
+   "zeit_einfrieren_s": 0.059,
+   "zeit_fallliste": {
+    "n": 3,
+    "median_s": 0.062,
+    "max_s": 0.087,
+    "p95_s": 0.087
+   },
+   "wahrheit_objekttraeger": 6,
+   "fehlend": 0,
+   "zuviel": 0,
+   "pruefsumme_mitglieder": "4be3cbfa34a921806fd56bc3df34bdcfaea59528946b2741b7c7f96926a87b9c",
+   "verteilung_faerbung": {
+    "HE": 6
+   }
+  }
+ },
+ "einfrieren": {
+  "neue_passende_patienten": 50,
+  "live_objekttraeger_vorher": 4346,
+  "live_objekttraeger_nachher": 4396,
+  "eingefroren_vorher": 4346,
+  "eingefroren_nachher": 4346,
+  "pruefsumme_gleich": true
+ },
+ "bild": [
+  {
+   "objekttraeger": "DIR6IOT4DNUSSH2C",
+   "art": "datei",
+   "pfad": "aperio/CMU-1-Small-Region.svs",
+   "ebenen": 1,
+   "breite": 2220,
+   "sekunden_oeffnen": 0.015,
+   "sekunden_erste_kachel": 0.053,
+   "kachel_bytes": 21842,
+   "status": 200
+  },
+  {
+   "objekttraeger": "DIR6IOT4DNUSSH2J",
+   "art": "datei",
+   "pfad": "aperio/CMU-1.svs",
+   "ebenen": 3,
+   "breite": 46000,
+   "sekunden_oeffnen": 0.015,
+   "sekunden_erste_kachel": 0.028,
+   "kachel_bytes": 2050,
+   "status": 200
+  },
+  {
+   "objekttraeger": "DIR6IOT4DNUSSH2Q",
+   "art": "datei",
+   "pfad": "hamamatsu/Hamamatsu-2.ndpi",
+   "ebenen": 9,
+   "breite": 30720,
+   "sekunden_oeffnen": 0.002,
+   "sekunden_erste_kachel": 0.07,
+   "kachel_bytes": 12440,
+   "status": 200
+  },
+  {
+   "objekttraeger": "DIR6IOT4DNUSSH2X",
+   "art": "datei",
+   "pfad": "mirax/CMU-1-Saved-1_16.mrxs",
+   "ebenen": 6,
+   "breite": 7436,
+   "sekunden_oeffnen": 0.007,
+   "sekunden_erste_kachel": 0.021,
+   "kachel_bytes": 1651,
+   "status": 200
+  },
+  {
+   "objekttraeger": "DIR6IOT4DNUSSH26",
+   "art": "dicomweb",
+   "pfad": null,
+   "ebenen": 3,
+   "breite": 23374,
+   "sekunden_oeffnen": 4.138,
+   "sekunden_erste_kachel": 0.178,
+   "kachel_bytes": 1723,
+   "status": 200
+  },
+  {
+   "objekttraeger": "DIR6IOT4DNUSSH3G",
+   "art": "dicomweb",
+   "pfad": null,
+   "ebenen": 8,
+   "breite": 30720,
+   "sekunden_oeffnen": 0.106,
+   "sekunden_erste_kachel": 0.359,
+   "kachel_bytes": 12440,
+   "status": 200
+  }
+ ],
+ "ende_zu_ende": {
+  "freigabe_status": 200,
+  "sekunden": 116.3,
+  "stand": {
+   "kohorte": "DIR6I35MF26WFVC3",
+   "phase": "fertig",
+   "praeparate": [
+    {
+     "objekttraeger": "DIR6IOT4DNUSSH2C",
+     "pseudonym": "PSN-S-A3Y9WQTG2C",
+     "patient": null,
+     "modalitaet": "SM",
+     "format": "Aperio SVS",
+     "dateien": 1,
+     "gegenprobe1": true,
+     "befunde": [],
+     "sekunden_planen_und_pruefen": 0.023
+    },
+    {
+     "objekttraeger": "DIR6IOT4DNUSSH2J",
+     "pseudonym": "PSN-S-MG471TGR8E",
+     "patient": null,
+     "modalitaet": "SM",
+     "format": "Aperio SVS",
+     "dateien": 1,
+     "gegenprobe1": true,
+     "befunde": [],
+     "sekunden_planen_und_pruefen": 0.045
+    },
+    {
+     "objekttraeger": "DIR6IOT4DNUSSH2Q",
+     "pseudonym": "PSN-S-SNMN0B4TQ6",
+     "patient": null,
+     "modalitaet": "SM",
+     "format": "Hamamatsu NDPI",
+     "dateien": 1,
+     "gegenprobe1": true,
+     "befunde": [],
+     "sekunden_planen_und_pruefen": 0.053
+    },
+    {
+     "objekttraeger": "DIR6IOT4DNUSSH2X",
+     "pseudonym": "PSN-S-3K04JMS5HZ",
+     "patient": null,
+     "modalitaet": "SM",
+     "format": "MIRAX",
+     "dateien": 22,
+     "gegenprobe1": true,
+     "befunde": [],
+     "sekunden_planen_und_pruefen": 0.104
+    },
+    {
+     "objekttraeger": "DIR6IOT4DNUSSH26",
+     "pseudonym": "PSN-S-2D1WNW9WH4",
+     "patient": "PSN-P-62FNXNFEXT",
+     "modalitaet": "SM",
+     "format": "DICOM WSI",
+     "dateien": 4,
+     "gegenprobe1": true,
+     "befunde": [],
+     "sekunden_planen_und_pruefen": 23.457
+    },
+    {
+     "objekttraeger": "DIR6IOT4DNUSSH3G",
+     "pseudonym": "PSN-S-7RM0QV7NEZ",
+     "patient": "PSN-P-4TEC9DK5F4",
+     "modalitaet": "SM",
+     "format": "DICOM WSI",
+     "dateien": 8,
+     "gegenprobe1": true,
+     "befunde": [],
+     "sekunden_planen_und_pruefen": 0.191
+    }
+   ],
+   "gesperrt": [],
+   "transfer": "93935ef28e7e4284bbf944ed2aa38e92",
+   "fehler": null,
+   "start": 1796341175.4915667,
+   "fortschritt": {
+    "teile": 37,
+    "quittiert": 37
+   },
+   "ergebnis": {
+    "dateien": {
+     "PSN-S-A3Y9WQTG2C/PSN-S-A3Y9WQTG2C.svs": {
+      "liste_stimmt": true,
+      "sha256": "cb4011dc94d20ced0923bf1ca7c0f554ef59a31e99ebee6abc1717aa1103a51e",
+      "groesse": 1938955
+     },
+     "PSN-S-MG471TGR8E/PSN-S-MG471TGR8E.svs": {
+      "liste_stimmt": true,
+      "sha256": "87a4c51ebe655f7624c5542e1e2385a294f47c6ef00172bd88bfc3ff8057bcb8",
+      "groesse": 177552579
+     },
+     "PSN-S-SNMN0B4TQ6/PSN-S-SNMN0B4TQ6.ndpi": {
+      "liste_stimmt": true,
+      "sha256": "6d9283e9cabab67360cac44e8bd5d6f353d1e9abdbf44755db9c7518762092df",
+      "groesse": 203131700
+     },
+     "PSN-S-3K04JMS5HZ/PSN-S-3K04JMS5HZ.mrxs": {
+      "liste_stimmt": true,
+      "sha256": "f5c96ff978fef7273f2f1971f265457aa1a4f277008a81d64a9769bc7a0b1f26",
+      "groesse": 42241
+     },
+     "PSN-S-3K04JMS5HZ/PSN-S-3K04JMS5HZ/Data0000.dat": {
+      "liste_stimmt": true,
+      "sha256": "509f1acc1d69bdcbf5e7bd7f70661a31f8b261b39b25b66a8ec04cb4b9ce9d2f",
+      "groesse": 3222476
+     },
+     "PSN-S-3K04JMS5HZ/PSN-S-3K04JMS5HZ/Data0001.dat": {
+      "liste_stimmt": true,
+      "sha256": "240c7a869a7d32e8feef3ac71e3e543f41a235b628fca12fa773210c963ef01a",
+      "groesse": 861685
+     },
+     "PSN-S-3K04JMS5HZ/PSN-S-3K04JMS5HZ/Data0002.dat": {
+      "liste_stimmt": true,
+      "sha256": "ce2bc9ede960aea19cb49f040ff492659deae0d297ae393374d5db6efb5e749f",
+      "groesse": 256092
+     },
+     "PSN-S-3K04JMS5HZ/PSN-S-3K04JMS5HZ/Data0003.dat": {
+      "liste_stimmt": true,
+      "sha256": "3bf2b6b27d6a565a1d0a5f094615d3518da212deb7ff9e0f25f1889a8a6308c1",
+      "groesse": 94214
+     },
+     "PSN-S-3K04JMS5HZ/PSN-S-3K04JMS5HZ/Data0004.dat": {
+      "liste_stimmt": true,
+      "sha256": "54392031316c883c5a54938c3cbe46eaa29360fce19139a2702b49a25336a43e",
+      "groesse": 29978
+     },
+     "PSN-S-3K04JMS5HZ/PSN-S-3K04JMS5HZ/Data0005.dat": {
+      "liste_stimmt": true,
+      "sha256": "609ee9caab3dfe1192e7a60089b19bf99a0e60120d907f4d45bdcf6ccd1bcd6d",
+      "groesse": 8580
+     },
+     "PSN-S-3K04JMS5HZ/PSN-S-3K04JMS5HZ/Data0006.dat": {
+      "liste_stimmt": true,
+      "sha256": "2d84316a60c5cf507e628d3828fee1c0ae1e5b800752d73b71a177dcf6769a77",
+      "groesse": 725
+     },
+     "PSN-S-3K04JMS5HZ/PSN-S-3K04JMS5HZ/Data0007.dat": {
+      "liste_stimmt": true,
+      "sha256": "4dbc691949d611888f5d9e3b7278b8d31665cd12a26ae55993d23e3a8751809f",
+      "groesse": 1766
+     },
+     "PSN-S-3K04JMS5HZ/PSN-S-3K04JMS5HZ/Data0008.dat": {
+      "liste_stimmt": true,
+      "sha256": "d98067f79288b78c252f305626646fb79a16fbdb8dff224e48251e82fb9d9b3f",
+      "groesse": 77021
+     },
+     "PSN-S-3K04JMS5HZ/PSN-S-3K04JMS5HZ/Data0009.dat": {
+      "liste_stimmt": true,
+      "sha256": "fda56d98f4b103fd583193ce95261bc6ac7e77eb16149d3baa5ac4f715ae2a45",
+      "groesse": 56786
+     },
+     "PSN-S-3K04JMS5HZ/PSN-S-3K04JMS5HZ/Data0010.dat": {
+      "liste_stimmt": true,
+      "sha256": "85a1b997c4a786fd23c62f4c543ba1f5b2ab31d630bd825eaa7a3b6cad6bdabf",
+      "groesse": 58420
+     },
+     "PSN-S-3K04JMS5HZ/PSN-S-3K04JMS5HZ/Data0011.dat": {
+      "liste_stimmt": true,
+      "sha256": "acac2d98c8c060cbf1259e8b01cfc165c7101a65544168953035c778bb51c657",
+      "groesse": 725
+     },
+     "PSN-S-3K04JMS5HZ/PSN-S-3K04JMS5HZ/Data0012.dat": {
+      "liste_stimmt": true,
+      "sha256": "1872548a024375865355269a2f278ff203b952bb7f71bb61935a3ce29cee95b8",
+      "groesse": 4233
+     },
+     "PSN-S-3K04JMS5HZ/PSN-S-3K04JMS5HZ/Data0013.dat": {
+      "liste_stimmt": true,
+      "sha256": "9f8c3d799fd8ff04d3a97c2de9ec27ff264954ea377aec3f503b95d7fe230296",
+      "groesse": 1060
+     },
+     "PSN-S-3K04JMS5HZ/PSN-S-3K04JMS5HZ/Data0014.dat": {
+      "liste_stimmt": true,
+      "sha256": "1300187fa344969fa726df5f8ce1fbb859dc0e95f9c51065817576d48630afbb",
+      "groesse": 588
+     },
+     "PSN-S-3K04JMS5HZ/PSN-S-3K04JMS5HZ/Data0015.dat": {
+      "liste_stimmt": true,
+      "sha256": "2996842bad20d04acaf97dafca91a57c79ef0f5d83bb57aedc3b26ffaf336667",
+      "groesse": 6440
+     },
+     "PSN-S-3K04JMS5HZ/PSN-S-3K04JMS5HZ/Data0016.dat": {
+      "liste_stimmt": true,
+      "sha256": "4eed59a6422d1ba007a613c04473aa5a505cb645eb2f1b92e8b3284ab3e3d5ae",
+      "groesse": 62772
+     },
+     "PSN-S-3K04JMS5HZ/PSN-S-3K04JMS5HZ/Data0017.dat": {
+      "liste_stimmt": true,
+      "sha256": "3cc8ecabdde60615d50f2cbbb84355fde650c3c610d3dc20ba9a600a748fb934",
+      "groesse": 193544
+     },
+     "PSN-S-3K04JMS5HZ/PSN-S-3K04JMS5HZ/Data0018.dat": {
+      "liste_stimmt": true,
+      "sha256": "b27b4c317e74fb23737afcd0827bf6af12b8ef4bc1d01138fd51c6176086c64e",
+      "groesse": 687400
+     },
+     "PSN-S-3K04JMS5HZ/PSN-S-3K04JMS5HZ/Index.dat": {
+      "liste_stimmt": true,
+      "sha256": "cd6134e9a7f7946cd46551d5321a170445df74f24a5c27a73efc4d8af5217ecc",
+      "groesse": 9825
+     },
+     "PSN-S-3K04JMS5HZ/PSN-S-3K04JMS5HZ/Slidedat.ini": {
+      "liste_stimmt": true,
+      "sha256": "ad01e7c8cff7bd28b18a6fada7aade3516803c9f60e738643101e3dc72a1b062",
+      "groesse": 9119
+     },
+     "PSN-S-2D1WNW9WH4/volume-00.dcm": {
+      "liste_stimmt": true,
+      "sha256": "3c8dd420fed8e342fbc2097432adf86da95bed6fba4026531deffc6b2a45a31c",
+      "groesse": 67947806
+     },
+     "PSN-S-2D1WNW9WH4/volume-01.dcm": {
+      "liste_stimmt": true,
+      "sha256": "055ddeb436343c9f45ec52bbebb17a62a4b0e4a983a92d1dbe42f24529fde141",
+      "groesse": 16715684
+     },
+     "PSN-S-2D1WNW9WH4/volume-02.dcm": {
+      "liste_stimmt": true,
+      "sha256": "2088a10b3b6ae0b7d1bcc3910ee9d9aca16eadba168d30711a07065d5fefbd62",
+      "groesse": 13337170
+     },
+     "PSN-S-2D1WNW9WH4/thumbnail-03.dcm": {
+      "liste_stimmt": true,
+      "sha256": "dd5e1ad6333685701cd901f4487cbf1be9967302f82fbb66c6ede24a0fcc48e1",
+      "groesse": 13367416
+     },
+     "PSN-S-7RM0QV7NEZ/volume-00.dcm": {
+      "liste_stimmt": true,
+      "sha256": "3038aae295db2adfb93ff37af37ef353888e262f529f85daa2647a6d0b395b70",
+      "groesse": 159957700
+     },
+     "PSN-S-7RM0QV7NEZ/volume-01.dcm": {
+      "liste_stimmt": true,
+      "sha256": "94b243a392cf93e2631e407dc468396c0ce8bdd865a409cb668b03b24e70faf8",
+      "groesse": 35573232
+     },
+     "PSN-S-7RM0QV7NEZ/volume-02.dcm": {
+      "liste_stimmt": true,
+      "sha256": "dd688312bdffbfb3bd77b90a9351adab4aa8e02035ca1beb6771c1387f8180c4",
+      "groesse": 8536146
+     },
+     "PSN-S-7RM0QV7NEZ/volume-03.dcm": {
+      "liste_stimmt": true,
+      "sha256": "5296618c70954dfa294b70c8d9410d6bd7a045f902d765e20a29592aef183caf",
+      "groesse": 2279702
+     },
+     "PSN-S-7RM0QV7NEZ/volume-04.dcm": {
+      "liste_stimmt": true,
+      "sha256": "778c8a8afd18345938f2ee38e300dd5a51277c604538148a11d4e2fe18c30e0d",
+      "groesse": 606698
+     },
+     "PSN-S-7RM0QV7NEZ/volume-05.dcm": {
+      "liste_stimmt": true,
+      "sha256": "e3e2be7376385cb64a2dc16907b65d02453a44a8378ec08340665bac8e8fd480",
+      "groesse": 163204
+     },
+     "PSN-S-7RM0QV7NEZ/volume-06.dcm": {
+      "liste_stimmt": true,
+      "sha256": "4e279b4ae721f800fed79c5cd23ecde9aa32d6b09a2ff2e81f8e9018f99f9e4b",
+      "groesse": 47550
+     },
+     "PSN-S-7RM0QV7NEZ/volume-07.dcm": {
+      "liste_stimmt": true,
+      "sha256": "1b11d7b8333864a68cee4b480296960d00871997c390fbdc93128fb7a15b73c2",
+      "groesse": 18620
+     }
+    },
+    "praeparate": {
+     "PSN-S-2D1WNW9WH4": {
+      "status": "freigegeben",
+      "gegenprobe": {
+       "teile": [
+        {
+         "format": "DICOM WSI",
+         "dateien": 4,
+         "lesbar": true,
+         "befunde": [],
+         "bestanden": true
+        }
+       ],
+       "bestanden": true
+      },
+      "ablage": {
+       "dicomweb": {
+        "archiv": "http://archiv-b:8080/dcm4chee-arc/aets/KAAPANA/rs",
+        "instanzen": 4
+       },
+       "art": "objektablage",
+       "ort": "/standort-b/ziel/PSN-S-2D1WNW9WH4"
+      }
+     },
+     "PSN-S-3K04JMS5HZ": {
+      "status": "freigegeben",
+      "gegenprobe": {
+       "teile": [
+        {
+         "format": "TIFF/SVS",
+         "lesbar": true,
+         "befunde": [],
+         "bestanden": true,
+         "datei": "PSN-S-3K04JMS5HZ.mrxs"
+        }
+       ],
+       "bestanden": true
+      },
+      "ablage": {
+       "art": "objektablage",
+       "ort": "/standort-b/ziel/PSN-S-3K04JMS5HZ"
+      }
+     },
+     "PSN-S-7RM0QV7NEZ": {
+      "status": "freigegeben",
+      "gegenprobe": {
+       "teile": [
+        {
+         "format": "DICOM WSI",
+         "dateien": 8,
+         "lesbar": true,
+         "befunde": [],
+         "bestanden": true
+        }
+       ],
+       "bestanden": true
+      },
+      "ablage": {
+       "dicomweb": {
+        "archiv": "http://archiv-b:8080/dcm4chee-arc/aets/KAAPANA/rs",
+        "instanzen": 8
+       },
+       "art": "objektablage",
+       "ort": "/standort-b/ziel/PSN-S-7RM0QV7NEZ"
+      }
+     },
+     "PSN-S-A3Y9WQTG2C": {
+      "status": "freigegeben",
+      "gegenprobe": {
+       "teile": [
+        {
+         "format": "TIFF/SVS",
+         "lesbar": true,
+         "befunde": [],
+         "bestanden": true,
+         "datei": "PSN-S-A3Y9WQTG2C.svs"
+        }
+       ],
+       "bestanden": true
+      },
+      "ablage": {
+       "art": "objektablage",
+       "ort": "/standort-b/ziel/PSN-S-A3Y9WQTG2C"
+      }
+     },
+     "PSN-S-MG471TGR8E": {
+      "status": "freigegeben",
+      "gegenprobe": {
+       "teile": [
+        {
+         "format": "TIFF/SVS",
+         "lesbar": true,
+         "befunde": [],
+         "bestanden": true,
+         "datei": "PSN-S-MG471TGR8E.svs"
+        }
+       ],
+       "bestanden": true
+      },
+      "ablage": {
+       "art": "objektablage",
+       "ort": "/standort-b/ziel/PSN-S-MG471TGR8E"
+      }
+     },
+     "PSN-S-SNMN0B4TQ6": {
+      "status": "freigegeben",
+      "gegenprobe": {
+       "teile": [
+        {
+         "format": "TIFF/SVS",
+         "lesbar": true,
+         "befunde": [],
+         "bestanden": true,
+         "datei": "PSN-S-SNMN0B4TQ6.ndpi"
+        }
+       ],
+       "bestanden": true
+      },
+      "ablage": {
+       "art": "objektablage",
+       "ort": "/standort-b/ziel/PSN-S-SNMN0B4TQ6"
+      }
+     }
+    }
+   },
+   "sekunden": 115.7
+  }
+ }
+}

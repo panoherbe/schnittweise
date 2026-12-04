@@ -1,0 +1,45 @@
+{
+ "commit": "2c00f6da1c7f1a284b1f555b97a7916a3dc3182c",
+ "kriterien": {
+  "diagnosen": [
+   "C61"
+  ],
+  "faerbungen": [],
+  "von": "2025-01-01",
+  "bis": "2025-12-31"
+ },
+ "phasen": {
+  "vorher": {
+   "datum": "2026-12-04T02:09:57+0000",
+   "vorschau_status": 200,
+   "vorschau_s": 0.86,
+   "objekttraeger": 1588,
+   "meldung": null,
+   "workbench_faelle_status": 200,
+   "workbench_faelle": 7
+  },
+  "waehrend": {
+   "datum": "2026-12-04T02:10:04+0000",
+   "vorschau_status": 503,
+   "vorschau_s": 4.07,
+   "objekttraeger": null,
+   "meldung": {
+    "fehler": "FHIR-Service nicht erreichbar",
+    "kennung": "f50bd6f8b107",
+    "versuche": 4
+   },
+   "workbench_faelle_status": 200,
+   "workbench_faelle": 7
+  },
+  "danach": {
+   "datum": "2026-12-04T02:10:35+0000",
+   "vorschau_status": 200,
+   "vorschau_s": 1.14,
+   "objekttraeger": 1588,
+   "meldung": null,
+   "workbench_faelle_status": 200,
+   "workbench_faelle": 7
+  }
+ },
+ "kohorte": "DIR62C5DDIN7OGXB"
+}

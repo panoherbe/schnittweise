@@ -1,0 +1,132 @@
+{
+ "bezeichnung": "WSI-Anon aus EMPAIA 3.10.0 unverändert; Hamamatsu-1.ndpi 6,9 GB (CC0); echte DSF-Server 2.1.3; Netzstrecke und fünf Störungen simuliert",
+ "datum": "2026-12-04T01:54:53+0000",
+ "rechner": {
+  "system": "Linux-7.0.0-31-generic-x86_64-with-glibc2.41",
+  "prozessoren": 16,
+  "python": "3.13.18"
+ },
+ "version": "0.1.1.dev0",
+ "commit": "9da97b2c8520ae997e5e60c57d81ed4e24661b65",
+ "teilgroesse_mib": 200,
+ "fenster": 2,
+ "gegenstelle": {
+  "art": "DSF (echt)",
+  "software": {
+   "name": "Data Sharing Framework",
+   "version": "2.1.3 (v2.1.3/e1bedf2)"
+  },
+  "netzstrecke_simuliert": "tc netem am WAN-Ausgang beider DSF-Proxys: delay 20ms rate 250mbit loss 0.05%"
+ },
+ "praeparate": [
+  {
+   "eingang": "Hamamatsu-1.ndpi",
+   "pseudonym": "PSN-S-S77XVCQQDQ",
+   "format": "Hamamatsu NDPI",
+   "dateien": 1,
+   "groesse_bytes": 6901027524,
+   "planen": {
+    "sekunden": 0.359,
+    "gelesen_bytes": 14710582,
+    "ersetzte_bytes": 248418,
+    "ersetzungen": 3,
+    "entfernt": [
+     "Label und Übersicht laut WSI-Anon"
+    ],
+    "planer": "WSI-Anon"
+   },
+   "gegenprobe1": {
+    "bestanden": true,
+    "befunde": [],
+    "gelesen_bytes": 7633380,
+    "sekunden": 0.767,
+    "spuren_gesucht": 2
+   }
+  }
+ ],
+ "transfer": {
+  "dateien": 1,
+  "teile": 33,
+  "nutzdaten_bytes": 6901027524,
+  "sekunden": 689.07,
+  "durchsatz_mb_s": 10.0,
+  "sender_spitzenspeicher_mib": 101.4,
+  "empfaenger_spitzenspeicher_mib": 109.0,
+  "teile_max_gleichzeitig_auf_server": 2,
+  "teile_am_ende_auf_server": 0,
+  "zaehler_sender": {
+   "hochgeladen": 33,
+   "erneut_hochgeladen": 0,
+   "quittiert": 33,
+   "max_auf_server": 2
+  },
+  "zaehler_empfaenger": {
+   "teile": 33,
+   "doppelt": 35,
+   "bytes_geladen": 6901032810
+  },
+  "abbrueche_simuliert": [
+   {
+    "art": "sender",
+    "bei_quittiert": 5,
+    "zeit_s": 98.06
+   },
+   {
+    "art": "empfaenger",
+    "bei_quittiert": 11,
+    "zeit_s": 209.7
+   },
+   {
+    "art": "netz_a",
+    "bei_quittiert": 16,
+    "zeit_s": 280.47
+   },
+   {
+    "art": "server_a",
+    "bei_quittiert": 22,
+    "zeit_s": 425.31
+   },
+   {
+    "art": "sender",
+    "bei_quittiert": 27,
+    "zeit_s": 542.31
+   }
+  ],
+  "status_sender": "fertig"
+ },
+ "ziel": {
+  "praeparate": {
+   "PSN-S-S77XVCQQDQ": {
+    "status": "freigegeben",
+    "gegenprobe": {
+     "teile": [
+      {
+       "format": "TIFF/SVS",
+       "lesbar": true,
+       "befunde": [],
+       "bestanden": true,
+       "datei": "PSN-S-S77XVCQQDQ.ndpi"
+      }
+     ],
+     "bestanden": true
+    },
+    "ablage": {
+     "art": "objektablage",
+     "ort": "/arbeit/lauf-dsf-h1-310/ziel-b/PSN-S-S77XVCQQDQ"
+    }
+   }
+  },
+  "abgleich": [
+   {
+    "datei": "PSN-S-S77XVCQQDQ.ndpi",
+    "praeparat": "PSN-S-S77XVCQQDQ",
+    "sha256_gleich": true,
+    "status_ziel": "freigegeben",
+    "stichproben": {
+     "geprueft": 12,
+     "bitgleich": 12
+    }
+   }
+  ]
+ }
+}
