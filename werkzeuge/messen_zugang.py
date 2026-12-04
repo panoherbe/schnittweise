@@ -46,7 +46,7 @@ def kacheln(basis: str, token, studie: str, serie: str, n: int = 8) -> dict:
         t = time.perf_counter()
         w.read_tile(0, (i % 4, i // 4))
         zeiten.append(time.perf_counter() - t)
-    return {"oeffnen_s": round(oeffnen, 3), "kacheln": n, "kachel_median_s": round(statistics.median(zeiten), 3), "abmessungen": list(w.size)}
+    return {"oeffnen_s": round(oeffnen, 3), "kacheln": n, "kachel_median_s": round(statistics.median(zeiten), 3), "abmessungen": [w.size.width, w.size.height]}
 
 
 def main() -> int:
