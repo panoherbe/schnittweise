@@ -76,7 +76,14 @@ def verbindungen() -> list[dict]:
     except Exception as f:  # noqa: BLE001
         return erg + [{"feld": "KC_INTERN, KC_REALM, KC_CLIENT, KOHORTENDIENST_GEHEIMNIS", "ok": False, "meldung": _kurz(f)}]
     try:
-        beispiel = fhir.suche("DiagnosticReport", [("_count", "1"), ("_include", "DiagnosticReport:specimen")])
+        from .dienste.kohorten import mit_wiederholung
+
+        def eine_seite():
+            with fhir._http() as http:
+                r = http.get(f"{e.fhir}/DiagnosticReport", params=[("_count", "1"), ("_include", "DiagnosticReport:specimen")])
+                r.raise_for_status()
+                return r
+        beispiel = [x["resource"] for x in mit_wiederholung(eine_seite).json().get("entry", [])]
         erg.append({"feld": "FHIR_BASIS", "ok": True,
                     "meldung": f"erreichbar, Beispiel: {sum(1 for x in beispiel if x['resourceType'] == 'DiagnosticReport')} Befund, "
                                f"{sum(1 for x in beispiel if x['resourceType'] == 'Specimen')} Präparate"})
