@@ -1,6 +1,6 @@
 # Messprotokoll 04.12.2026
 
-**Kurz:** Am 04.12.2026 (00:31–03:50 und 13:30–13:44 Uhr deutscher Zeit; die Ergebnisdateien nennen UTC, eine Stunde
+**Kurz:** Am 04.12.2026 (00:31–03:56 und 13:04–13:44 Uhr deutscher Zeit; die meisten Ergebnisdateien nennen UTC, eine Stunde
 früher, also teils noch den 03.12.) liefen auf einem Rechner: das Bildarchiv dcm4chee in der Version von Kaapana 0.7.1
 an beiden Standorten statt Orthanc, davor eine Zugriffsschicht mit Token wie in Kaapana, die DICOMweb-Quelle für die
 EMPAIA-Workbench, ein Obduktionsfall (NATON) mit zwei Gewebeschnitten und postmortaler CT Ende zu Ende, Kohorten mit 300 synthetischen Obduktionen, WSI-Anon 3.10.0 unverändert aus dem EMPAIA-Repository, ein
@@ -8,7 +8,7 @@ FHIR-Ausfall und die Release-Prüfung des Images. Simuliert sind: Fälle, Sektio
 Obduktionsfalls, große Testdateien, Pseudonymdienst, zweiter Standort, Netzstrecke und Störungen. Echt sind die
 offenen Testbilder (OpenSlide, CC0), Keycloak, Blaze, dcm4chee, die EMPAIA-Plattform 3.9.5 und die DSF-Server 2.1.3.
 
-Jede Ergebnisdatei nennt ihren Commit; die Läufe a bis g liefen auf Commits der Entwicklungsversion 0.1.1.dev0, h und i auf 0.2.0; veröffentlicht als Release v0.2.0 (danach nur Doku).
+Jede Ergebnisdatei nennt ihren Commit; die Läufe a bis f liefen auf Commits der Entwicklungsversion 0.1.1.dev0, g bis i auf 0.2.0; veröffentlicht als Release v0.2.0 (danach nur Doku).
 
 ## Läufe
 
@@ -26,12 +26,12 @@ Jede Ergebnisdatei nennt ihren Commit; die Läufe a bis g liefen auf Commits der
 | h | `dc66cc4` | Zugriffsschicht vor dcm4chee an Standort A (`zugang-a`, Token des Keycloak mit Zielgruppe „bildarchiv“, Rollen `bildarchiv-lesen` und `-schreiben`); DSF, EMPAIA und FHIR frisch. Einrichten: 10.000 synthetische Fälle, 300 synthetische Obduktionen und der Obduktionsfall mit zwei Schnitten (DICOM WSI im Archiv, Aperio SVS); 48.671 Objektträger, 156 DICOM-Instanzen per STOW-RS im Archiv A | `einrichten.json` |
 | h | `dc66cc4` | Demo-Kohorte an die EMPAIA-Workbench, die zwei DICOM-Präparate über DICOMweb direkt aus dcm4chee, das Plug-in holt sein Token per Client Credentials und liest durch die Zugriffsschicht: 6 von 6 Slides, Abmessungen 6 von 6 gleich, Kacheln 6 von 6, Median 0,045 s; zweiter Aufruf gleich | `empaia-dicomweb.json` |
 | h | `dc66cc4` | Obduktionsfall Ende zu Ende (siehe unten) | `durchgang-naton.json` |
-| i | `813bdd4` | Tests auf dem Endstand: 83 von 83 gegen einen leeren Blaze (in Teil h fiel der neue Test der Schicht an seiner Attrappe durch, 82 von 83; Code der Dienste zwischen h und i gleich, nur Test und Messwerkzeug berichtigt) | `tests.txt` |
-| i | `813bdd4` | Zugriffsschicht: ohne Token 401, Token einer Person ohne Zielgruppe „bildarchiv“ 401, Plug-in liest 200 und darf nicht schreiben (STOW 403), Kohortendienst liest 200: 5 von 5 wie erwartet. DICOM WSI (30.720 × 39.168) mit wsidicom durch die Schicht: öffnen 0,179 s, 8 Kacheln im Median 0,019 s; direkt im Archiv 0,117 s und 0,020 s | `zugang.json` |
+| i | `813bdd0` | Tests auf dem Endstand: 83 von 83 gegen einen leeren Blaze (in Teil h fiel der neue Test der Schicht an seiner Attrappe durch, 82 von 83; Code der Dienste zwischen h und i gleich, nur Test und Messwerkzeug berichtigt) | `tests.txt` |
+| i | `813bdd0` | Zugriffsschicht: ohne Token 401, Token einer Person ohne Zielgruppe „bildarchiv“ 401, Plug-in liest 200 und darf nicht schreiben (STOW 403), Kohortendienst liest 200: 5 von 5 wie erwartet. DICOM WSI (30.720 × 39.168) mit wsidicom durch die Schicht: öffnen 0,179 s, 8 Kacheln im Median 0,019 s; direkt im Archiv 0,117 s und 0,020 s | `zugang.json` |
 | e | `3d73eed` | nach der Korrektur (Sicherheitsupdates beim Bau, pip entfernt): 73 von 73 Tests, Schnellprobe 2 von 2, SBOM 132 Komponenten, Trivy: 0 hohe oder kritische Lücken mit Korrektur | `tests-ende.txt`, `release-pruefung.txt`, `sbom.cdx.json`, `trivy.json` |
 
 Versionen der Images: `umgebung.txt` (dcm4chee-arc-psql 5.33.1, slapd-dcm4chee 2.6.7-33.1, postgres-dcm4chee 17.1-33;
-Kaapana 0.7.1 nennt dieselben Versionen, `services/store/dcm4chee` im Kaapana-Repository).
+Archiv und LDAP in denselben Versionen wie Kaapana 0.7.1, `services/store/dcm4chee` im Kaapana-Repository; dessen PostgreSQL ist ein eigenes Basisimage, 17.7).
 
 ## Obduktionsfall (NATON) Ende zu Ende (`durchgang-naton.json`)
 

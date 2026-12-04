@@ -25,4 +25,4 @@ Messlauf mit Ergebnisdatei in `nachweis/`.
 | 3 Funktion | Schnittstelle antwortet falsch, Format nicht lesbar | Fehler mit Kennung, Testfall, Korrektur | vor dem nächsten Release |
 | 4 Bedienung | Meldung unklar, Ansicht langsam | gesammelt | nächstes geplantes Release |
 
-Abnahme: keine offenen Fehler der Klassen 1 und 2, Klasse 3 nur mit Ihrer Zustimmung und Termin.
+Regel des Prototyps für ein Release: keine offenen Fehler der Klassen 1 und 2; Klasse 3 nur mit Termin.
