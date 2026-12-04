@@ -66,10 +66,17 @@ def test_gepackte_antwort_des_archivs_kommt_lesbar_an(monkeypatch):
     monkeypatch.setattr(bildarchiv_zugang.jwt, "PyJWKClient", lambda *a, **k: type(
         "J", (), {"get_signing_key_from_jwt": lambda self, _: type("K", (), {"key": schluessel.public_key()})()})())
 
+    class Strom(httpx.AsyncByteStream):                      # wie vom Netz: erst beim Weiterreichen gelesen
+        def __init__(self, daten: bytes):
+            self.daten = daten
+
+        async def __aiter__(self):
+            yield self.daten
+
     def archiv(anfrage: httpx.Request) -> httpx.Response:
         gepackt = "gzip" in anfrage.headers.get("accept-encoding", "")
         roh = json.dumps([{"0020000D": {"vr": "UI", "Value": ["1.2.3"]}}]).encode()
-        return httpx.Response(200, content=gzip.compress(roh) if gepackt else roh,
+        return httpx.Response(200, stream=Strom(gzip.compress(roh) if gepackt else roh),
                               headers={"content-type": "application/dicom+json",
                                        **({"content-encoding": "gzip"} if gepackt else {})})
 
