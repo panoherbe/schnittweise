@@ -1,0 +1,75 @@
+{
+ "datum": "2026-12-04T03:55:34+0100",
+ "commit": "eb31dcbb456368936ab0469c6d0c290606ee9923",
+ "bezeichnung": "Selbsttest des Kohortendiensts von Standort A am laufenden Stapel, dazu zwei absichtlich falsche Werte",
+ "laeufe": [
+  {
+   "umgebung_geaendert": "keine",
+   "exit": 0,
+   "sekunden": 0.7,
+   "ausgabe": {
+    "ok": true,
+    "schema": "ok",
+    "verbindungen": [
+     {
+      "feld": "KC_INTERN, KC_REALM, KC_CLIENT, KOHORTENDIENST_GEHEIMNIS",
+      "ok": true,
+      "meldung": "Token erhalten"
+     },
+     {
+      "feld": "FHIR_BASIS",
+      "ok": true,
+      "meldung": "erreichbar, Beispiel: 1 Befund, 1 Präparate"
+     },
+     {
+      "feld": "EMPAIA_MDS",
+      "ok": true,
+      "meldung": "HTTP 200"
+     }
+    ]
+   }
+  },
+  {
+   "umgebung_geaendert": "FHIR_BASIS=http://fhir-falsch:8080/fhir",
+   "exit": 1,
+   "sekunden": 4.7,
+   "ausgabe": {
+    "ok": false,
+    "schema": "ok",
+    "verbindungen": [
+     {
+      "feld": "KC_INTERN, KC_REALM, KC_CLIENT, KOHORTENDIENST_GEHEIMNIS",
+      "ok": true,
+      "meldung": "Token erhalten"
+     },
+     {
+      "feld": "FHIR_BASIS",
+      "ok": false,
+      "meldung": "FHIR-Service nicht erreichbar"
+     },
+     {
+      "feld": "EMPAIA_MDS",
+      "ok": true,
+      "meldung": "HTTP 200"
+     }
+    ]
+   }
+  },
+  {
+   "umgebung_geaendert": "EMPAIA_DICOM_QUELLE=kopie",
+   "exit": 1,
+   "sekunden": 0.1,
+   "ausgabe": {
+    "ok": false,
+    "schema": [
+     {
+      "feld": "EMPAIA_DICOM_QUELLE",
+      "meldung": "erlaubt: dicomweb, spiegel",
+      "ok": false
+     }
+    ],
+    "verbindungen": []
+   }
+  }
+ ]
+}

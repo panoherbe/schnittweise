@@ -24,6 +24,7 @@ Jede Ergebnisdatei nennt ihren Commit.
 | b | `9da97b2` | dasselbe mit Hamamatsu-1.ndpi (6,9 GB, Ebene 0 über 4 GiB): 33 Teile in 689 s (10,0 MB/s), 0 erneut, freigegeben, Prüfsumme gleich, Bildbereiche 12 von 12 | `transfer-dsf-h1-wsianon310.json` |
 | d | `2c00f6d` | FHIR-Ausfall: vorher 200 (1.588 Objektträger), FHIR-Server gestoppt → 503 mit Kennung nach 4 Versuchen in 4,1 s, Workbench antwortet weiter (7 Fälle), danach 200 mit 1.588; Protokollzeile mit derselben Kennung | `fhir-ausfall.json`, `fhir-ausfall-protokoll.txt` |
 | d | `2c00f6d` | Release-Prüfung vorher: SBOM 151 Komponenten, Trivy 0.76.2: 7 hohe Lücken mit verfügbarer Korrektur (zlib, zstd; in pip mitgeliefertes msgpack, urllib3, pkg_resources) | `release-pruefung-vorher.txt`, `trivy-vorher.json` |
+| f | `eb31dcb` | Selbsttest der Standortwerte am laufenden Stapel: grün in 0,7 s (Schema, Token, FHIR mit einem Beispielbefund, EMPAIA); FHIR_BASIS falsch → „FHIR_BASIS: nicht erreichbar“ nach 4,7 s; EMPAIA_DICOM_QUELLE falsch → Schemafehler mit Feldname | `selbsttest.json` |
 | e | `3d73eed` | nach der Korrektur (Sicherheitsupdates beim Bau, pip entfernt): 73 von 73 Tests, Schnellprobe 2 von 2, SBOM 132 Komponenten, Trivy: 0 hohe oder kritische Lücken mit Korrektur | `tests-ende.txt`, `release-pruefung.txt`, `sbom.cdx.json`, `trivy.json` |
 
 Versionen der Images: `umgebung.txt` (dcm4chee-arc-psql 5.33.1, slapd-dcm4chee 2.6.7-33.1, postgres-dcm4chee 17.1-33;
