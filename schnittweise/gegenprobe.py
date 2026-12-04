@@ -198,11 +198,22 @@ PHILIPS_BILD = re.compile(r'PIM_DP_IMAGE_TYPE"[^>]*>(LABELIMAGE|MACROIMAGE)<.*?P
 
 
 def _philips_werte(xml: str) -> set[str]:
+    """Kennungswerte aus dem Philips-XML; der Strichcode steht dort Base64-kodiert, gesucht wird auch der Klartext."""
+    import base64
+    import binascii
+
     erg = set()
-    for _, w in PHILIPS_ATTRIBUT.findall(xml):
+    for name, w in PHILIPS_ATTRIBUT.findall(xml):
         w = w.replace("&quot;", "").strip().strip('"')
         if _spur(w) and not _platzhalter(w):
             erg.add(w)
+            if name == "PIM_DP_UFS_BARCODE":
+                try:
+                    klar = base64.b64decode(w, validate=True).decode("utf-8")
+                except (binascii.Error, UnicodeDecodeError):
+                    klar = ""
+                if _spur(klar):
+                    erg.add(klar)
     return erg
 
 

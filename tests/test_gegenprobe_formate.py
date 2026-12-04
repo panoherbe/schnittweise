@@ -53,3 +53,24 @@ def test_verwaiste_kopie_der_aufnahmezeit_wird_ersetzt(tmp_path):
     daten = sicht.read(plan.groesse_ziel)
     sicht.close()
     assert b"2022:07:21" not in daten and daten.count(b"1900:01:01 00:00:00") == 2
+
+
+def test_philips_quelldateiname_mit_fallnummer_wird_ersetzt_und_gefunden(tmp_path):
+    """Wie in Philips-1.tiff: DICOM_DERIVATION_DESCRIPTION nennt den Quelldateinamen mit Fallnummer und Strichcode."""
+    from schnittweise.formate.wsianon import _tiff_ergaenzen
+    from schnittweise.plan import Plan
+
+    xml = ('<DataObject><Attribute Name="PIM_DP_UFS_BARCODE" PMSVR="IString">MzMxMTk0MA==</Attribute>'
+           '<Attribute Name="DICOM_DERIVATION_DESCRIPTION" PMSVR="IString">tiff-q80-sourceFilename=&quot;T14-03469_3311940 - '
+           '2015-12-09 17.29.29.ndpi&quot;</Attribute></DataObject>')
+    pfad = tmp_path / "p.tiff"
+    tifffile.imwrite(pfad, np.zeros((64, 64, 3), np.uint8), description=xml)
+    assert "3311940" in gegenprobe.spuren_tiff(pfad)  # Strichcode im Klartext als Spur
+    ers = _tiff_ergaenzen(pfad, [])
+    plan = Plan(datei="p.tiff", groesse_quelle=pfad.stat().st_size, ersetzungen=tuple(ers))
+    from schnittweise.plan import PlanSicht
+
+    sicht = PlanSicht(pfad, plan)
+    daten = sicht.read(plan.groesse_ziel)
+    sicht.close()
+    assert b"T14-03469" not in daten and b"3311940" not in daten and b"<Attribute" in daten

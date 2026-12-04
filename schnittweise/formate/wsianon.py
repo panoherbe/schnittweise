@@ -99,7 +99,7 @@ class WsiAnonPlaner:
         erg = []
         for quelle in dateien:
             info = aufzeichnung.get(os.path.realpath(quelle))
-            ersetzungen = _ersetzungen(quelle, info) if info else []
+            ersetzungen = _philips_nachbessern(_ersetzungen(quelle, info)) if info else []
             gelesen_wsianon = info["gelesen"] if info else 0
             gelesen_ergaenzung = [0]
             hinweise = ["Plan aus WSI-Anon (EMPAIA 3.10.0) über aufzeichnende Dateischicht"] if ersetzungen else []
@@ -135,6 +135,9 @@ NDPI_KENNUNG = re.compile(r"(s/n|serial|barcode|created|updated|reference|user|o
 
 
 TIFF_TEXTFELDER = {269: "X", 285: "X", 315: "X", 316: "X", 42016: "X", 306: "1900:01:01 00:00:00"}
+# Philips TIFF: Attribute im XML der Bildbeschreibung, die WSI-Anon stehen lässt. DICOM_DERIVATION_DESCRIPTION trägt den
+# Quelldateinamen mit Fallnummer, Strichcode und Scanzeit (gefunden an Philips-1.tiff, 04.12.2026)
+PHILIPS_ERGAENZUNG = re.compile(rb'(<Attribute\s+Name="(?:DICOM_DERIVATION_DESCRIPTION|PIM_DP_SOURCE_FILE)"[^>]*>)([^<]*)(<)')
 
 
 def _tiff_ergaenzen(quelle: Path, vorhanden: list[Ersetzung], gelesen: list[int] | None = None) -> list[Ersetzung]:
@@ -157,6 +160,15 @@ def _tiff_ergaenzen(quelle: Path, vorhanden: list[Ersetzung], gelesen: list[int]
     with tifffile.TiffFile(io.BufferedReader(zaehler_tif, buffer_size=64 * 1024)) as tif, \
             io.BufferedReader(zaehler_f, buffer_size=64 * 1024) as f:
         for seite in tif.pages:
+            beschreibung = seite.tags.get(270)
+            if beschreibung is not None and beschreibung.valueoffset not in gesehen and "<Attribute" in str(beschreibung.value)[:4096]:
+                gesehen.add(beschreibung.valueoffset)
+                f.seek(beschreibung.valueoffset)
+                xml = f.read(beschreibung.count)
+                sauber = _philips_xml_bereinigen(xml)
+                ab, bis = beschreibung.valueoffset, beschreibung.valueoffset + len(xml)
+                if sauber != xml and frei(ab, bis):
+                    erg.append(Ersetzung(ab, bis, neu=sauber, grund="Katalog-Ergänzung Philips-XML"))
             for code in (*TIFF_TEXTFELDER, *NDPI_TEXTFELDER, NDPI_EIGENSCHAFTEN):
                 tag = seite.tags.get(code)
                 if tag is None or tag.dtype != 2 or tag.valueoffset in gesehen:
@@ -191,6 +203,28 @@ def _tiff_ergaenzen(quelle: Path, vorhanden: list[Ersetzung], gelesen: list[int]
     zaehler_tif.close()  # tifffile schließt einen übergebenen Datenstrom nicht selbst
     if gelesen is not None:
         gelesen[0] += zaehler_tif.gelesen + zaehler_f.gelesen
+    return erg
+
+
+def _philips_xml_bereinigen(xml: bytes) -> bytes:
+    """Werte der Philips-Attribute aus PHILIPS_ERGAENZUNG durch X gleicher Länge (XML bleibt gültig)."""
+    def ersetzen(m: re.Match) -> bytes:
+        wert = m.group(2)
+        if not wert or wert == b"%FILENAME%" or not set(wert) - set(b"X"):
+            return m.group(0)
+        return m.group(1) + b"X" * len(wert) + m.group(3)
+    return PHILIPS_ERGAENZUNG.sub(ersetzen, xml)
+
+
+def _philips_nachbessern(ersetzungen: list[Ersetzung]) -> list[Ersetzung]:
+    """WSI-Anon schreibt das Philips-XML als einen Block neu; in diesem Block die übrigen Kennungen ergänzen."""
+    erg = []
+    for e in ersetzungen:
+        if e.neu and b"<Attribute" in e.neu:
+            neu = _philips_xml_bereinigen(e.neu)
+            if neu != e.neu:
+                e = Ersetzung(e.start, e.ende, neu=neu, grund=f"{e.grund} + Katalog-Ergänzung Philips-XML")
+        erg.append(e)
     return erg
 
 
