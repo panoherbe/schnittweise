@@ -2,6 +2,8 @@ FROM python:3.13-slim-trixie
 ENV PYTHONDONTWRITEBYTECODE=1 PYTHONUNBUFFERED=1 PYTHONPATH=/app \
     SCHNITTWEISE_WSIANON=/usr/local/lib/libwsianon-plan.so
 WORKDIR /app
+# Sicherheitsupdates des Basissystems beim Bau (Release-Prüfung mit Trivy, nachweis/2026-12-04/release-pruefung.txt)
+RUN apt-get update && apt-get upgrade -y --no-install-recommends && rm -rf /var/lib/apt/lists/*
 # Versionen wie im gemessenen Lauf (nachweis/), damit ein Neubau dieselben Zahlen liefert. Liegen Räder in
 # wheelhouse/, wird ohne Netz aus ihnen installiert (für Rechner mit eingeschränktem Netz).
 COPY wheelhouse/ /wheelhouse/
@@ -22,3 +24,6 @@ COPY schnittweise ./schnittweise
 COPY betrieb ./betrieb
 COPY tests ./tests
 COPY werkzeuge ./werkzeuge
+# pip wird zur Laufzeit nicht gebraucht; seine mitgelieferten Bibliotheken (msgpack, urllib3, pkg_resources) meldet
+# die Schwachstellenprüfung, deshalb kommt pip nach der Installation aus dem Image
+RUN python -m pip uninstall -y pip
