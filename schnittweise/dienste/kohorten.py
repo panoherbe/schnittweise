@@ -816,4 +816,10 @@ def app_erzeugen(e: Einstellungen) -> FastAPI:
 
 
 def aus_umgebung() -> FastAPI:
+    """Start mit Selbsttest der Standortwerte (Schema, ohne Netz): ein Fehler hält den Start an und nennt das Feld."""
+    from ..selbsttest import schema
+
+    fehler = schema()
+    if fehler:
+        raise SystemExit("Standortdatei: " + "; ".join(f"{f['feld']} {f['meldung']}" for f in fehler))
     return app_erzeugen(Einstellungen.aus_umgebung())
